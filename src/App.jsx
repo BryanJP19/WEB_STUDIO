@@ -19,8 +19,8 @@ export default function App() {
       <Navbar onContact={() => openModal()} />
       <main>
         <Hero />
-        <PortfolioCases />
         <InvestmentPackages onQuote={openModal} />
+        <PortfolioCases />
         <Sectors />
         <Process />
         <FAQ />
