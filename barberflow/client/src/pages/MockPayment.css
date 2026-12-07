@@ -1,0 +1,15 @@
+.mockpay { max-width: 440px; padding: var(--space-8) 0; }
+.mockpay__card { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-6); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.mockpay__amount { font-family: var(--font-display); font-size: var(--text-3xl); font-weight: 700; color: var(--accent); }
+.mockpay__fake {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--space-4);
+  margin: var(--space-2) 0;
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, var(--surface-3), var(--surface-2));
+  border: 1px solid var(--border-strong);
+  font-family: ui-monospace, monospace;
+  font-size: var(--text-sm);
+  color: var(--text-soft);
+}
