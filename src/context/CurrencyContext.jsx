@@ -14,11 +14,15 @@ const safeGet = (k) => { try { return localStorage.getItem(k) } catch { return n
 const safeSet = (k, v) => { try { localStorage.setItem(k, v) } catch { /* modo privado */ } }
 
 export function CurrencyProvider({ children }) {
-  const [currency, setCurrencyState] = useState(() => safeGet('ws-currency') || 'DOP')
+  const [currency, setCurrencyState] = useState('DOP')
   const [rates, setRates] = useState(FALLBACK_RATES)
   const [live, setLive] = useState(false)
 
   useEffect(() => {
+    const saved = safeGet('ws-currency')
+    // Se lee tras montar (no en useState) para que coincida con el HTML prerenderizado, que sale en DOP
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (saved) setCurrencyState(saved)
     const cached = JSON.parse(safeGet(CACHE_KEY) || 'null')
     if (cached && Date.now() - cached.time < CACHE_MS) { setRates(cached.rates); setLive(true); return }
     fetch(RATES_URL).then((r) => r.json()).then((d) => {
@@ -33,11 +37,13 @@ export function CurrencyProvider({ children }) {
 
   // Convierte un monto en DOP a la moneda elegida y lo formatea
   const format = useCallback((dop) => {
-    const rate = rates[currency] ?? FALLBACK_RATES[currency] ?? 1
-    const value = currency === 'DOP' ? dop : Math.round(dop * rate)
+    const rate = rates[currency] ?? FALLBACK_RATES[currency]
+    // Sin tasa conocida para esta moneda: mostrar en DOP en vez de un monto equivocado
+    const code = rate ? currency : 'DOP'
+    const value = code === 'DOP' ? dop : Math.round(dop * rate)
     try {
-      return new Intl.NumberFormat('es-DO', { style: 'currency', currency, maximumFractionDigits: 0 }).format(value)
-    } catch { return `${value} ${currency}` }
+      return new Intl.NumberFormat('es-DO', { style: 'currency', currency: code, maximumFractionDigits: 0 }).format(value)
+    } catch { return `${value} ${code}` }
   }, [currency, rates])
 
   return <CurrencyContext.Provider value={{ currency, setCurrency, rates, live, format }}>{children}</CurrencyContext.Provider>

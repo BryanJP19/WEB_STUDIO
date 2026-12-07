@@ -1,10 +1,9 @@
-import { useState } from 'react'
 import { packages, maintenance, waLink } from '../data/content.js'
 import { useCurrency } from '../context/CurrencyContext.jsx'
 import '../styles/InvestmentPackages.css'
 
-export default function InvestmentPackages({ onQuote }) {
-  const [monthly, setMonthly] = useState(false) // false = paquetes, true = mantenimiento mensual
+// monthly: false = paquetes, true = mantenimiento mensual (estado en App para que el menú pueda cambiarlo)
+export default function InvestmentPackages({ onQuote, monthly, setMonthly }) {
   const { currency, format } = useCurrency()
   const list = monthly ? maintenance : packages
   return (
@@ -26,7 +25,7 @@ export default function InvestmentPackages({ onQuote }) {
               <h3>{p.name}</h3>
               <p className="pkg__price">{format(p.price)}{p.priceMax && ` - ${format(p.priceMax)}`}{monthly && '/mes'}</p>
               <ul>{p.features.map((f) => <li key={f}>{f}</li>)}</ul>
-              <a className="btn btn--primary btn--block" target="_blank" rel="noreferrer"
+              <a className="btn btn--primary btn--block" target="_blank" rel="noreferrer" data-origen={`${monthly ? 'mantenimiento' : 'paquete'}-${p.id}`}
                  href={waLink(`Hola Bryan, me interesa ${monthly ? 'el plan de mantenimiento' : 'el Paquete'} ${p.name} para mi negocio.`)}>
                 Pedir por WhatsApp
               </a>
