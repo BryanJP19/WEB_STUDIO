@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Crear demo | Web Studio</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<style>
+  :root { --bg: #0b1120; --card: #1e293b; --c: #38bdf8; --text: #f8fafc; --muted: #94a3b8; --line: rgba(255, 255, 255, .12); }
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; padding: 1.5rem 1rem 4rem; }
+  main { width: min(640px, 100%); margin: 0 auto; display: grid; gap: 1.2rem; }
+  h1 { font-size: 1.6rem; letter-spacing: -.02em; }
+  p.lead { color: var(--muted); }
+  form, .out { display: grid; gap: .9rem; padding: 1.4rem; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+  label { display: grid; gap: .3rem; font-size: .9rem; color: var(--muted); }
+  label small { color: #64748b; }
+  input, select, textarea { min-height: 46px; padding: .6rem .8rem; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 10px; font: inherit; }
+  textarea { min-height: 150px; resize: vertical; }
+  input[type=color] { padding: .2rem; width: 70px; }
+  .row { display: grid; gap: .9rem; }
+  @media (min-width: 560px) { .row { grid-template-columns: 1fr 1fr; } }
+  .btns { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: .6rem 1.1rem; border-radius: 10px; border: 1px solid var(--line); background: rgba(255, 255, 255, .05); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; }
+  .btn--main { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #04121f; border: 0; }
+  .btn--wa { background: #25d366; color: #052e16; border: 0; }
+  .out[hidden] { display: none; }
+  .link { word-break: break-all; padding: .7rem .8rem; background: var(--bg); border-radius: 10px; font-size: .9rem; color: var(--c); }
+  .hint { font-size: .85rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Crear demo personalizada</h1>
+  <p class="lead">Llena los datos de la clínica (los encuentras en Google Maps o Instagram) y envía la demo al dueño por WhatsApp.</p>
+
+  <form id="f">
+    <label>Nombre de la clínica *<input name="nombre" required placeholder="Clínica Dental Sonrisa" /></label>
+    <div class="row">
+      <label>Doctor/a<input name="doctor" placeholder="Dra. Ana Pérez" /></label>
+      <label>Ciudad o sector *<input name="ciudad" required placeholder="Santiago" /></label>
+    </div>
+    <label>Dirección <small>(para que el mapa muestre su clínica)</small><input name="dir" placeholder="Calle del Sol 25, Santiago" /></label>
+    <div class="row">
+      <label>WhatsApp de la clínica * <small>(con código de país, solo números)</small><input name="tel" required inputmode="numeric" placeholder="18095551234" /></label>
+      <label>Color de su marca<input name="color" type="color" value="#0f9fb5" /></label>
+    </div>
+    <label>Tu nombre para el mensaje<input name="yo" value="Bryan" /></label>
+    <button class="btn btn--main" type="submit">Crear demo</button>
+  </form>
+
+  <section class="out" id="out" hidden aria-live="polite">
+    <strong>Enlace de la demo</strong>
+    <div class="link" id="link"></div>
+    <div class="btns">
+      <a class="btn" id="open" target="_blank" rel="noopener">Ver demo</a>
+      <button class="btn" type="button" id="copy-link">Copiar enlace</button>
+    </div>
+    <label>Mensaje para el dueño <small>(puedes editarlo)</small><textarea id="msg"></textarea></label>
+    <div class="btns">
+      <a class="btn btn--wa" id="send" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+      <button class="btn" type="button" id="copy-msg">Copiar mensaje</button>
+    </div>
+    <p class="hint">Revisa la demo antes de enviarla: que el nombre se vea bien y el mapa muestre la clínica.</p>
+  </section>
+</main>
+
+<script>
+  const $ = (id) => document.getElementById(id)
+  let tel = ''
+
+  const buildMessage = (d, url) =>
+`Hola, buenas. Mi nombre es ${d.yo}, hago páginas web para clínicas dentales.
+
+Vi ${d.nombre} en Google y preparé una demo gratis de cómo se vería su página, con citas directas por WhatsApp:
+${url}
+
+Si le gusta, la tengo publicada en pocos días. ¿Le puedo enviar los detalles?`
+
+  const syncSend = () => { $('send').href = `https://wa.me/${tel}?text=${encodeURIComponent($('msg').value)}` }
+
+  $('f').addEventListener('submit', (e) => {
+    e.preventDefault()
+    const d = Object.fromEntries(new FormData(e.target))
+    tel = d.tel.replace(/\D/g, '')
+    const p = new URLSearchParams()
+    for (const k of ['nombre', 'doctor', 'ciudad', 'dir']) if (d[k].trim()) p.set(k, d[k].trim())
+    p.set('tel', tel)
+    if (d.color.toLowerCase() !== '#0f9fb5') p.set('color', d.color.slice(1))
+    const url = `${location.origin}/demo/dental/?${p}`
+    $('link').textContent = url
+    $('open').href = url
+    $('msg').value = buildMessage(d, url)
+    syncSend()
+    $('out').hidden = false
+    $('out').scrollIntoView({ behavior: 'smooth' })
+  })
+
+  $('msg').addEventListener('input', syncSend)
+  const copy = (text, btn) => navigator.clipboard.writeText(text).then(() => {
+    const t = btn.textContent; btn.textContent = '¡Copiado!'; setTimeout(() => (btn.textContent = t), 1500)
+  })
+  $('copy-link').onclick = (e) => copy($('link').textContent, e.target)
+  $('copy-msg').onclick = (e) => copy($('msg').value, e.target)
+</script>
+</body>
+</html>

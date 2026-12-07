@@ -43,3 +43,11 @@ Otros archivos:
   (`hero`, `boton-flotante`, `paquete-<id>`, `portafolio-<id>`, `formulario`...).
   Actívala en el panel de Vercel → *Analytics*. Los eventos personalizados requieren el plan Pro.
 - **Tipografía:** Plus Jakarta Sans servida desde el propio sitio (`@fontsource`).
+
+## Demos para prospectos
+
+- **`/demo/crear.html`**: llena los datos de una clínica y te da el enlace de su demo y el
+  mensaje de WhatsApp listo para enviar.
+- **`/demo/dental/`**: demo de clínica dental que se personaliza con el enlace
+  (`?nombre=…&doctor=…&ciudad=…&dir=…&tel=…&color=…`). La barra superior lleva al dueño a tu WhatsApp.
+- Ambas están ocultas a Google (`noindex` y `Disallow: /demo/` en `robots.txt`).
