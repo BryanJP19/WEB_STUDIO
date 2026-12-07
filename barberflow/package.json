@@ -1,0 +1,16 @@
+{
+  "name": "barberflow",
+  "private": true,
+  "version": "1.0.0",
+  "description": "BarberFlow: reservas, pagos y gestión para barberías",
+  "workspaces": ["server", "client"],
+  "scripts": {
+    "dev": "concurrently -n api,web -c yellow,cyan \"npm run dev -w server\" \"npm run dev -w client\"",
+    "build": "npm run build -w client",
+    "test": "npm test -w server",
+    "db:reset": "npm run db:reset -w server",
+    "seed": "npm run seed -w server",
+    "migrate": "npm run migrate -w server"
+  },
+  "devDependencies": {}
+}
