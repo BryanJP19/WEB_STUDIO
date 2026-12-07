@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Analytics } from '@vercel/analytics/react'
 import { trackWhatsApp } from './analytics.js'
 import Navbar from './components/Navbar.jsx'
@@ -17,6 +17,7 @@ export default function App() {
   const [preselect, setPreselect] = useState('')
   const [monthly, setMonthly] = useState(false)
   const openModal = (pkg = '') => { setPreselect(pkg); setModalOpen(true) }
+  const closeModal = useCallback(() => setModalOpen(false), [])
 
   // El menú y los enlaces directos (#mantenimiento / #paquetes) cambian el tipo de plan mostrado
   const showPlans = (id) => {
@@ -53,7 +54,7 @@ export default function App() {
       <Footer onContact={() => openModal()} />
       <WhatsAppButton />
       <Analytics />
-      {modalOpen && <ContactModal initialPackage={preselect} onClose={() => setModalOpen(false)} />}
+      {modalOpen && <ContactModal initialPackage={preselect} onClose={closeModal} />}
     </>
   )
 }
