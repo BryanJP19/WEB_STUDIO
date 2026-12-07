@@ -139,21 +139,22 @@ export const faqs = [
 export const navLinks = [
  
   ['inicio', 'Inicio'], 
-  ['servicios', 'Servicios'], 
   ['paquetes', 'Paquetes'], 
   ['mantenimiento', 'Mantenimiento'], 
   ['portafolio', 'Portafolio'], 
   ['sectores', 'Sectores'], 
-  ['faq', 'Preguntas Frecuentes']
+  ['proceso', 'Proceso'], 
+  ['faq', 'Preguntas']
 
 ]
 
-// Casos de éxito. Para mostrar una captura real, pon la imagen en /public y agrega image: '/mi-captura.webp'
+// Casos de éxito. Para mostrar una captura real, pon en /public 'mi-captura.webp' (1200px de ancho)
+// y 'mi-captura-640.webp' (640px, para móvil), y agrega image: '/mi-captura.webp'
 export const projects = [
   { 
-    image: '/JP ART.webp', 
+    image: '/jp-art.webp', 
     id: 'jp-art', 
-    name: 'JP Art Desing', 
+    name: 'JP Art Design', 
     type: 'Sitio web para estudio de arte y diseño',
     text: 'Diseño responsivo con estética cyberpunk / neón creado para transformar la presencia digital de una agencia creativa, ofreciendo una navegación fluida para la contratación de servicios de diseño.', // TODO: ajustar
     stack: ['React', 'Vite', 'TypeScript', 'Tailwind'], // TODO: agrega tu stack real
@@ -162,7 +163,7 @@ export const projects = [
     colors: ['#0f172a', '#7c3aed'] 
   },
   { 
-    image: '/DJ Casper.webp', 
+    image: '/dj-casper.webp', 
     id: 'djcasper', 
     name: 'DJ Casper', 
     type: 'Web para DJ de bodas, fiestas y eventos',
@@ -173,14 +174,14 @@ export const projects = [
     colors: ['#07090D', '#0ea5e9'] 
   },
   { 
-    image: '/Clinica Mely1.webp', 
+    image: '/clinica-mely.webp', 
     id: 'clinica-mely', 
     name: 'Dra. Mely Santos', 
     type: 'Sitio web para clínica Odontológica en Santo Domingo',
     text: 'Diseño moderno y profesional para clínica odontológica, con información de servicios, equipo y contacto directo por WhatsApp. Optimizado para SEO y presencia en Google Maps.',
-    stack: ['React', 'Vite', 'TypeScript', 'Tailwind', 'Superbase'],
+    stack: ['React', 'Vite', 'TypeScript', 'Tailwind', 'Supabase'],
     url: 'https://clinicadentalmelysantos.vercel.app/', 
     repo: 'https://github.com/BryanJP19/Clinica_Dental_Mely_Santos',
-    colors: ['#07090D', '#0ea5e9'] 
+    colors: ['#0b1f2a', '#14b8a6'] 
   },
 ]
