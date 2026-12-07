@@ -41,6 +41,7 @@ export const packages = [
     ] 
   },
 ]
+
 export const maintenance = [
   { 
     id: 'm1', 
@@ -74,6 +75,7 @@ export const maintenance = [
     ] 
   },
 ]
+
 export const sectors = [
   { 
     id: 's1', 
@@ -112,6 +114,7 @@ export const sectors = [
     text: 'Propiedades y excursiones con fotos, precios y reservas directas.' 
   },
 ]
+
 export const steps = [
   { 
     title: 'Contacto y Diagnóstico', 
@@ -130,12 +133,26 @@ export const steps = [
     text: 'Tu sitio activo y visible en Internet y Google Maps.' 
   },
 ]
+
 export const faqs = [
-  { q: '¿Cuánto tiempo tarda la entrega de la página?', a: 'El Básico suele estar listo en 3 a 5 días y el Profesional en 1 a 2 semanas. El Premium se acuerda según el alcance.' },
-  { q: '¿Tengo que pagar alojamiento (hosting) o dominio de inmediato?', a: 'Te asesoro para elegir el hosting y el dominio adecuados. Ambos quedan a tu nombre y se pagan al proveedor.' },
-  { q: '¿Cómo funciona el servicio de mantenimiento mensual?', a: 'Pagas una cuota fija y me encargo de respaldos, seguridad y cambios de contenido. Puedes cancelarlo cuando quieras.' },
-  { q: '¿Puedo actualizar la información de mi página en el futuro?', a: 'Sí. Puedes pedirme los cambios por WhatsApp o contratar un plan de mantenimiento. El Premium incluye un panel para editar tú mismo.' },
+  { 
+    q: '¿Cuánto tiempo tarda la entrega de la página?', 
+    a: 'El Básico suele estar listo en 3 a 5 días y el Profesional en 1 a 2 semanas. El Premium se acuerda según el alcance.' 
+  },
+  { 
+    q: '¿Tengo que pagar alojamiento (hosting) o dominio de inmediato?', 
+    a: 'Te asesoro para elegir el hosting y el dominio adecuados. Ambos quedan a tu nombre y se pagan al proveedor.' 
+  },
+  { 
+    q: '¿Cómo funciona el servicio de mantenimiento mensual?', 
+    a: 'Pagas una cuota fija y me encargo de respaldos, seguridad y cambios de contenido. Puedes cancelarlo cuando quieras.' 
+  },
+  { 
+    q: '¿Puedo actualizar la información de mi página en el futuro?', 
+    a: 'Sí. Puedes pedirme los cambios por WhatsApp o contratar un plan de mantenimiento. El Premium incluye un panel para editar tú mismo.' 
+  },
 ]
+
 export const navLinks = [
  
   ['inicio', 'Inicio'], 
