@@ -144,7 +144,7 @@ export const navLinks = [
   ['portafolio', 'Portafolio'], 
   ['sectores', 'Sectores'], 
   ['proceso', 'Proceso'], 
-  ['faq', 'Preguntas Frecuentes']
+  ['faq', 'Preguntas']
 
 ]
 
