@@ -25,7 +25,7 @@ export default function InvestmentPackages({ onQuote, monthly, setMonthly }) {
               <h3>{p.name}</h3>
               <p className="pkg__price">{format(p.price)}{p.priceMax && ` - ${format(p.priceMax)}`}{monthly && '/mes'}</p>
               <ul>{p.features.map((f) => <li key={f}>{f}</li>)}</ul>
-              <a className="btn btn--primary btn--block" target="_blank" rel="noreferrer"
+              <a className="btn btn--primary btn--block" target="_blank" rel="noreferrer" data-origen={`${monthly ? 'mantenimiento' : 'paquete'}-${p.id}`}
                  href={waLink(`Hola Bryan, me interesa ${monthly ? 'el plan de mantenimiento' : 'el Paquete'} ${p.name} para mi negocio.`)}>
                 Pedir por WhatsApp
               </a>

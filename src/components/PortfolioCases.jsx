@@ -29,7 +29,7 @@ export default function PortfolioCases() {
                   <a className="btn btn--primary" href={p.url} target="_blank" rel="noreferrer">Ver sitio en vivo</a>
                   <a className="btn btn--ghost" href={p.repo} target="_blank" rel="noreferrer">Código en GitHub</a>
                 </div>
-                <a className="link case__cta" target="_blank" rel="noreferrer"
+                <a className="link case__cta" target="_blank" rel="noreferrer" data-origen={`portafolio-${p.id}`}
                    href={waLink(`Hola Bryan, vi el proyecto ${p.name} y quiero una página web similar para mi negocio.`)}>
                   Quiero una web como esta
                 </a>

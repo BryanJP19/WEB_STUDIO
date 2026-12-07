@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react'
+import { Analytics } from '@vercel/analytics/react'
+import { trackWhatsApp } from './analytics.js'
 import Navbar from './components/Navbar.jsx'
 import Hero from './components/Hero.jsx'
 import PortfolioCases from './components/PortfolioCases.jsx'
@@ -27,6 +29,16 @@ export default function App() {
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
+
+  // Registra cada clic en un enlace de WhatsApp con su origen (atributo data-origen)
+  useEffect(() => {
+    const onClick = (e) => {
+      const a = e.target.closest?.('a[href^="https://wa.me/"]')
+      if (a) trackWhatsApp(a.dataset.origen || 'otro')
+    }
+    document.addEventListener('click', onClick)
+    return () => document.removeEventListener('click', onClick)
+  }, [])
   return (
     <>
       <Navbar onContact={() => openModal()} onNavigate={showPlans} />
@@ -40,6 +52,7 @@ export default function App() {
       </main>
       <Footer onContact={() => openModal()} />
       <WhatsAppButton />
+      <Analytics />
       {modalOpen && <ContactModal initialPackage={preselect} onClose={() => setModalOpen(false)} />}
     </>
   )

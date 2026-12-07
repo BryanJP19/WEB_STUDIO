@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { packages, sectors, waLink } from '../data/content.js'
+import { trackWhatsApp } from '../analytics.js'
 import '../styles/Modal.css'
 
 export default function ContactModal({ onClose, initialPackage = '' }) {
@@ -16,6 +17,7 @@ export default function ContactModal({ onClose, initialPackage = '' }) {
   const submit = (e) => {
     e.preventDefault()
     const msg = `Hola Bryan, quiero una demo.\n*Nombre:* ${f.nombre}\n*Negocio:* ${f.negocio}\n*Sector:* ${f.sector}\n*Paquete:* ${f.paquete}\n*WhatsApp:* ${f.telefono}`
+    trackWhatsApp('formulario')
     window.open(waLink(msg), '_blank', 'noopener')
     onClose()
   }
