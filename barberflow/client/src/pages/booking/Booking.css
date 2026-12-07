@@ -1,0 +1,173 @@
+.booking { padding: var(--space-7) 0 var(--space-8); }
+.booking__head { display: flex; flex-direction: column; gap: var(--space-2); margin-bottom: var(--space-6); }
+.booking__layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--space-6); align-items: start; }
+.booking__panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+}
+.booking__title { font-size: var(--text-xl); }
+.booking__cat { font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); font-weight: 500; margin-top: var(--space-2); }
+.booking__nav { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-6); padding-top: var(--space-5); border-top: 1px solid var(--border); }
+
+/* Indicador de pasos */
+.steps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--space-2); margin-top: var(--space-4); }
+.steps__item button {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: var(--space-2) 0 0;
+  background: none;
+  border: 0;
+  border-top: 2px solid var(--border-strong);
+  text-align: left;
+  color: var(--muted);
+}
+.steps__item button:disabled { cursor: default; }
+.steps__item.is-done button { border-top-color: var(--accent); color: var(--text-soft); }
+.steps__item.is-current button { border-top-color: var(--accent); color: var(--text); }
+.steps__num { font-family: var(--font-display); font-size: var(--text-xs); color: var(--accent); }
+.steps__label { font-size: var(--text-sm); font-weight: 500; }
+
+/* Tarjetas de elección (sucursal / barbero) */
+.choice-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--space-3); }
+.choice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  text-align: left;
+  transition: border-color 0.15s, transform 0.15s;
+}
+.choice:hover { border-color: var(--muted); }
+.choice.is-active { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: var(--space-2);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--c, var(--accent)) 18%, transparent);
+  border: 1px solid var(--c, var(--accent));
+  color: var(--c, var(--accent));
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+.avatar--any { --c: var(--text-soft); font-size: var(--text-lg); }
+
+/* Servicios */
+.service-list { display: flex; flex-direction: column; gap: var(--space-2); }
+.service {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+}
+.service:hover { border-color: var(--muted); }
+.service.is-active { border-color: var(--accent); background: var(--accent-soft); }
+.service input { position: absolute; opacity: 0; pointer-events: none; }
+.service input:focus-visible + .service__check { box-shadow: var(--ring); }
+.service__check { width: 20px; height: 20px; border: 1.5px solid var(--border-strong); border-radius: var(--radius-sm); position: relative; }
+.service.is-active .service__check { background: var(--accent); border-color: var(--accent); }
+.service.is-active .service__check::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 2px;
+  width: 5px;
+  height: 10px;
+  border: solid var(--accent-ink);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.service__info { display: flex; flex-direction: column; gap: 2px; }
+.service__meta { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+
+/* Resumen lateral */
+.summary {
+  position: sticky;
+  top: calc(var(--header-h) + var(--space-5));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--radius-lg);
+}
+.summary__title { font-size: var(--text-base); }
+.summary__list { display: flex; flex-direction: column; gap: var(--space-3); font-size: var(--text-sm); }
+.summary__list dt { font-size: var(--text-xs); color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.summary__list dd { margin: 2px 0 0; }
+.summary__services { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.summary__services li { display: flex; justify-content: space-between; gap: var(--space-2); }
+.summary__total { display: flex; justify-content: space-between; padding-top: var(--space-3); border-top: 1px dashed var(--border-strong); font-size: var(--text-lg); }
+
+/* Paso de pago */
+.checkout__group { border: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.checkout__group legend { font-size: var(--text-sm); font-weight: 600; margin-bottom: var(--space-3); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.chip {
+  min-height: 38px;
+  padding: 0 var(--space-4);
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.chip:hover { border-color: var(--muted); }
+.chip.is-active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.chip-input { width: 130px; min-height: 38px; }
+.promo-input { max-width: 220px; text-transform: uppercase; }
+.reward { padding: var(--space-3); border: 1px dashed var(--accent); border-radius: var(--radius); color: var(--accent); }
+.pay-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--space-2); }
+.pay-option {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+}
+.pay-option > span { display: flex; flex-direction: column; gap: 2px; }
+.pay-option input { accent-color: var(--accent); margin-top: 3px; }
+.pay-option.is-active { border-color: var(--accent); background: var(--accent-soft); }
+.totals { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-lg); font-size: var(--text-sm); }
+.totals > div { display: flex; justify-content: space-between; }
+.totals__discount { color: var(--success); }
+.totals__total { padding-top: var(--space-2); border-top: 1px solid var(--border); font-size: var(--text-base); font-weight: 600; }
+.totals__due { color: var(--accent); font-size: var(--text-lg); }
+.policy { padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-lg); font-size: var(--text-sm); display: flex; flex-direction: column; gap: var(--space-2); }
+.policy h3 { font-size: var(--text-sm); }
+.policy ul { padding-left: var(--space-5); color: var(--text-soft); }
+.center { text-align: center; }
+.waitlist { border-style: dashed; border-color: var(--accent); }
+
+@media (max-width: 960px) {
+  .booking__layout { grid-template-columns: 1fr; }
+  .summary { position: static; }
+}
+@media (max-width: 640px) {
+  .booking { padding-top: var(--space-5); }
+  .booking__panel { padding: var(--space-4); }
+  .steps__label { display: none; }
+  .service { grid-template-columns: auto 1fr; }
+  .service__meta { grid-column: 2; flex-direction: row; gap: var(--space-3); align-items: baseline; }
+}

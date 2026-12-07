@@ -1,0 +1,64 @@
+/* BarberFlow · Tokens de diseño. Dark mode geométrico: superficies planas, bordes finos, acento latón. */
+:root {
+  color-scheme: dark;
+
+  /* Superficies */
+  --bg: #0a0b0d;
+  --surface: #111317;
+  --surface-2: #171a1f;
+  --surface-3: #1e2229;
+  --border: #252a32;
+  --border-strong: #343a44;
+
+  /* Texto */
+  --text: #edeef0;
+  --text-soft: #c3c7ce;
+  --muted: #8a909a;
+
+  /* Marca */
+  --accent: #d4a24c;
+  --accent-hover: #e3b462;
+  --accent-ink: #1b1406;
+  --accent-soft: rgba(212, 162, 76, 0.12);
+
+  /* Estados */
+  --success: #3dd68c;
+  --teal: #4fb3a9;
+  --info: #5b9dff;
+  --warning: #f5a524;
+  --danger: #ef5a5a;
+  --violet: #9b8afb;
+
+  /* Tipografía */
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: clamp(2rem, 4vw, 2.75rem);
+  --text-4xl: clamp(2.5rem, 6vw, 4.25rem);
+
+  /* Espaciado (base 4px) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  /* Forma */
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 10px;
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+
+  --container: 1180px;
+  --header-h: 64px;
+  --sidebar-w: 232px;
+}

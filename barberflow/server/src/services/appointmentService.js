@@ -38,7 +38,7 @@ export async function getAppointmentForStaff(user, id) {
       ...view.client, id: client.id, phone: client.phone, email: client.email, tags: client.tags,
       hair_type: client.hair_type, style_notes: client.style_notes, preferences: client.preferences,
     },
-    allowed_transitions: TRANSITIONS[appt.status],
+    allowed_transitions: TRANSITIONS[appt.status].filter((s) => s !== 'paid' || view.balance_due <= 0),
   };
 }
 
@@ -75,6 +75,9 @@ export async function changeStatus(user, id, status, { refund = true } = {}) {
   const appt = await loadForUser(user, id);
   if (!TRANSITIONS[appt.status].includes(status)) {
     throw badRequest(`No se puede pasar de "${appt.status}" a "${status}"`);
+  }
+  if (status === 'paid' && Number(appt.amount_paid) < Number(appt.total)) {
+    throw badRequest('Registra el cobro del saldo pendiente: la cita pasa a "Pagada" al quedar saldada');
   }
   if (status === 'cancelled') {
     await cancelAppointment(appt, { free: refund, reason: `staff:${user.id}` });
