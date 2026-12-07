@@ -13,7 +13,7 @@ import WhatsAppButton from './components/WhatsAppButton.jsx'
 export default function App() {
   const [modalOpen, setModalOpen] = useState(false)
   const [preselect, setPreselect] = useState('')
-  const [monthly, setMonthly] = useState(() => window.location.hash === '#mantenimiento')
+  const [monthly, setMonthly] = useState(false)
   const openModal = (pkg = '') => { setPreselect(pkg); setModalOpen(true) }
 
   // El menú y los enlaces directos (#mantenimiento / #paquetes) cambian el tipo de plan mostrado
@@ -23,6 +23,7 @@ export default function App() {
   }
   useEffect(() => {
     const onHash = () => showPlans(window.location.hash.slice(1))
+    onHash() // enlace directo, p. ej. /#mantenimiento
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])

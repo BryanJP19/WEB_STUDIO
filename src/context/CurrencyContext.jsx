@@ -14,11 +14,13 @@ const safeGet = (k) => { try { return localStorage.getItem(k) } catch { return n
 const safeSet = (k, v) => { try { localStorage.setItem(k, v) } catch { /* modo privado */ } }
 
 export function CurrencyProvider({ children }) {
-  const [currency, setCurrencyState] = useState(() => safeGet('ws-currency') || 'DOP')
+  const [currency, setCurrencyState] = useState('DOP')
   const [rates, setRates] = useState(FALLBACK_RATES)
   const [live, setLive] = useState(false)
 
   useEffect(() => {
+    const saved = safeGet('ws-currency')
+    if (saved) setCurrencyState(saved)
     const cached = JSON.parse(safeGet(CACHE_KEY) || 'null')
     if (cached && Date.now() - cached.time < CACHE_MS) { setRates(cached.rates); setLive(true); return }
     fetch(RATES_URL).then((r) => r.json()).then((d) => {
