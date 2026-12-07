@@ -20,6 +20,8 @@ export function CurrencyProvider({ children }) {
 
   useEffect(() => {
     const saved = safeGet('ws-currency')
+    // Se lee tras montar (no en useState) para que coincida con el HTML prerenderizado, que sale en DOP
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (saved) setCurrencyState(saved)
     const cached = JSON.parse(safeGet(CACHE_KEY) || 'null')
     if (cached && Date.now() - cached.time < CACHE_MS) { setRates(cached.rates); setLive(true); return }
