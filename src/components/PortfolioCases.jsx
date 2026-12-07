@@ -15,7 +15,9 @@ export default function PortfolioCases() {
                  style={{ '--c1': p.colors[0], '--c2': p.colors[1] }}>
                 <span className="case__bar"><i /><i /><i /><em>{new URL(p.url).host}</em></span>
                 {p.image
-                  ? <img src={p.image} alt={`Captura de ${p.name}`} loading="lazy" />
+                  ? <img src={p.image} srcSet={`${p.image.replace('.webp', '-640.webp')} 640w, ${p.image} 1200w`}
+                       sizes="(min-width: 860px) 540px, 100vw" width="1200" height="570"
+                       alt={`Captura de ${p.name}`} loading="lazy" decoding="async" />
                   : <strong className="case__logo">{p.name}</strong>}
               </a>
               <div className="case__body">

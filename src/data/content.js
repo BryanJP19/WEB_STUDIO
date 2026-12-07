@@ -148,7 +148,8 @@ export const navLinks = [
 
 ]
 
-// Casos de éxito. Para mostrar una captura real, pon la imagen en /public y agrega image: '/mi-captura.webp'
+// Casos de éxito. Para mostrar una captura real, pon en /public 'mi-captura.webp' (1200px de ancho)
+// y 'mi-captura-640.webp' (640px, para móvil), y agrega image: '/mi-captura.webp'
 export const projects = [
   { 
     image: '/jp-art.webp', 
