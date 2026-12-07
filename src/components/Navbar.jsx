@@ -3,7 +3,7 @@ import { navLinks } from '../data/content.js'
 import CurrencySelect from './CurrencySelect.jsx'
 import '../styles/Navbar.css'
 
-export default function Navbar({ onContact }) {
+export default function Navbar({ onContact, onNavigate }) {
   const [open, setOpen] = useState(false)
   return (
     <header className="navbar">
@@ -13,7 +13,7 @@ export default function Navbar({ onContact }) {
           <span /><span /><span />
         </button>
         <nav className={`navbar__links ${open ? 'is-open' : ''}`}>
-          {navLinks.map(([id, label]) => <a key={id} href={`#${id}`} onClick={() => setOpen(false)}>{label}</a>)}
+          {navLinks.map(([id, label]) => <a key={id} href={`#${id}`} onClick={() => { setOpen(false); onNavigate(id) }}>{label}</a>)}
           <CurrencySelect />
           <button className="btn btn--primary" onClick={() => { setOpen(false); onContact() }}>Solicitar demo</button>
         </nav>

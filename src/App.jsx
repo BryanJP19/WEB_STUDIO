@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Navbar from './components/Navbar.jsx'
 import Hero from './components/Hero.jsx'
 import PortfolioCases from './components/PortfolioCases.jsx'
@@ -13,13 +13,25 @@ import WhatsAppButton from './components/WhatsAppButton.jsx'
 export default function App() {
   const [modalOpen, setModalOpen] = useState(false)
   const [preselect, setPreselect] = useState('')
+  const [monthly, setMonthly] = useState(() => window.location.hash === '#mantenimiento')
   const openModal = (pkg = '') => { setPreselect(pkg); setModalOpen(true) }
+
+  // El menú y los enlaces directos (#mantenimiento / #paquetes) cambian el tipo de plan mostrado
+  const showPlans = (id) => {
+    if (id === 'mantenimiento') setMonthly(true)
+    if (id === 'paquetes' || id === 'servicios') setMonthly(false)
+  }
+  useEffect(() => {
+    const onHash = () => showPlans(window.location.hash.slice(1))
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
   return (
     <>
-      <Navbar onContact={() => openModal()} />
+      <Navbar onContact={() => openModal()} onNavigate={showPlans} />
       <main>
         <Hero />
-        <InvestmentPackages onQuote={openModal} />
+        <InvestmentPackages onQuote={openModal} monthly={monthly} setMonthly={setMonthly} />
         <PortfolioCases />
         <Sectors />
         <Process />

@@ -1,10 +1,9 @@
-import { useState } from 'react'
 import { packages, maintenance, waLink } from '../data/content.js'
 import { useCurrency } from '../context/CurrencyContext.jsx'
 import '../styles/InvestmentPackages.css'
 
-export default function InvestmentPackages({ onQuote }) {
-  const [monthly, setMonthly] = useState(false) // false = paquetes, true = mantenimiento mensual
+// monthly: false = paquetes, true = mantenimiento mensual (estado en App para que el menú pueda cambiarlo)
+export default function InvestmentPackages({ onQuote, monthly, setMonthly }) {
   const { currency, format } = useCurrency()
   const list = monthly ? maintenance : packages
   return (

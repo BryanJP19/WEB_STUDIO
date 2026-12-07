@@ -3,7 +3,7 @@ import '../styles/Sections.css'
 
 export default function Process() {
   return (
-    <section className="section">
+    <section id="proceso" className="section">
       <div className="container">
         <h2>Cómo trabajamos</h2>
         <ol className="steps">

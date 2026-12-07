@@ -33,11 +33,13 @@ export function CurrencyProvider({ children }) {
 
   // Convierte un monto en DOP a la moneda elegida y lo formatea
   const format = useCallback((dop) => {
-    const rate = rates[currency] ?? FALLBACK_RATES[currency] ?? 1
-    const value = currency === 'DOP' ? dop : Math.round(dop * rate)
+    const rate = rates[currency] ?? FALLBACK_RATES[currency]
+    // Sin tasa conocida para esta moneda: mostrar en DOP en vez de un monto equivocado
+    const code = rate ? currency : 'DOP'
+    const value = code === 'DOP' ? dop : Math.round(dop * rate)
     try {
-      return new Intl.NumberFormat('es-DO', { style: 'currency', currency, maximumFractionDigits: 0 }).format(value)
-    } catch { return `${value} ${currency}` }
+      return new Intl.NumberFormat('es-DO', { style: 'currency', currency: code, maximumFractionDigits: 0 }).format(value)
+    } catch { return `${value} ${code}` }
   }, [currency, rates])
 
   return <CurrencyContext.Provider value={{ currency, setCurrency, rates, live, format }}>{children}</CurrencyContext.Provider>
