@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calendario Instagram diciembre</title>
+<meta name="claude:search" content="Calendario de contenido de Instagram para diciembre de 2026 de un estudio de páginas web en República Dominicana. Cada día muestra la hora sugerida, las imágenes del post o carrusel, el guion de los Reels y el texto listo para copiar. Planificador de redes sociales con ideas de historias por semana.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un planificador de agencia, directo y práctico, en el idioma del cliente.
+   IDEA: la agenda de publicaciones: horas colgadas a la izquierda, el post a la derecha.
+   PICTURE: las propias piezas del feed, en fila deslizable como en Instagram.
+   COLOUR and TYPE: marca Web Studio: azul noche #0b1120, cian #38bdf8; Plus Jakarta Sans.
+   LAYOUT: cabecera con resumen, secciones por semana, una fila por post; en móvil todo apilado. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f8fc,#0b1120);--card:light-dark(#fff,#131c2e);--ink:light-dark(#0b1120,#f1f5f9);--mut:light-dark(#4b5b70,#94a3b8);--line:light-dark(#dbe4ee,#233047);--acc:light-dark(#0369a1,#38bdf8);--accbg:light-dark(#e0f2fe,#0c2a42)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Plus Jakarta Sans',system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:#0b1120;color:#f1f5f9;background-image:radial-gradient(600px 400px at 90% 0,rgba(56,189,248,.3),transparent 70%)}
+header .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 16px;text-wrap:balance;font-weight:800}
+header p{color:#cbd5e1;max-width:60ch;margin:0 0 12px}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.stats span{border:1px solid #2b3b55;border-radius:999px;padding:6px 14px;font-weight:600;font-size:14px;color:#e2e8f0}
+.fan{display:flex;justify-content:center;height:330px;position:relative}
+.fan img{position:absolute;width:210px;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.5);top:20px}
+.fan img:nth-child(1){transform:translateX(-150px) rotate(-8deg)}.fan img:nth-child(2){z-index:2;top:0}.fan img:nth-child(3){transform:translateX(150px) rotate(8deg)}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav a{flex:none;color:var(--acc);text-decoration:none;font-weight:600;padding:8px 14px;border-radius:999px;background:var(--accbg);font-size:14px}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+html{scroll-padding-top:72px}
+h2{font-size:32px;line-height:1.1;margin:0 0 6px;font-weight:800}
+.lead{color:var(--mut);margin:0 0 26px}
+.post{display:grid;grid-template-columns:150px minmax(0,1fr);gap:28px;padding:28px 0;border-top:1px solid var(--line)}
+.when b{display:block;font-size:30px;line-height:1.1;font-weight:800;white-space:nowrap}
+.when span{display:block;color:var(--acc);font-weight:600;white-space:nowrap}
+.when em{display:inline-block;margin-top:8px;font-style:normal;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
+.goal{margin:0 0 12px;font-weight:600}
+.slides{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.slides img{flex:none;width:min(260px,70vw);height:auto;border-radius:12px;scroll-snap-align:start;background:#0b1120}
+.slides:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.hint{margin:4px 0 0;font-size:13px;color:var(--mut)}
+details{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+summary{font-weight:700;cursor:pointer}
+details ol{margin:10px 0 0;padding-left:20px}details li{margin:4px 0}
+.cap{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.caphead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 8px 8px 18px;border-bottom:1px solid var(--line);font-weight:700}
+button{font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--acc);color:light-dark(#fff,#0b1120);cursor:pointer}
+pre{margin:0;padding:16px 18px;white-space:pre-wrap;font:15px/1.6 'Plus Jakarta Sans',system-ui,sans-serif;max-height:280px;overflow:auto}
+.stories{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.stories div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.stories h3{margin:0 0 8px;font-size:18px}.stories ul{margin:0;padding-left:18px}
+.tips{columns:2 320px;gap:32px}.tips p{break-inside:avoid;margin:0 0 14px}
+footer{color:var(--mut);font-size:14px}
+@media(max-width:600px){header .wrap{grid-template-columns:1fr}.fan{height:260px}.fan img{width:160px}.fan img:nth-child(1){transform:translateX(-100px) rotate(-8deg)}.fan img:nth-child(3){transform:translateX(100px) rotate(8deg)}.post{grid-template-columns:1fr;gap:12px}.when b{display:inline;margin-right:10px}.when span{display:inline}}
+</style></head><body>
+<header class="band"><div class="wrap">
+  <div>
+    <h1>Tu Instagram de diciembre, listo para publicar</h1>
+    <p>17 publicaciones del 8 al 31 de diciembre para <b>@bryanjimenezpena</b>: la primera semana todos los días y luego 3 a 4 por semana. Cada una trae sus imágenes, la hora sugerida y el texto para copiar.</p>
+    <p>Descarga las imágenes de la carpeta <b>instagram/img</b> del repositorio y súbelas en orden.</p>
+    <div class="stats"><span>17 posts</span><span>11 carruseles</span><span>4 imágenes</span><span>2 Reels</span><span>51 imágenes 1080×1350</span></div>
+  </div>
+  <div class="fan" aria-hidden="true"><img src="img/05-2026-12-12-1.jpg" alt=""><img src="img/01-2026-12-08-1.jpg" alt=""><img src="img/03-2026-12-10-2.jpg" alt=""></div>
+</div></header>
+<nav class="scroll"><a href="#semana-1">Semana 1</a><a href="#semana-2">Semana 2</a><a href="#semana-3">Semana 3</a><a href="#semana-4">Semana 4</a><a href="#historias">Historias</a><a href="#consejos">Consejos</a></nav>
+<section class="band" id="semana-1"><div class="wrap"><h2>Semana 1 · 8 al 13 de diciembre</h2><p class="lead">Presentación y confianza: quién eres, qué haces y cuánto cuesta.</p>
+<article class="post" id="p01">
+  <div class="when"><b>Mar 8</b><span>7:00 p. m.</span><em>Carrusel</em></div>
+  <div class="body">
+    <p class="goal">Presentarte como diseñador web (tu cuenta hasta ahora es personal)</p>
+    <div class="slides" tabindex="0" aria-label="Imágenes del post 01">
+      <img loading="lazy" src="img/01-2026-12-08-1.jpg" alt="Imagen 1 de 4" width="1080" height="1350"><img loading="lazy" src="img/01-2026-12-08-2.jpg" alt="Imagen 2 de 4" width="1080" height="1350"><img loading="lazy" src="img/01-2026-12-08-3.jpg" alt="Imagen 3 de 4" width="1080" height="1350"><img loading="lazy" src="img/01-2026-12-08-4.jpg" alt="Imagen 4 de 4" width="1080" height="1350">
+    </div>
+    <p class="hint">4 imágenes · desliza para verlas</p>
+    
+    <div class="cap">
+      <div class="caphead"><span>Texto del post</span><button type="button" data-copy="01">Copiar texto</button></div>
+      <pre id="c01">Nuevo capítulo 🚀
+
+Muchos me conocen por las fotos de Constanza y la playa 😅, pero hoy les cuento a qué me dedico: hago páginas web para negocios en República Dominicana.
+
+✅ Rápidas y adaptadas al celular
+✅ Con botón directo a tu WhatsApp
+✅ Visibles en Google Maps
+
+Si tienes un negocio (o conoces a alguien que lo tenga), escríbeme y te muestro una demo de cómo se vería. 👇
+
+📲 WhatsApp: 809-405-0662
+🌐 web-studio-pied-six.vercel.app
+
+#paginasweb #diseñoweb #republicadominicana #santodomingo #emprendedoresrd #negociosrd #emprendimiento</pre>
+    </div>
+  </div>
+</article>
+<article class="post" id="p02">
+  <div class="when"><b>Mié 9</b><span>12:30 p. m.</span><em>Imagen</em></div>
+  <div class="body">
+    <p class="goal">Problema → solución (Google Maps + WhatsApp)</p>
+    <div class="slides" tabindex="0" aria-label="Imágenes del post 02">
+      <img loading="lazy" src="img/02-2026-12-09-1.jpg" alt="Imagen 1 de 1" width="1080" height="1350">
+    </div>
+    
+    
+    <div class="cap">
+      <div class="caphead"><span>Texto del post</span><button type="button" data-copy="02">Copiar texto</button></div>
+      <pre id="c02">Haz la prueba ahora mismo 🔎
+
+Busca en Google el tipo de negocio que tienes + tu sector. ¿Aparece el tuyo? ¿O aparece la competencia?
+
+Una página web sencilla, conectada a Google Maps y con botón de WhatsApp, hace que el cliente que te busca te encuentre… y te escriba en un toque.
+
+Cuéntame en los comentarios qué te salió 👇
+
+📲 809-405-0662
+
+#paginasweb #diseñoweb #republicadominicana #santodomingo #emprendedoresrd #negociosrd #googlemaps #marketingdigital</pre>
+    </div>
+  </div>
+</article>
+<article class="post" id="p03">
+  <div class="when"><b>Jue 10</b><span>7:00 p. m.</span><em>Carrusel</em></div>
+  <div class="body">
+    <p class="goal">Portafolio: prueba real de trabajo</p>
+    <div class="slides" tabindex="0" aria-label="Imágenes del post 03">
+      <img loading="lazy" src="img/03-2026-12-10-1.jpg" alt="Imagen 1 de 4" width="1080" height="1350"><img loading="lazy" src="img/03-2026-12-10-2.jpg" alt="Imagen 2 de 4" width="1080" height="1350"><img loading="lazy" src="img/03-2026-12-10-3.jpg" alt="Imagen 3 de 4" width="1080" height="1350"><img loading="lazy" src="img/03-2026-12-10-4.jpg" alt="Imagen 4 de 4" width="1080" height="1350">
+    </div>
+    <p class="hint">4 imágenes · desliza para verlas</p>
+    
+    <div class="cap">
+      <div class="caphead"><span>Texto del post</span><button type="button" data-copy="03">Copiar texto</button></div>
+      <pre id="c03">Proyecto real: Clínica Dental Dra. Mely Santos 🦷
+
+Un consultorio necesita transmitir confianza desde el primer vistazo. Por eso esta web tiene:
+
+🔹 Servicios explicados de forma clara
+🔹 Presentación del equipo
+🔹 Citas directas por WhatsApp
+🔹 Optimización para Google y Google Maps
+
+Mírala en vivo 👉 clinicadentalmelysantos.vercel.app
+
+¿Tienes un consultorio o conoces a un doctor que necesite su página? Escríbeme 📲 809-405-0662
+
+#paginasweb #diseñoweb #republicadominicana #santodomingo #emprendedoresrd #negociosrd #odontologia #dentistasrd #consultoriomedico</pre>
+    </div>
+  </div>
+</article>
+<article class="post" id="p04">
+  <div class="when"><b>Vie 11</b><span>6:00 p. m.</span><em>Reel</em></div>
+  <div class="body">
+    <p class="goal">Alcance: contenido rápido y compartible</p>
+    <div class="slides" tabindex="0" aria-label="Imágenes del post 04">
+      <img loading="lazy" src="img/04-2026-12-11-1.jpg" alt="Imagen 1 de 1" width="1080" height="1350">
+    </div>
+    
+    <details open><summary>Guion del Reel</summary><ol><li>0–2 s · Tú a cámara: &quot;3 señales de que tu negocio necesita una página web&quot; (texto en pantalla).</li><li>2–6 s · Señal 1: &quot;Te preguntan los precios por DM todo el día&quot;. Muestra tu celular lleno de mensajes.</li><li>6–10 s · Señal 2: &quot;Te buscan en Google y aparece la competencia&quot;. Graba la pantalla de una búsqueda.</li><li>10–14 s · Señal 3: &quot;Tu único catálogo son fotos sueltas en Instagram&quot;.</li><li>14–18 s · Muestra en el celular una de tus webs (Clínica Mely o DJ Casper) haciendo scroll.</li><li>18–20 s · Cierre: &quot;Escríbeme y te hago una demo&quot;. Texto: WhatsApp 809-405-0662</li><li>Audio: un sonido en tendencia de Reels, volumen bajo debajo de tu voz.</li></ol><p class="hint">La imagen de arriba es la portada del Reel.</p></details>
+    <div class="cap">
+      <div class="caphead"><span>Texto del post</span><button type="button" data-copy="04">Copiar texto</button></div>
+      <pre id="c04">¿Cuántas de estas te pasan? 👀
+
+1️⃣ Te preguntan los precios por DM todo el día
+2️⃣ Te buscan en Google y aparece la competencia
+3️⃣ Tu único catálogo son fotos sueltas en Instagram
+
+Si marcaste al menos una, una página web te ahorra tiempo y te trae clientes.
+
+Guárdalo 📌 y compártelo con alguien que tenga negocio.
+
+📲 809-405-0662
+
+#paginasweb #diseñoweb #republicadominicana #santodomingo #emprendedoresrd #negociosrd #reelsrd #tipsdenegocio</pre>
+    </div>
+  </div>
+</article>
+<article class="post" id="p05">
+  <div class="when"><b>Sáb 12</b><span>11:00 a. m.</span><em>Carrusel</em></div>
+  <div class="body">
+    <p class="goal">Mostrar precios claros (filtra curiosos y atrae clientes listos)</p>
+    <div class="slides" tabindex="0" aria-label="Imágenes del post 05">
+      <img loading="lazy" src="img/05-2026-12-12-1.jpg" alt="Imagen 1 de 5" width="1080" height="1350"><img loading="lazy" src="img/05-2026-12-12-2.jpg" alt="Imagen 2 de 5" width="1080" height="1350"><img loading="lazy" src="img/05-2026-12-12-3.jpg" alt="Imagen 3 de 5" width="1080" height="1350"><img loading="lazy" src="img/05-2026-12-12-4.jpg" alt="Imagen 4 de 5" width="1080" height="1350"><img loading="lazy" src="img/05-2026-12-12-5.jpg" alt="Imagen 5 de 5" width="1080" height="1350">
+    </div>
+    <p class="hint">5 imágenes · desliza para verlas</p>
+    
+    <div class="cap">
+      <div class="caphead"><span>Texto del post</span><button type="button" data-copy="05">Copiar texto</button></div>
+      <pre id="c05">¿Cuánto cuesta una página web en RD? 💸 Aquí van mis precios, claros:
+
+🟦 Básico — RD$4,500
+Una sección, WhatsApp, móvil y Google Maps.
+
+🟦 Profesional — RD$8,500 (el más pedido)
+Hasta 5 secciones, galería, formulario a WhatsApp y optimización para Google.
+
+🟦 Premium — RD$15,000 a 25,000
+Multipágina, reservas o catálogo y panel para editar tú mismo.
+
+El hosting y el dominio quedan a tu nombre y te asesoro para elegirlos.
+
+¿Cuál va con tu negocio? Comenta &quot;INFO&quot; y te escribo 👇
+
+📲 809-405-0662
+
+#paginasweb #diseñoweb #republicadominicana #santodomingo #emprendedoresrd #negociosrd #preciospaginaweb</pre>
+    </div>
+  </div>
+</article>
+<article class="post" id="p06">
+  <div class="when"><b>Dom 13</b><span>5:00 p. m.</span><em>Imagen</em></div>
+  <div class="body">
+    <p class="goal">Interacción (comentarios) y cierre de semana</p>
+    <div class="slides" tabindex="0" aria-label="Imágenes del post 06">
+      <img loading="lazy" src="img/06-2026-12-13-1.jpg" alt="Imagen 1 de 1" width="1080" height="1350">
+    </div>
+    
+    
+    <div class="cap">
+      <div class="caphead"><span>Texto del post</span><button type="button" data-copy="06">Copiar texto</button></div>
+      <pre id="c06">Domingo de planes ☕
+
+Se acaba el año y es buen momento para pensar en grande. ¿Cuál es LA meta de tu negocio para 2027?
+
+💬 Más clientes
+💬 Vender por internet
+💬 Abrir otro local
+💬 Otra (cuéntame)
+
+Te leo en los comentarios y le doy una idea a cada uno 👇
+
+#paginasweb #diseñoweb #republicadominicana #santodomingo #emprendedoresrd #negociosrd #metas2027</pre>
+    </div>
+  </div>
+</article></div></section><section class="band" id="semana-2"><div class="wrap"><h2>Semana 2 · 14 al 20 de diciembre</h2><p class="lead">Sectores y portafolio: barberías, restaurantes y eventos.</p>
+<article class="post" id="p07">
+  <div class="when"><b>Lun 14</b><span>7:00 p. m.</span><em>Carrusel</em></div>
+  <div class="body">
+    <p class="goal">Sector: barberías y salones</p>
+    <div class="slides" tabindex="0" aria-label="Imágenes del post 07">
+      <img loading="lazy" src="img/07-2026-12-14-1.jpg" alt="Imagen 1 de 4" width="1080" height="1350"><img loading="lazy" src="img/07-2026-12-14-2.jpg" alt="Imagen 2 de 4" width="1080" height="1350"><img loading="lazy" src="img/07-2026-12-14-3.jpg" alt="Imagen 3 de 4" width="1080" height="1350"><img loading="lazy" src="img/07-2026-12-14-4.jpg" alt="Imagen 4 de 4" width="1080" height="1350">
+    </div>
+    <p class="hint">4 imágenes · desliza para verlas</p>
+    
+    <div class="cap">
+      <div class="caphead"><span>Texto del post</span><button type="button" data-copy="07">Copiar texto</button></div>
+      <pre id="c07">Barberos y estilistas 💈✂️
+
+Diciembre es temporada alta y el teléfono no para. Una página web te organiza:
+
+✅ Tus mejores cortes en una galería
+✅ Precios y horarios a la vista (menos &quot;¿cuánto cuesta?&quot;)
+✅ Reserva por WhatsApp en un toque
+✅ Ubicación en Google Maps
+
+Etiqueta a tu barbero 👇 y si eres tú, escríbeme: 809-405-0662
+
+#paginasweb #diseñoweb #republicadominicana #santodomingo #emprendedoresrd #negociosrd #barberiard #barberosrd #salondebelleza</pre>
+    </div>
+  </div>
+</article>
+<article class="post" id="p08">
+  <div class="when"><b>Mié 16</b><span>12:30 p. m.</span><em>Carrusel</em></div>
+  <div class="body">
+    <p class="goal">Portafolio: DJ / eventos</p>
+    <div class="slides" tabindex="0" aria-label="Imágenes del post 08">
+      <img loading="lazy" src="img/08-2026-12-16-1.jpg" alt="Imagen 1 de 3" width="1080" height="1350"><img loading="lazy" src="img/08-2026-12-16-2.jpg" alt="Imagen 2 de 3" width="1080" height="1350"><img loading="lazy" src="img/08-2026-12-16-3.jpg" alt="Imagen 3 de 3" width="1080" height="1350">
+    </div>
+    <p class="hint">3 imágenes · desliza para verlas</p>
+    
+    <div class="cap">
+      <div class="caphead"><span>Texto del post</span><button type="button" data-copy="08">Copiar texto</button></div>
+      <pre id="c08">Proyecto real: DJ Casper 🎧
+
+Una web para DJ de bodas, fiestas y eventos en Estados Unidos y República Dominicana:
+
+🔹 Presentación profesional
+🔹 Cotización directa por WhatsApp
+🔹 Enlaces a todas sus redes
+
+En temporada de fiestas, quien tiene su web lista cierra más eventos.
+
+Mírala 👉 djcasper.vercel.app
+
+¿DJ, fotógrafo, decorador o planner? Escríbeme 📲 809-405-0662
+
+#paginasweb #diseñoweb #republicadominicana #santodomingo #emprendedoresrd #negociosrd #djrd #eventosrd #bodasrd</pre>
+    </div>
+  </div>
+</article>
+<article class="post" id="p09">
+  <div class="when"><b>Vie 18</b><span>6:00 p. m.</span><em>Reel</em></div>
+  <div class="body">
+    <p class="goal">Mostrar el proceso (quita el miedo a empezar)</p>
+    <div class="slides" tabindex="0" aria-label="Imágenes del post 09">
+      <img loading="lazy" src="img/09-2026-12-18-1.jpg" alt="Imagen 1 de 1" width="1080" height="1350">
+    </div>
+    
+    <details open><summary>Guion del Reel</summary><ol><li>0–2 s · Texto: &quot;¿Cómo se hace una página web?&quot; + tú frente a la laptop.</li><li>2–5 s · Paso 1 &quot;Contacto y diagnóstico&quot;: captura de un chat de WhatsApp (sin datos reales del cliente).</li><li>5–9 s · Paso 2 &quot;Estructura y demo&quot;: graba la pantalla con el diseño en proceso.</li><li>9–13 s · Paso 3 &quot;Contenido e integración&quot;: se agregan fotos y el botón de WhatsApp.</li><li>13–17 s · Paso 4 &quot;Lanzamiento&quot;: la web abierta en el celular + Google Maps.</li><li>17–20 s · Cierre: &quot;Básico listo en 3 a 5 días&quot;. Texto: WhatsApp 809-405-0662</li></ol><p class="hint">La imagen de arriba es la portada del Reel.</p></details>
+    <div class="cap">
+      <div class="caphead"><span>Texto del post</span><button type="button" data-copy="09">Copiar texto</button></div>
+      <pre id="c09">Así nace la página web de tu negocio 👇
+
+1️⃣ Contacto y diagnóstico — entiendo lo que necesitas
+2️⃣ Estructura y demo — una plantilla adaptada a tu marca
+3️⃣ Contenido e integración — tus fotos, servicios y WhatsApp
+4️⃣ Lanzamiento — activa en internet y en Google Maps
+
+⏱️ El Básico suele estar listo en 3 a 5 días y el Profesional en 1 a 2 semanas.
+
+¿Empezamos? 📲 809-405-0662
+
+#paginasweb #diseñoweb #republicadominicana #santodomingo #emprendedoresrd #negociosrd #procesocreativo #desarrolloweb</pre>
+    </div>
+  </div>
+</article>
+<article class="post" id="p10">
+  <div class="when"><b>Sáb 19</b><span>11:00 a. m.</span><em>Carrusel</em></div>
+  <div class="body">
+    <p class="goal">Sector: restaurantes y cafeterías</p>
+    <div class="slides" tabindex="0" aria-label="Imágenes del post 10">
+      <img loading="lazy" src="img/10-2026-12-19-1.jpg" alt="Imagen 1 de 4" width="1080" height="1350"><img loading="lazy" src="img/10-2026-12-19-2.jpg" alt="Imagen 2 de 4" width="1080" height="1350"><img loading="lazy" src="img/10-2026-12-19-3.jpg" alt="Imagen 3 de 4" width="1080" height="1350"><img loading="lazy" src="img/10-2026-12-19-4.jpg" alt="Imagen 4 de 4" width="1080" height="1350">
+    </div>
+    <p class="hint">4 imágenes · desliza para verlas</p>
+    
+    <div class="cap">
+      <div class="caphead"><span>Texto del post</span><button type="button" data-copy="10">Copiar texto</button></div>
+      <pre id="c10">Restaurantes y cafeterías 🍽️☕
+
+Las apps de delivery te ayudan, pero cobran comisión en cada pedido. Con tu propia web:
+
+✅ Menú digital con fotos y precios
+✅ Pedidos directos a tu WhatsApp
+✅ Horario y ubicación en Google Maps
+✅ Un link o QR para poner en la mesa y en tu bio
+
+Etiqueta a tu restaurante favorito 👇
+
+📲 809-405-0662
+
+#paginasweb #diseñoweb #republicadominicana #santodomingo #emprendedoresrd #negociosrd #restaurantesrd #comidard #menudigital</pre>
+    </div>
+  </div>
+</article></div></section><section class="band" id="semana-3"><div class="wrap"><h2>Semana 3 · 21 al 27 de diciembre</h2><p class="lead">Dudas frecuentes, Nochebuena y planes de mantenimiento.</p>
+<article class="post" id="p11">
+  <div class="when"><b>Lun 21</b><span>7:00 p. m.</span><em>Carrusel</em></div>
+  <div class="body">
+    <p class="goal">Resolver dudas frecuentes (objeciones)</p>
+    <div class="slides" tabindex="0" aria-label="Imágenes del post 11">
+      <img loading="lazy" src="img/11-2026-12-21-1.jpg" alt="Imagen 1 de 5" width="1080" height="1350"><img loading="lazy" src="img/11-2026-12-21-2.jpg" alt="Imagen 2 de 5" width="1080" height="1350"><img loading="lazy" src="img/11-2026-12-21-3.jpg" alt="Imagen 3 de 5" width="1080" height="1350"><img loading="lazy" src="img/11-2026-12-21-4.jpg" alt="Imagen 4 de 5" width="1080" height="1350"><img loading="lazy" src="img/11-2026-12-21-5.jpg" alt="Imagen 5 de 5" width="1080" height="1350">
+    </div>
+    <p class="hint">5 imágenes · desliza para verlas</p>
+    
+    <div class="cap">
+      <div class="caphead"><span>Texto del post</span><button type="button" data-copy="11">Copiar texto</button></div>
+      <pre id="c11">Las 3 preguntas que más me hacen 🤔
+
+⏱️ ¿Cuánto tarda?
+Básico: 3 a 5 días. Profesional: 1 a 2 semanas. Premium: según el alcance.
+
+🌐 ¿Hosting y dominio?
+Quedan a TU nombre. Te asesoro para elegirlos y se pagan al proveedor.
+
+✏️ ¿Y si quiero cambiar algo después?
+Me lo pides por WhatsApp o eliges un plan de mantenimiento. El Premium trae un panel para que edites tú.
+
+Guárdalo 📌 ¿Tienes otra duda? Déjala en comentarios.
+
+📲 809-405-0662
+
+#paginasweb #diseñoweb #republicadominicana #santodomingo #emprendedoresrd #negociosrd #preguntasfrecuentes</pre>
+    </div>
+  </div>
+</article>
+<article class="post" id="p12">
+  <div class="when"><b>Mié 23</b><span>12:30 p. m.</span><em>Carrusel</em></div>
+  <div class="body">
+    <p class="goal">Portafolio: estudio creativo</p>
+    <div class="slides" tabindex="0" aria-label="Imágenes del post 12">
+      <img loading="lazy" src="img/12-2026-12-23-1.jpg" alt="Imagen 1 de 3" width="1080" height="1350"><img loading="lazy" src="img/12-2026-12-23-2.jpg" alt="Imagen 2 de 3" width="1080" height="1350"><img loading="lazy" src="img/12-2026-12-23-3.jpg" alt="Imagen 3 de 3" width="1080" height="1350">
+    </div>
+    <p class="hint">3 imágenes · desliza para verlas</p>
+    
+    <div class="cap">
+      <div class="caphead"><span>Texto del post</span><button type="button" data-copy="12">Copiar texto</button></div>
+      <pre id="c12">Proyecto real: JP Art Design 🎨
+
+No todas las webs tienen que verse iguales. Para este estudio creativo hicimos un diseño con estética neón, responsivo y con navegación fluida para contratar sus servicios.
+
+Mírala 👉 jp-art-desing.vercel.app
+
+Cada negocio tiene su estilo, y tu web debe reflejarlo. 📲 809-405-0662
+
+#paginasweb #diseñoweb #republicadominicana #santodomingo #emprendedoresrd #negociosrd #diseñografico #branding #artistasrd</pre>
+    </div>
+  </div>
+</article>
+<article class="post" id="p13">
+  <div class="when"><b>Jue 24</b><span>10:00 a. m.</span><em>Imagen</em></div>
+  <div class="body">
+    <p class="goal">Cercanía (fecha especial)</p>
+    <div class="slides" tabindex="0" aria-label="Imágenes del post 13">
+      <img loading="lazy" src="img/13-2026-12-24-1.jpg" alt="Imagen 1 de 1" width="1080" height="1350">
+    </div>
+    
+    
+    <div class="cap">
+      <div class="caphead"><span>Texto del post</span><button type="button" data-copy="13">Copiar texto</button></div>
+      <pre id="c13">Feliz Nochebuena 🎄✨
+
+Gracias a cada persona que este año me escribió, compartió mis publicaciones o confió en mí para su página web.
+
+Que esta noche la pasen bonito, con la familia, buena comida y mucha paz. ❤️
+
+#nochebuena #navidad2026 #republicadominicana</pre>
+    </div>
+  </div>
+</article>
+<article class="post" id="p14">
+  <div class="when"><b>Sáb 26</b><span>11:00 a. m.</span><em>Carrusel</em></div>
+  <div class="body">
+    <p class="goal">Ingreso recurrente: planes de mantenimiento</p>
+    <div class="slides" tabindex="0" aria-label="Imágenes del post 14">
+      <img loading="lazy" src="img/14-2026-12-26-1.jpg" alt="Imagen 1 de 5" width="1080" height="1350"><img loading="lazy" src="img/14-2026-12-26-2.jpg" alt="Imagen 2 de 5" width="1080" height="1350"><img loading="lazy" src="img/14-2026-12-26-3.jpg" alt="Imagen 3 de 5" width="1080" height="1350"><img loading="lazy" src="img/14-2026-12-26-4.jpg" alt="Imagen 4 de 5" width="1080" height="1350"><img loading="lazy" src="img/14-2026-12-26-5.jpg" alt="Imagen 5 de 5" width="1080" height="1350">
+    </div>
+    <p class="hint">5 imágenes · desliza para verlas</p>
+    
+    <div class="cap">
+      <div class="caphead"><span>Texto del post</span><button type="button" data-copy="14">Copiar texto</button></div>
+      <pre id="c14">Una web no es &quot;hacerla y olvidarla&quot; 🛠️
+
+Con un plan de mantenimiento me encargo de todo:
+
+🔹 Esencial — RD$500/mes: respaldo, seguridad y cambios menores
+🔹 Plus — RD$1,000/mes: + fotos, precios y reporte de visitas
+🔹 Total — RD$2,000/mes: + cambios frecuentes y soporte prioritario
+
+Cuota fija y lo cancelas cuando quieras.
+
+📲 809-405-0662
+
+#paginasweb #diseñoweb #republicadominicana #santodomingo #emprendedoresrd #negociosrd #mantenimientoweb</pre>
+    </div>
+  </div>
+</article></div></section><section class="band" id="semana-4"><div class="wrap"><h2>Semana 4 · 28 al 31 de diciembre</h2><p class="lead">Educativo y cierre de año: prepara a tus clientes para 2027.</p>
+<article class="post" id="p15">
+  <div class="when"><b>Lun 28</b><span>7:00 p. m.</span><em>Carrusel</em></div>
+  <div class="body">
+    <p class="goal">Educativo: Instagram + web se complementan</p>
+    <div class="slides" tabindex="0" aria-label="Imágenes del post 15">
+      <img loading="lazy" src="img/15-2026-12-28-1.jpg" alt="Imagen 1 de 4" width="1080" height="1350"><img loading="lazy" src="img/15-2026-12-28-2.jpg" alt="Imagen 2 de 4" width="1080" height="1350"><img loading="lazy" src="img/15-2026-12-28-3.jpg" alt="Imagen 3 de 4" width="1080" height="1350"><img loading="lazy" src="img/15-2026-12-28-4.jpg" alt="Imagen 4 de 4" width="1080" height="1350">
+    </div>
+    <p class="hint">4 imágenes · desliza para verlas</p>
+    
+    <div class="cap">
+      <div class="caphead"><span>Texto del post</span><button type="button" data-copy="15">Copiar texto</button></div>
+      <pre id="c15">&quot;Ya tengo Instagram, ¿para qué quiero una web?&quot; 🤔
+
+📱 Instagram: para mostrar el día a día y que te descubran.
+🌐 Tu web: para aparecer en Google, tener toda tu info en un solo lugar y que el cliente decida rápido.
+
+Lo mejor es usar las dos: pon el link de tu web en tu bio y cada visita de Instagram se convierte en un posible cliente.
+
+¿Ya tienes link en tu bio? 👇
+
+📲 809-405-0662
+
+#paginasweb #diseñoweb #republicadominicana #santodomingo #emprendedoresrd #negociosrd #instagramtips #marketingdigitalrd</pre>
+    </div>
+  </div>
+</article>
+<article class="post" id="p16">
+  <div class="when"><b>Mié 30</b><span>12:30 p. m.</span><em>Carrusel</em></div>
+  <div class="body">
+    <p class="goal">Checklist guardable para empezar 2027</p>
+    <div class="slides" tabindex="0" aria-label="Imágenes del post 16">
+      <img loading="lazy" src="img/16-2026-12-30-1.jpg" alt="Imagen 1 de 4" width="1080" height="1350"><img loading="lazy" src="img/16-2026-12-30-2.jpg" alt="Imagen 2 de 4" width="1080" height="1350"><img loading="lazy" src="img/16-2026-12-30-3.jpg" alt="Imagen 3 de 4" width="1080" height="1350"><img loading="lazy" src="img/16-2026-12-30-4.jpg" alt="Imagen 4 de 4" width="1080" height="1350">
+    </div>
+    <p class="hint">4 imágenes · desliza para verlas</p>
+    
+    <div class="cap">
+      <div class="caphead"><span>Texto del post</span><button type="button" data-copy="16">Copiar texto</button></div>
+      <pre id="c16">Checklist para empezar 2027 con tu negocio en línea ✅
+
+LO BÁSICO
+☑️ Perfil de Google (Maps) verificado
+☑️ WhatsApp Business con catálogo
+☑️ Link en la bio de Instagram
+☑️ Fotos reales de tu negocio
+
+EL SIGUIENTE NIVEL
+☑️ Página web con tus precios
+☑️ Botón de WhatsApp en la web
+☑️ Horarios actualizados en todos lados
+☑️ Reseñas de clientes en Google
+
+Guárdalo 📌 ¿Cuántos tienes ya? Dímelo en comentarios.
+
+📲 809-405-0662
+
+#paginasweb #diseñoweb #republicadominicana #santodomingo #emprendedoresrd #negociosrd #checklist #nuevoaño</pre>
+    </div>
+  </div>
+</article>
+<article class="post" id="p17">
+  <div class="when"><b>Jue 31</b><span>10:00 a. m.</span><em>Imagen</em></div>
+  <div class="body">
+    <p class="goal">Cierre de año (cercanía)</p>
+    <div class="slides" tabindex="0" aria-label="Imágenes del post 17">
+      <img loading="lazy" src="img/17-2026-12-31-1.jpg" alt="Imagen 1 de 1" width="1080" height="1350">
+    </div>
+    
+    
+    <div class="cap">
+      <div class="caphead"><span>Texto del post</span><button type="button" data-copy="17">Copiar texto</button></div>
+      <pre id="c17">¡Feliz Año Nuevo! 🥂✨
+
+Gracias por acompañarme en este 2026. Que el 2027 venga con salud, paz y muchas metas cumplidas… y que tu negocio llegue más lejos que nunca.
+
+Nos vemos en enero con más proyectos 🚀
+
+#felizañonuevo #2027 #republicadominicana</pre>
+    </div>
+  </div>
+</article></div></section>
+<section class="band" id="historias"><div class="wrap"><h2>Historias para cada semana</h2><p class="lead">Las historias mantienen la cuenta activa entre posts. Sube 2 o 3 por día.</p>
+<div class="stories"><div><h3>Semana 1</h3><ul><li>Encuesta: &quot;¿Tu negocio tiene página web? Sí / Todavía no&quot;</li><li>Comparte cada post del feed a tu historia con el sticker &quot;Nuevo post&quot;</li><li>Caja de preguntas: &quot;Pregúntame lo que quieras sobre páginas web&quot;</li><li>Video corto tuyo trabajando en la laptop</li></ul></div><div><h3>Semana 2</h3><ul><li>Antes/después: boceto vs. web terminada de DJ Casper</li><li>Encuesta: &quot;¿Reservas por DM o por WhatsApp?&quot;</li><li>Responde 2–3 preguntas de la caja de la semana 1</li><li>Sticker de enlace a tu web</li></ul></div><div><h3>Semana 3</h3><ul><li>&quot;Un día conmigo&quot; diseñando una web</li><li>Cuenta regresiva para Nochebuena</li><li>Recordatorio de los planes de mantenimiento con sticker de enlace</li><li>Comparte la reseña o mensaje de un cliente real (con su permiso)</li></ul></div><div><h3>Semana 4</h3><ul><li>Encuesta: &quot;¿Qué meta tienes para 2027?&quot;</li><li>Resumen de tus 3 proyectos del año</li><li>Sticker de enlace a la checklist del 30</li><li>Mensaje de Año Nuevo en video</li></ul></div></div></div></section>
+<section class="band" id="consejos"><div class="wrap"><h2>Antes de empezar</h2><div class="tips">
+<p><b>Cambia tu bio.</b> Ejemplo: "Páginas web para negocios en RD 🇩🇴 · Diseño + WhatsApp + Google Maps · Escríbeme 👇" y pon el link de tu web.</p>
+<p><b>Pásate a cuenta profesional de "Creador" o "Empresa"</b> si aún no lo es, para ver estadísticas y programar posts desde Meta Business Suite.</p>
+<p><b>Programa todo de una vez.</b> En Meta Business Suite (gratis) puedes dejar los 17 posts programados con su fecha y hora.</p>
+<p><b>Las horas son un punto de partida.</b> A las 2 o 3 semanas revisa en Estadísticas a qué hora está activa tu audiencia y ajústalas.</p>
+<p><b>Responde todo comentario y DM</b> en la primera hora: eso ayuda al alcance. Yo puedo ayudarte a leerlos y redactar respuestas con el conector de Instagram.</p>
+<p><b>Archiva o separa lo personal</b> si quieres que la cuenta se vea 100% de negocio; o crea una cuenta nueva solo para Web Studio.</p>
+</div></div></section>
+<footer class="band"><div class="wrap">Precios, plazos y proyectos tomados de tu web (src/data/content.js). Si cambias un precio allí, cámbialo también en los posts 05 y 14.</div></footer>
+<script>{
+const caps={"10":"Restaurantes y cafeterías 🍽️☕\n\nLas apps de delivery te ayudan, pero cobran comisión en cada pedido. Con tu propia web:\n\n✅ Menú digital con fotos y precios\n✅ Pedidos directos a tu WhatsApp\n✅ Horario y ubicación en Google Maps\n✅ Un link o QR para poner en la mesa y en tu bio\n\nEtiqueta a tu restaurante favorito 👇\n\n📲 809-405-0662\n\n#paginasweb #diseñoweb #republicadominicana #santodomingo #emprendedoresrd #negociosrd #restaurantesrd #comidard #menudigital","11":"Las 3 preguntas que más me hacen 🤔\n\n⏱️ ¿Cuánto tarda?\nBásico: 3 a 5 días. Profesional: 1 a 2 semanas. Premium: según el alcance.\n\n🌐 ¿Hosting y dominio?\nQuedan a TU nombre. Te asesoro para elegirlos y se pagan al proveedor.\n\n✏️ ¿Y si quiero cambiar algo después?\nMe lo pides por WhatsApp o eliges un plan de mantenimiento. El Premium trae un panel para que edites tú.\n\nGuárdalo 📌 ¿Tienes otra duda? Déjala en comentarios.\n\n📲 809-405-0662\n\n#paginasweb #diseñoweb #republicadominicana #santodomingo #emprendedoresrd #negociosrd #preguntasfrecuentes","12":"Proyecto real: JP Art Design 🎨\n\nNo todas las webs tienen que verse iguales. Para este estudio creativo hicimos un diseño con estética neón, responsivo y con navegación fluida para contratar sus servicios.\n\nMírala 👉 jp-art-desing.vercel.app\n\nCada negocio tiene su estilo, y tu web debe reflejarlo. 📲 809-405-0662\n\n#paginasweb #diseñoweb #republicadominicana #santodomingo #emprendedoresrd #negociosrd #diseñografico #branding #artistasrd","13":"Feliz Nochebuena 🎄✨\n\nGracias a cada persona que este año me escribió, compartió mis publicaciones o confió en mí para su página web.\n\nQue esta noche la pasen bonito, con la familia, buena comida y mucha paz. ❤️\n\n#nochebuena #navidad2026 #republicadominicana","14":"Una web no es \"hacerla y olvidarla\" 🛠️\n\nCon un plan de mantenimiento me encargo de todo:\n\n🔹 Esencial — RD$500/mes: respaldo, seguridad y cambios menores\n🔹 Plus — RD$1,000/mes: + fotos, precios y reporte de visitas\n🔹 Total — RD$2,000/mes: + cambios frecuentes y soporte prioritario\n\nCuota fija y lo cancelas cuando quieras.\n\n📲 809-405-0662\n\n#paginasweb #diseñoweb #republicadominicana #santodomingo #emprendedoresrd #negociosrd #mantenimientoweb","15":"\"Ya tengo Instagram, ¿para qué quiero una web?\" 🤔\n\n📱 Instagram: para mostrar el día a día y que te descubran.\n🌐 Tu web: para aparecer en Google, tener toda tu info en un solo lugar y que el cliente decida rápido.\n\nLo mejor es usar las dos: pon el link de tu web en tu bio y cada visita de Instagram se convierte en un posible cliente.\n\n¿Ya tienes link en tu bio? 👇\n\n📲 809-405-0662\n\n#paginasweb #diseñoweb #republicadominicana #santodomingo #emprendedoresrd #negociosrd #instagramtips #marketingdigitalrd","16":"Checklist para empezar 2027 con tu negocio en línea ✅\n\nLO BÁSICO\n☑️ Perfil de Google (Maps) verificado\n☑️ WhatsApp Business con catálogo\n☑️ Link en la bio de Instagram\n☑️ Fotos reales de tu negocio\n\nEL SIGUIENTE NIVEL\n☑️ Página web con tus precios\n☑️ Botón de WhatsApp en la web\n☑️ Horarios actualizados en todos lados\n☑️ Reseñas de clientes en Google\n\nGuárdalo 📌 ¿Cuántos tienes ya? Dímelo en comentarios.\n\n📲 809-405-0662\n\n#paginasweb #diseñoweb #republicadominicana #santodomingo #emprendedoresrd #negociosrd #checklist #nuevoaño","17":"¡Feliz Año Nuevo! 🥂✨\n\nGracias por acompañarme en este 2026. Que el 2027 venga con salud, paz y muchas metas cumplidas… y que tu negocio llegue más lejos que nunca.\n\nNos vemos en enero con más proyectos 🚀\n\n#felizañonuevo #2027 #republicadominicana","01":"Nuevo capítulo 🚀\n\nMuchos me conocen por las fotos de Constanza y la playa 😅, pero hoy les cuento a qué me dedico: hago páginas web para negocios en República Dominicana.\n\n✅ Rápidas y adaptadas al celular\n✅ Con botón directo a tu WhatsApp\n✅ Visibles en Google Maps\n\nSi tienes un negocio (o conoces a alguien que lo tenga), escríbeme y te muestro una demo de cómo se vería. 👇\n\n📲 WhatsApp: 809-405-0662\n🌐 web-studio-pied-six.vercel.app\n\n#paginasweb #diseñoweb #republicadominicana #santodomingo #emprendedoresrd #negociosrd #emprendimiento","02":"Haz la prueba ahora mismo 🔎\n\nBusca en Google el tipo de negocio que tienes + tu sector. ¿Aparece el tuyo? ¿O aparece la competencia?\n\nUna página web sencilla, conectada a Google Maps y con botón de WhatsApp, hace que el cliente que te busca te encuentre… y te escriba en un toque.\n\nCuéntame en los comentarios qué te salió 👇\n\n📲 809-405-0662\n\n#paginasweb #diseñoweb #republicadominicana #santodomingo #emprendedoresrd #negociosrd #googlemaps #marketingdigital","03":"Proyecto real: Clínica Dental Dra. Mely Santos 🦷\n\nUn consultorio necesita transmitir confianza desde el primer vistazo. Por eso esta web tiene:\n\n🔹 Servicios explicados de forma clara\n🔹 Presentación del equipo\n🔹 Citas directas por WhatsApp\n🔹 Optimización para Google y Google Maps\n\nMírala en vivo 👉 clinicadentalmelysantos.vercel.app\n\n¿Tienes un consultorio o conoces a un doctor que necesite su página? Escríbeme 📲 809-405-0662\n\n#paginasweb #diseñoweb #republicadominicana #santodomingo #emprendedoresrd #negociosrd #odontologia #dentistasrd #consultoriomedico","04":"¿Cuántas de estas te pasan? 👀\n\n1️⃣ Te preguntan los precios por DM todo el día\n2️⃣ Te buscan en Google y aparece la competencia\n3️⃣ Tu único catálogo son fotos sueltas en Instagram\n\nSi marcaste al menos una, una página web te ahorra tiempo y te trae clientes.\n\nGuárdalo 📌 y compártelo con alguien que tenga negocio.\n\n📲 809-405-0662\n\n#paginasweb #diseñoweb #republicadominicana #santodomingo #emprendedoresrd #negociosrd #reelsrd #tipsdenegocio","05":"¿Cuánto cuesta una página web en RD? 💸 Aquí van mis precios, claros:\n\n🟦 Básico — RD$4,500\nUna sección, WhatsApp, móvil y Google Maps.\n\n🟦 Profesional — RD$8,500 (el más pedido)\nHasta 5 secciones, galería, formulario a WhatsApp y optimización para Google.\n\n🟦 Premium — RD$15,000 a 25,000\nMultipágina, reservas o catálogo y panel para editar tú mismo.\n\nEl hosting y el dominio quedan a tu nombre y te asesoro para elegirlos.\n\n¿Cuál va con tu negocio? Comenta \"INFO\" y te escribo 👇\n\n📲 809-405-0662\n\n#paginasweb #diseñoweb #republicadominicana #santodomingo #emprendedoresrd #negociosrd #preciospaginaweb","06":"Domingo de planes ☕\n\nSe acaba el año y es buen momento para pensar en grande. ¿Cuál es LA meta de tu negocio para 2027?\n\n💬 Más clientes\n💬 Vender por internet\n💬 Abrir otro local\n💬 Otra (cuéntame)\n\nTe leo en los comentarios y le doy una idea a cada uno 👇\n\n#paginasweb #diseñoweb #republicadominicana #santodomingo #emprendedoresrd #negociosrd #metas2027","07":"Barberos y estilistas 💈✂️\n\nDiciembre es temporada alta y el teléfono no para. Una página web te organiza:\n\n✅ Tus mejores cortes en una galería\n✅ Precios y horarios a la vista (menos \"¿cuánto cuesta?\")\n✅ Reserva por WhatsApp en un toque\n✅ Ubicación en Google Maps\n\nEtiqueta a tu barbero 👇 y si eres tú, escríbeme: 809-405-0662\n\n#paginasweb #diseñoweb #republicadominicana #santodomingo #emprendedoresrd #negociosrd #barberiard #barberosrd #salondebelleza","08":"Proyecto real: DJ Casper 🎧\n\nUna web para DJ de bodas, fiestas y eventos en Estados Unidos y República Dominicana:\n\n🔹 Presentación profesional\n🔹 Cotización directa por WhatsApp\n🔹 Enlaces a todas sus redes\n\nEn temporada de fiestas, quien tiene su web lista cierra más eventos.\n\nMírala 👉 djcasper.vercel.app\n\n¿DJ, fotógrafo, decorador o planner? Escríbeme 📲 809-405-0662\n\n#paginasweb #diseñoweb #republicadominicana #santodomingo #emprendedoresrd #negociosrd #djrd #eventosrd #bodasrd","09":"Así nace la página web de tu negocio 👇\n\n1️⃣ Contacto y diagnóstico — entiendo lo que necesitas\n2️⃣ Estructura y demo — una plantilla adaptada a tu marca\n3️⃣ Contenido e integración — tus fotos, servicios y WhatsApp\n4️⃣ Lanzamiento — activa en internet y en Google Maps\n\n⏱️ El Básico suele estar listo en 3 a 5 días y el Profesional en 1 a 2 semanas.\n\n¿Empezamos? 📲 809-405-0662\n\n#paginasweb #diseñoweb #republicadominicana #santodomingo #emprendedoresrd #negociosrd #procesocreativo #desarrolloweb"};
+document.addEventListener('click',async e=>{const b=e.target.closest('button[data-copy]');if(!b)return;
+  try{await navigator.clipboard.writeText(caps[b.dataset.copy]);b.textContent='¡Copiado!'}
+  catch{const r=document.createRange();r.selectNodeContents(document.getElementById('c'+b.dataset.copy));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selecciónalo y copia'}
+  setTimeout(()=>{b.textContent='Copiar texto'},1800)});
+}</script>
+</body></html>
