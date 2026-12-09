@@ -107,6 +107,10 @@
   .footer__title { font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.12em; color: var(--color-text); margin-bottom: var(--space-4); }
   .footer__col ul { display: grid; gap: var(--space-3); }
   .footer a:hover { color: var(--color-text); }
+  /* deja libre la esquina del botón flotante de WhatsApp */
+  .footer__bottom { padding-right: 76px; }
+  .footer .footer__private { color: var(--slate-500); font-size: var(--text-xs); }
+  .footer .footer__private:hover { color: var(--color-text); }
   .footer__bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-12); padding-top: var(--space-6); border-top: 1px solid var(--color-border); }
   @media (min-width: 900px) {
     .footer__grid { grid-template-columns: 1.6fr repeat(3, 1fr); }

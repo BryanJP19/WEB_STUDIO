@@ -51,6 +51,7 @@ export function SiteLayout() {
             <ul role="list" className="cluster" style={{ ['--cluster-gap' as string]: 'var(--space-5)' }}>
               <li><Link to="/politica-de-privacidad">Privacidad</Link></li>
               <li><Link to="/terminos-y-condiciones">Términos</Link></li>
+              <li><a href="/admin" rel="nofollow" className="footer__private">Acceso</a></li>
             </ul>
           }
         />
