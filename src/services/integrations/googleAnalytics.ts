@@ -10,7 +10,11 @@ export function loadGoogleAnalytics() {
   const id = env.gaMeasurementId
   if (!id || typeof window === 'undefined' || window.gtag || location.pathname.startsWith('/admin')) return
   window.dataLayer = window.dataLayer || []
-  window.gtag = function gtag(...args: unknown[]) { window.dataLayer!.push(args) }
+  // gtag.js solo procesa objetos `arguments` (no arrays): por eso no se usa ...args
+  window.gtag = function gtag() {
+    // eslint-disable-next-line prefer-rest-params
+    window.dataLayer!.push(arguments)
+  }
   window.gtag('js', new Date())
   window.gtag('config', id, { anonymize_ip: true })
   const s = document.createElement('script')

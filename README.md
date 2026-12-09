@@ -1,45 +1,110 @@
 # Bryan Jiménez | Web Studio
 
-Landing page para vender páginas web a negocios en República Dominicana.
-Hecha con React 18 + Vite y publicada en Vercel: https://web-studio-pied-six.vercel.app/
+Sitio comercial y herramientas internas de **Bryan Jiménez | Web Studio** (páginas web, tiendas online y sistemas web para negocios en República Dominicana).
 
-## Comandos
+Producción: <https://web-studio-pied-six.vercel.app/>
 
-| Comando           | Qué hace                                                        |
-| ----------------- | --------------------------------------------------------------- |
-| `npm install`     | Instala las dependencias (la primera vez)                       |
-| `npm run dev`     | Servidor local con recarga automática                           |
-| `npm run build`   | Genera la versión de producción en `dist/` (ya prerenderizada)  |
-| `npm run preview` | Sirve `dist/` para revisarla antes de publicar                  |
-| `npm run lint`    | Revisa el código con ESLint                                     |
+- **Sitio público** prerenderizado (SEO): home, 6 páginas de servicio, portafolio con 3 casos verificados, nosotros, contacto, cotizador, plantillas, privacidad y términos.
+- **Cotizador** con reglas configurables, desglose, rango estimado y envío por WhatsApp (y registro en Supabase si está configurado).
+- **5 plantillas sectoriales** con demo: corporativa, clínica dental, restaurante, barbería y tienda online.
+- **Panel privado `/admin`** (Supabase): solicitudes, clientes, proyectos, cotizaciones con PDF, finanzas, mantenimiento, servicios, plantillas y configuración.
+
+Stack: React 18 · Vite 7 · TypeScript · React Router 7 · react-hook-form + zod · Supabase (opcional) · Vercel. Sin Tailwind ni librerías de animación.
+
+## Requisitos
+
+- Node.js 20 o superior (probado con Node 22) y npm.
+
+## Instalación y uso
+
+```bash
+npm install
+```
+
+```bash
+cp .env.example .env.local
+```
+
+```bash
+npm run dev
+```
+
+| Comando | Qué hace |
+|---|---|
+| `npm run dev` | Servidor local con recarga automática (<http://localhost:5173>) |
+| `npm run build` | Build de producción + prerender de rutas, `sitemap.xml` y `robots.txt` en `dist/` |
+| `npm run preview` | Sirve `dist/` para revisarlo antes de publicar |
+| `npm run check` | TypeScript + ESLint + pruebas (Vitest) |
+| `npm run typecheck` / `lint` / `test` | Cada verificación por separado |
+
+Sin variables de entorno el sitio funciona completo: los formularios terminan en WhatsApp y `/admin` muestra «Backend no configurado».
+
+## Variables de entorno
+
+Ver `.env.example`. Todas las `VITE_*` son públicas (van al navegador).
+
+| Variable | Obligatoria | Uso |
+|---|---|---|
+| `VITE_SITE_URL` | Recomendada | URL canónica, sitemap y Open Graph |
+| `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | Para panel y registro de solicitudes | Proyecto de Supabase (clave **anon**, nunca la `service_role`) |
+| `VITE_GA_MEASUREMENT_ID` | No | Google Analytics 4 |
+| `VITE_GSC_VERIFICATION` | No | Meta de verificación de Search Console |
+
+## Configurar Supabase (panel y solicitudes)
+
+Resumen (detalle en [`docs/SUPABASE.md`](docs/SUPABASE.md)):
+
+1. Crea un proyecto en Supabase (plan gratuito).
+2. En **SQL Editor** ejecuta `supabase/migrations/20261209000000_esquema_inicial.sql` y después `supabase/seed.sql`.
+3. **Authentication**: desactiva el registro público de usuarios.
+4. **Crear el usuario administrador**: Authentication → Users → *Add user*, y luego en SQL Editor:
+
+   ```sql
+   update public.profiles set role = 'admin'
+   where id = (select id from auth.users where email = 'tu-correo@ejemplo.com');
+   ```
+
+5. Copia la URL del proyecto y la clave `anon` en `.env.local` y en Vercel.
+
+## Desplegar en Vercel
+
+El proyecto ya está preparado (`vercel.json`: framework Vite, URLs limpias, reescrituras de `/admin` y demos, cabeceras de seguridad y caché).
+
+1. Vercel → **Add New Project** → importa el repositorio `BryanJP19/WEB_STUDIO`.
+2. Framework: **Vite** (detectado). Build: `npm run build`. Output: `dist`.
+3. **Settings → Environment Variables**: añade las variables de la tabla anterior (Production y Preview).
+4. Despliega. Comprueba `/sitemap.xml`, `/robots.txt`, `/admin` y una demo de plantilla.
+5. Opcional: dominio propio en **Settings → Domains**; después actualiza `VITE_SITE_URL` y vuelve a desplegar.
 
 ## Dónde cambiar cada cosa
 
-Casi todo el contenido está en **`src/data/content.js`**:
+| Quiero cambiar… | Archivo |
+|---|---|
+| Nombre, WhatsApp, correo, redes | `src/config/site.ts` |
+| Precios, paquetes, mantenimiento, reglas del cotizador | `src/config/pricing.ts` |
+| Servicios | `src/data/services.ts` |
+| Portafolio (solo información verificada) | `src/data/projects.ts` + capturas `.webp` (1200 px y 640 px) en `public/` |
+| Sectores, proceso, FAQ, testimonios, menú | `src/data/content.ts` |
+| Colores y tipografía | `src/styles/tokens.css` |
+| Plantillas | `src/features/templates/<id>/config.ts` |
 
-- `WHATSAPP`: número de WhatsApp (código de país + número, sin símbolos).
-- `packages` / `maintenance`: paquetes y planes, con precios en pesos (DOP).
-- `projects`: casos del portafolio. Cada captura va en `public/` en dos tamaños:
-  `nombre.webp` (1200 px de ancho) y `nombre-640.webp` (640 px, para móvil).
-- `sectors`, `steps`, `faqs`, `navLinks`: sectores, proceso, preguntas y menú.
+## Documentación
 
-Otros archivos:
+| Documento | Contenido |
+|---|---|
+| [`docs/01-AUDITORIA.md`](docs/01-AUDITORIA.md) | Auditoría inicial y plan |
+| [`docs/02-ARQUITECTURA.md`](docs/02-ARQUITECTURA.md) | Decisiones técnicas, build, estructura de carpetas |
+| [`docs/03-DISENO.md`](docs/03-DISENO.md) | Sistema de diseño (tokens, color, accesibilidad) |
+| [`docs/04-COMPONENTES.md`](docs/04-COMPONENTES.md) | Biblioteca de componentes y props |
+| [`docs/PLANTILLAS.md`](docs/PLANTILLAS.md) | Las 5 plantillas y cómo adaptarlas |
+| [`docs/SUPABASE.md`](docs/SUPABASE.md) | Base de datos, RLS, usuario admin |
+| [`docs/INTEGRACIONES.md`](docs/INTEGRACIONES.md) | WhatsApp, GA4, Search Console, n8n, correo, Calendar, Storage |
+| [`docs/05-PRUEBAS.md`](docs/05-PRUEBAS.md) | Pruebas automáticas y lista manual |
+| [`docs/06-PENDIENTES.md`](docs/06-PENDIENTES.md) | Pendientes y próximas versiones |
 
-- `index.html`: título, descripción, imagen para redes (`public/og-image.png`, 1200×630) y datos para Google.
-- `public/sitemap.xml` y `public/robots.txt`: actualiza el dominio si cambias de URL.
-- `src/context/CurrencyContext.jsx`: tasas de cambio de respaldo.
-- `src/styles/variables.css`: colores, bordes y sombras.
+## Seguridad
 
-## Cómo funciona
-
-- **Prerenderizado:** `npm run build` genera el HTML completo de la página
-  (`src/entry-server.jsx` + `scripts/prerender.js`), así Google y las vistas previas de
-  WhatsApp ven todo el contenido sin ejecutar JavaScript. Las preguntas de `faqs` se
-  publican también como datos estructurados `FAQPage`.
-- **Contacto sin servidor:** el formulario y los botones abren WhatsApp con el mensaje ya escrito.
-- **Monedas:** los precios se convierten con tasas de `open.er-api.com` (guardadas 12 h);
-  si falla, se usan las de respaldo.
-- **Analítica:** Vercel Analytics cuenta visitas y el evento `WhatsApp` con su origen
-  (`hero`, `boton-flotante`, `paquete-<id>`, `portafolio-<id>`, `formulario`...).
-  Actívala en el panel de Vercel → *Analytics*. Los eventos personalizados requieren el plan Pro.
-- **Tipografía:** Plus Jakarta Sans servida desde el propio sitio (`@fontsource`).
+- Cabeceras: CSP, HSTS, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`.
+- Supabase con RLS en todas las tablas: el público solo puede **insertar** solicitudes; la gestión exige rol `admin`.
+- Sin secretos en el frontend; `/admin` con `noindex` (meta y cabecera) y bloqueado en `robots.txt`.
+- Formularios con validación, límites de longitud, honeypot e identificador único contra duplicados.
