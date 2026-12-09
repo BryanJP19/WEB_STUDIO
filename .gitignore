@@ -6,3 +6,6 @@ dist-ssr/
 !.env.example
 *.log
 .DS_Store
+
+# Capturas de pruebas locales (nunca en la raíz del repo)
+/*.png
