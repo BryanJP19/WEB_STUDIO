@@ -1,0 +1,158 @@
+/*
+ * Tokens de diseño de Bryan Jiménez | Web Studio.
+ * Paleta original de la marca: azul marino oscuro + cian (degradado #0284c7 → #38bdf8) + grises pizarra.
+ * Todo componente usa estos tokens; nunca colores sueltos.
+ */
+:root {
+  /* — Color: escala de marca (cian) — */
+  --sky-300: #7dd3fc;
+  --sky-400: #38bdf8;
+  --sky-500: #0ea5e9;
+  --sky-600: #0284c7;
+  --sky-700: #0369a1;
+
+  /* — Color: azul marino y pizarra — */
+  --navy-950: #0b1120;
+  --navy-900: #0f172a;
+  --navy-850: #162033;
+  --navy-800: #1e293b;
+  --navy-700: #334155;
+  --slate-500: #8391a7;
+  --slate-400: #94a3b8;
+  --slate-300: #cbd5e1;
+  --slate-200: #e2e8f0;
+  --slate-100: #f1f5f9;
+  --slate-50: #f8fafc;
+
+  /* — Color: estados — */
+  --green-500: #22c55e;
+  --green-600: #16a34a;
+  --red-500: #ef4444;
+  --red-600: #dc2626;
+  --amber-500: #f59e0b;
+  --blue-500: #3b82f6;
+  --whatsapp: #25d366;
+
+  /* — Roles (tema oscuro por defecto) — */
+  --color-bg: var(--navy-950);
+  --color-surface: var(--navy-900);
+  --color-surface-2: var(--navy-850);
+  --color-surface-3: var(--navy-800);
+  --color-border: rgb(255 255 255 / 0.09);
+  --color-border-strong: rgb(255 255 255 / 0.18);
+  --color-text: #f8fafc;
+  --color-text-muted: var(--slate-400);
+  --color-text-subtle: var(--slate-500);
+  --color-accent: var(--sky-500);
+  --color-accent-hover: var(--sky-400);
+  --color-accent-strong: var(--sky-600);
+  --color-accent-soft: rgb(14 165 233 / 0.12);
+  --color-on-accent: #04121f;
+  --color-success: var(--green-500);
+  --color-danger: var(--red-500);
+  --color-warning: var(--amber-500);
+  --color-info: var(--blue-500);
+  --color-focus: var(--sky-400);
+  --color-overlay: rgb(0 0 0 / 0.7);
+  --gradient-accent: linear-gradient(135deg, var(--sky-600) 0%, var(--sky-400) 100%);
+  --gradient-accent-hover: linear-gradient(135deg, var(--sky-500) 0%, var(--sky-300) 100%);
+
+  /* — Tipografía — */
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-md: 1.125rem;
+  --text-lg: 1.25rem;
+  --text-xl: clamp(1.35rem, 1.1rem + 1vw, 1.6rem);
+  --text-2xl: clamp(1.6rem, 1.2rem + 1.8vw, 2.25rem);
+  --text-3xl: clamp(2rem, 1.3rem + 3vw, 3rem);
+  --text-4xl: clamp(2.4rem, 1.4rem + 4.4vw, 4.25rem);
+  --leading-tight: 1.1;
+  --leading-snug: 1.3;
+  --leading-normal: 1.6;
+  --tracking-tight: -0.03em;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 700;
+  --weight-black: 800;
+
+  /* — Espaciado (escala 4 px) — */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+  --section-y: clamp(4rem, 3rem + 4vw, 6.5rem);
+
+  /* — Layout — */
+  --container: 1180px;
+  --container-narrow: 760px;
+  --gutter: clamp(1rem, 0.5rem + 2vw, 2rem);
+  --nav-height: 68px;
+
+  /* — Forma — */
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 28px;
+  --radius-full: 999px;
+
+  /* — Sombra y elevación — */
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow: 0 10px 30px -10px rgb(0 0 0 / 0.55);
+  --shadow-lg: 0 30px 60px -20px rgb(0 0 0 / 0.7);
+  --glow-accent: 0 0 0 1px rgb(14 165 233 / 0.4), 0 12px 40px -12px rgb(14 165 233 / 0.45);
+
+  /* — Movimiento — */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --duration-fast: 150ms;
+  --duration: 250ms;
+  --duration-slow: 500ms;
+
+  /* — Capas — */
+  --z-nav: 50;
+  --z-float: 60;
+  --z-modal: 100;
+  --z-toast: 120;
+
+  color-scheme: dark;
+}
+
+/* Tema claro por sección: <section class="theme-light"> */
+.theme-light {
+  --color-bg: var(--slate-50);
+  --color-surface: #ffffff;
+  --color-surface-2: var(--slate-100);
+  --color-surface-3: var(--slate-200);
+  --color-border: rgb(11 17 32 / 0.09);
+  --color-border-strong: rgb(11 17 32 / 0.2);
+  --color-text: var(--navy-950);
+  --color-text-muted: #475569;
+  --color-text-subtle: #64748b;
+  /* sky-700: contraste AA para texto cian y texto blanco sobre cian en fondo claro */
+  --color-accent: var(--sky-700);
+  --color-accent-hover: #075985;
+  --color-accent-soft: rgb(2 132 199 / 0.1);
+  --color-on-accent: #ffffff;
+  --gradient-accent: var(--sky-700);
+  --gradient-accent-hover: #075985;
+  --shadow: 0 10px 30px -12px rgb(11 17 32 / 0.18);
+  --shadow-lg: 0 30px 60px -24px rgb(11 17 32 / 0.25);
+  color-scheme: light;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+/*
+ * Breakpoints (referencia; CSS no admite variables en @media):
+ *   sm 560px · md 768px · lg 1024px · xl 1200px
+ */

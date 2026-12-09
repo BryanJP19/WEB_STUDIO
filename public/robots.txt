@@ -1,3 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://web-studio-pied-six.vercel.app/sitemap.xml

@@ -1,0 +1,59 @@
+.tpl-dental {
+  --color-bg: #ffffff; --color-surface: #ffffff; --color-surface-2: #f1f8f9; --color-surface-3: #e1eff1;
+  --color-text: #12343b; --color-text-muted: #4b6970; --color-text-subtle: #4f6a71;
+  --color-border: rgb(18 52 59 / 0.1); --color-border-strong: rgb(18 52 59 / 0.2);
+  --color-accent: #0e7c86; --color-accent-hover: #0b6870; --color-accent-soft: rgb(14 124 134 / 0.1); --color-on-accent: #fff;
+  --radius-lg: 22px; --radius: 14px;
+  color-scheme: light;
+}
+.tpl-dental h1, .tpl-dental h2, .tpl-dental h3 { font-weight: 700; letter-spacing: -0.02em; }
+.tpl-dental__nav { background: rgb(255 255 255 / 0.92); backdrop-filter: blur(10px); box-shadow: 0 1px 0 var(--color-border); }
+.tpl-dental__brand { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 800; color: var(--color-accent); font-size: 1.15rem; }
+.tpl-dental__btn { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 50px; padding: 0 1.5rem; border-radius: 999px; background: var(--color-accent); color: #fff; font-weight: 700; }
+.tpl-dental__btn:hover { background: var(--color-accent-hover); }
+.tpl-dental__btn--sm { min-height: 42px; padding: 0 1.1rem; }
+.tpl-dental__btn--ghost { background: #fff; color: var(--color-text); border: 1px solid var(--color-border-strong); }
+.tpl-dental__btn--ghost:hover { background: var(--color-surface-2); }
+.tpl-dental__hero { padding: 4.5rem 0 5rem; background: radial-gradient(600px 300px at 90% 0%, #d4eef1, transparent 70%), linear-gradient(#f1f8f9, #fff); }
+.tpl-dental__hero-grid { display: grid; gap: 2.5rem; align-items: center; }
+@media (min-width: 960px) { .tpl-dental__hero-grid { grid-template-columns: 1.5fr 1fr; } }
+.tpl-dental__pill { display: inline-block; padding: 0.35rem 0.9rem; border-radius: 999px; background: var(--color-accent-soft); color: var(--color-accent); font-weight: 700; font-size: 0.85rem; }
+.tpl-dental h1 { margin-top: 1rem; font-size: clamp(2.2rem, 1.5rem + 3vw, 3.5rem); line-height: 1.08; max-width: 18ch; }
+.tpl-dental__lead { margin-top: 1rem; font-size: 1.1rem; color: var(--color-text-muted); max-width: 56ch; }
+.tpl-dental__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+.tpl-dental__badges { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin-top: 1.5rem; color: var(--color-text-muted); font-size: 0.9rem; }
+.tpl-dental__badges li { display: inline-flex; align-items: center; gap: 0.35rem; }
+.tpl-dental__badges svg { color: var(--color-accent); }
+.tpl-dental__hours { padding: 2rem; background: #fff; border-radius: 22px; box-shadow: 0 20px 50px -20px rgb(14 124 134 / 0.35); display: grid; gap: 1rem; }
+.tpl-dental__hours h2 { display: flex; align-items: center; gap: 0.5rem; font-size: 1.2rem; color: var(--color-accent); }
+.tpl-dental__hours dl { display: grid; gap: 0.75rem; }
+.tpl-dental__hours dl div { display: flex; justify-content: space-between; gap: 1rem; padding-bottom: 0.75rem; border-bottom: 1px dashed var(--color-border-strong); }
+.tpl-dental__hours dt { font-weight: 700; }
+.tpl-dental__hours dd { color: var(--color-text-muted); text-align: right; }
+.tpl-dental__hours p { display: flex; gap: 0.4rem; align-items: center; color: var(--color-text-muted); font-size: 0.95rem; }
+.tpl-dental__h2 { font-size: clamp(1.8rem, 1.3rem + 2vw, 2.5rem); margin-bottom: 1.5rem; }
+.tpl-dental__filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2rem; }
+.tpl-dental__filters button { min-height: 40px; padding: 0 1rem; border-radius: 999px; border: 1px solid var(--color-border-strong); background: #fff; font-weight: 600; }
+.tpl-dental__filters button[aria-pressed='true'] { background: var(--color-accent); border-color: var(--color-accent); color: #fff; }
+.tpl-dental__treatments { list-style: none; padding: 0; display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.tpl-dental__treatments li { display: grid; gap: 0.5rem; align-content: start; padding: 1.5rem; border-radius: 22px; background: var(--color-surface-2); }
+.tpl-dental__treatments p { color: var(--color-text-muted); }
+.tpl-dental__tag { width: fit-content; font-size: 0.75rem; font-weight: 700; color: var(--color-accent); text-transform: uppercase; letter-spacing: 0.08em; }
+.tpl-dental__duration { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.9rem; font-weight: 600; color: var(--color-text) !important; }
+.tpl-dental__tint { background: var(--color-surface-2); }
+.tpl-dental__why { list-style: none; padding: 0; display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.tpl-dental__why li { padding: 2rem; background: #fff; border-radius: 22px; display: grid; gap: 0.6rem; }
+.tpl-dental__why span { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--color-accent-soft); color: var(--color-accent); }
+.tpl-dental__why p { color: var(--color-text-muted); }
+.tpl-dental__insurance { margin-top: 2.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+.tpl-dental__insurance ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.tpl-dental__insurance li { padding: 0.4rem 1rem; border-radius: 999px; background: #fff; border: 1px solid var(--color-border-strong); font-weight: 600; font-size: 0.9rem; }
+.tpl-dental__booking { display: grid; gap: 2rem; }
+@media (min-width: 960px) { .tpl-dental__booking { grid-template-columns: 1fr 1.4fr; align-items: start; } }
+.tpl-dental__card { padding: 2rem; border-radius: 22px; background: #fff; box-shadow: 0 20px 50px -24px rgb(18 52 59 / 0.35); border: 1px solid var(--color-border); }
+.tpl-dental .btn--primary { border-radius: 999px; }
+.tpl-dental__location { display: grid; gap: 2rem; align-items: center; }
+@media (min-width: 900px) { .tpl-dental__location { grid-template-columns: 1.2fr 1fr; } }
+.tpl-dental__map { min-height: 260px; display: grid; place-items: center; align-content: center; gap: 0.5rem; border-radius: 22px; color: var(--color-accent); background: repeating-linear-gradient(45deg, #e1eff1 0 12px, #eaf5f6 12px 24px); text-align: center; font-weight: 600; padding: 1rem; }
+.tpl-dental__note { margin-top: 1rem; font-size: 0.85rem; color: var(--color-text-subtle); }
+.tpl-dental__footer { background: #12343b; color: #e1eff1; }

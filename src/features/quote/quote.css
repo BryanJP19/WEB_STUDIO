@@ -1,0 +1,40 @@
+@layer components {
+  .quote { display: grid; gap: var(--space-8); align-items: start; }
+  @media (min-width: 1024px) { .quote { grid-template-columns: 1fr 380px; } .quote-summary { position: sticky; top: calc(var(--nav-height) + var(--space-4)); } }
+  .quote__form { display: grid; gap: var(--space-6); }
+  .quote-step { display: grid; gap: var(--space-5); padding: var(--space-6); margin: 0; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); min-width: 0; }
+  .quote-step legend { display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--space-2); font-weight: var(--weight-black); font-size: var(--text-md); }
+  .quote-step legend span { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--color-accent); color: var(--color-on-accent); font-size: var(--text-sm); }
+  .form-grid--pair { grid-template-columns: 1fr 1fr !important; gap: var(--space-3); }
+  .choice-grid { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); }
+  .choice { position: relative; display: grid; gap: 2px; padding: var(--space-4); border: 1px solid var(--color-border-strong); border-radius: var(--radius); cursor: pointer; transition: border-color var(--duration-fast), background var(--duration-fast); }
+  .choice:hover { border-color: var(--slate-500); }
+  .choice input { position: absolute; opacity: 0; pointer-events: none; }
+  .choice:has(input:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+  .choice.is-checked { border-color: var(--color-accent); background: var(--color-accent-soft); }
+  .choice small { color: var(--color-text-muted); font-size: var(--text-xs); }
+  .choice em { font-style: normal; font-size: var(--text-sm); font-weight: var(--weight-bold); color: var(--color-accent); margin-top: var(--space-1); }
+  .addon-grid { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); }
+  .addon { padding: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius); }
+  .addon.is-checked { border-color: var(--color-accent); background: var(--color-accent-soft); }
+  .addon-price { font-style: normal; font-size: var(--text-xs); color: var(--color-accent); margin-left: var(--space-1); white-space: nowrap; }
+  .quote-summary { display: grid; gap: var(--space-5); padding: var(--space-6); border: 1px solid var(--color-accent); border-radius: var(--radius-lg); background: var(--color-surface-2); box-shadow: var(--glow-accent); }
+  .quote-summary__inner { display: grid; gap: var(--space-4); }
+  .quote-summary__label { font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.12em; font-weight: var(--weight-black); color: var(--color-accent); }
+  .quote-summary__total { font-size: var(--text-2xl); font-weight: var(--weight-black); line-height: 1.1; letter-spacing: -0.02em; }
+  .quote-summary__total small { font-size: var(--text-sm); color: var(--color-text-muted); font-weight: var(--weight-medium); }
+  .quote-summary__total span { display: block; font-size: var(--text-md); color: var(--color-text-muted); }
+  .quote-lines { display: grid; gap: var(--space-2); padding-block: var(--space-3); border-block: 1px solid var(--color-border); font-size: var(--text-sm); }
+  .quote-lines li { display: flex; justify-content: space-between; gap: var(--space-3); }
+  .quote-lines small { display: block; color: var(--color-text-subtle); font-size: var(--text-xs); }
+  .quote-lines strong { white-space: nowrap; }
+  .quote-monthly { font-size: var(--text-sm); font-weight: var(--weight-bold); }
+  .quote-warn { display: flex; gap: var(--space-2); font-size: var(--text-sm); color: #fbbf24; }
+  .quote-warn svg { flex-shrink: 0; margin-top: 2px; }
+  .quote-external { display: grid; gap: var(--space-1); font-size: var(--text-xs); color: var(--color-text-muted); }
+  .quote-disclaimer { font-size: var(--text-xs); color: var(--color-text-subtle); }
+  .quote-done { display: grid; justify-items: center; gap: var(--space-4); max-width: 620px; margin-inline: auto; padding: var(--space-10) var(--space-6); text-align: center; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); }
+  .quote-done > svg { color: var(--color-success); }
+  .quote-done p { color: var(--color-text-muted); }
+  .quote-done__range { font-size: var(--text-2xl); font-weight: var(--weight-black); color: var(--color-text) !important; }
+}

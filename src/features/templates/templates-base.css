@@ -1,0 +1,13 @@
+/* Base común de las plantillas (cada una define su identidad con variables propias) */
+@layer components {
+  .tpl { min-height: 100vh; background: var(--color-bg); color: var(--color-text); }
+  .tpl-container { width: min(1140px, 100% - 2rem); margin-inline: auto; }
+  .tpl-section { padding-block: clamp(3.5rem, 2.5rem + 4vw, 6rem); }
+  .tpl-nav { position: sticky; top: 38px; z-index: 50; }
+  .tpl-nav__inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 68px; }
+  .tpl-nav__links { display: none; gap: 1.5rem; font-weight: 600; font-size: 0.95rem; }
+  @media (min-width: 900px) { .tpl-nav__links { display: flex; } }
+  .tpl-footer__grid { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); padding-block: 3rem; }
+  .tpl-footer__grid p { opacity: 0.75; margin-top: 0.4rem; font-size: 0.95rem; }
+  .tpl-footer__copy { padding-block: 1.25rem; border-top: 1px solid currentColor; border-color: rgb(127 127 127 / 0.25); font-size: 0.85rem; opacity: 0.7; }
+}

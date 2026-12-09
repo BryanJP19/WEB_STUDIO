@@ -1,0 +1,90 @@
+# Supabase: base de datos, acceso y panel
+
+El sitio funciona **sin** Supabase (los formularios ofrecen WhatsApp y el panel muestra «Backend no configurado»). Para activar el registro de solicitudes y el panel `/admin`, sigue estos pasos. El plan gratuito de Supabase es suficiente para empezar (coste RD$0); si el proyecto pasa una semana sin actividad, Supabase lo pausa y se reactiva desde su panel.
+
+## 1. Crear el proyecto
+
+1. Entra en <https://supabase.com> → **New project**. Región recomendada: `us-east-1` (la más cercana a RD).
+2. Guarda la contraseña de la base de datos en un gestor de contraseñas (no se usa en el frontend).
+
+## 2. Crear el esquema
+
+En **SQL Editor**, ejecuta en este orden:
+
+1. `supabase/migrations/20261209000000_esquema_inicial.sql` — tablas, índices, restricciones, triggers, vistas y políticas RLS.
+2. `supabase/migrations/20261210000000_guardar_cotizacion.sql` — función que guarda una cotización y sus partidas en una sola transacción (el editor de cotizaciones la necesita).
+3. `supabase/migrations/20261211000000_endurecer_seguridad.sql` — ajustes del analizador de Supabase: `search_path` fijo, funciones internas no invocables desde la API, políticas más eficientes.
+4. `supabase/seed.sql` — configuración inicial, catálogo de servicios y plantillas (precios iniciales = `src/config/pricing.ts`).
+
+Con la CLI (`supabase link` + `supabase db push`) el resultado es el mismo.
+
+> La migración se probó sobre PostgreSQL (PGlite) simulando el esquema `auth`: re-ejecutable, RLS correcta para anónimo/usuario/admin, saldos y totales calculados.
+
+## 3. Autenticación
+
+1. **Authentication → Providers → Email**: activo.
+2. **Authentication → Sign In / Providers → «Allow new users to sign up»: DESACTIVADO.** El panel no tiene registro; los usuarios los crea el administrador.
+3. **Authentication → URL Configuration**: `Site URL` = URL de producción (p. ej. `https://web-studio-pied-six.vercel.app`).
+
+## 4. Crear el usuario administrador
+
+1. **Authentication → Users → Add user → Create new user** (correo + contraseña fuerte, marca «Auto Confirm User»).
+2. El trigger `on_auth_user_created` le crea un perfil con rol `viewer` (sin acceso).
+3. Promuévelo en **SQL Editor** (cambia el correo):
+
+```sql
+update public.profiles set role = 'admin'
+where id = (select id from auth.users where email = 'tu-correo@ejemplo.com');
+```
+
+Solo un admin puede cambiar roles: un usuario no puede promoverse a sí mismo (lo impide RLS).
+
+## 5. Variables de entorno
+
+En **Project Settings → API** copia:
+
+| Variable | Valor | ¿Pública? |
+|---|---|---|
+| `VITE_SUPABASE_URL` | Project URL | Sí |
+| `VITE_SUPABASE_ANON_KEY` | clave `anon` / *publishable* | Sí: la protegen las políticas RLS |
+
+Ponlas en `.env.local` (desarrollo) y en **Vercel → Settings → Environment Variables** (Production y Preview), y vuelve a desplegar.
+
+**Nunca** uses la clave `service_role` / *secret* en el frontend ni en variables `VITE_`: salta RLS y da acceso total.
+
+## Modelo de datos
+
+| Tabla | Para qué |
+|---|---|
+| `profiles` | Usuario ↔ rol (`admin`, `staff`, `viewer`). |
+| `clients` | Clientes y prospectos. |
+| `projects` | Proyectos con estado (Prospecto → … → Entregado/Cancelado) y monto acordado. |
+| `project_tasks` | Lista de tareas por proyecto. |
+| `project_activities` | Bitácora; los cambios de estado se registran solos (trigger). |
+| `quotations` / `quotation_items` | Cotizaciones numeradas (COT-0001…), partidas, descuento y vigencia. |
+| `transactions` | Ingresos (dinero cobrado) y gastos. |
+| `maintenance_contracts` | Planes mensuales por cliente. |
+| `services` / `service_features` | Catálogo interno de servicios. |
+| `templates` | Plantillas base. |
+| `settings` | Una fila: datos del negocio, vigencia y términos por defecto, datos de pago. |
+| `leads` | Solicitudes del formulario de contacto y del cotizador. |
+
+Vistas (respetan RLS con `security_invoker`):
+
+- `project_balances`: acordado, cobrado, gastos, **pendiente = acordado − cobrado** y ganancia por proyecto. Lo pendiente nunca se suma como ingreso.
+- `quotation_totals`: subtotal, descuento y total por cotización.
+
+Reglas de integridad: importes ≥ 0 (movimientos > 0), fechas de fin ≥ inicio, estados con `check`, no se puede borrar un cliente con proyectos o cotizaciones (`on delete restrict`), borrar un proyecto borra sus tareas y bitácora.
+
+## Seguridad (RLS)
+
+- Todas las tablas tienen RLS activado.
+- Anónimo: **solo** `insert` en `leads` (con estado `nuevo` y sin cliente). No puede leer nada.
+- Usuario autenticado sin rol admin: solo ve su propio perfil.
+- Admin (`is_admin()`): acceso completo a las tablas de gestión.
+- `leads.request_id` es único: un reenvío del mismo formulario no duplica registros.
+- Límites de longitud en los campos de `leads` para frenar abuso; el honeypot del formulario descarta bots simples.
+
+## Copias de seguridad
+
+El plan gratuito no incluye backups automáticos descargables. Recomendado: exportar mensualmente con **Database → Backups** (planes de pago) o `supabase db dump` desde la CLI y guardar el archivo fuera de Supabase.

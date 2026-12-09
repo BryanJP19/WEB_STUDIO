@@ -1,0 +1,16 @@
+@layer components {
+  .service-price { margin-top: var(--space-6); padding: var(--space-3) var(--space-4); width: fit-content; max-width: 100%; border: 1px solid var(--color-border-strong); border-radius: var(--radius); background: var(--color-surface-2); font-size: var(--text-sm); color: var(--color-text-muted); }
+  .service-price strong { color: var(--color-text); }
+  .service-scope { display: grid; gap: var(--space-10); }
+  .service-scope h3 { font-size: var(--text-md); margin-bottom: var(--space-4); }
+  @media (min-width: 860px) { .service-scope { grid-template-columns: 1fr 1fr; } }
+  .scope-list { display: grid; gap: var(--space-3); }
+  .scope-list li { display: grid; grid-template-columns: auto 1fr; gap: var(--space-3); }
+  .scope-list svg { color: var(--color-accent); margin-top: 3px; }
+  .scope-list--muted li { color: var(--color-text-muted); }
+  .scope-list--muted svg { color: var(--color-text-subtle); }
+  .other-services { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); }
+  .other-services a { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4) var(--space-5); border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-bg); font-weight: var(--weight-bold); }
+  .other-services a:hover { border-color: var(--color-accent); }
+  .other-services svg { color: var(--color-accent); }
+}

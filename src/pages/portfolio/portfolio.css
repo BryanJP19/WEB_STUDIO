@@ -1,0 +1,15 @@
+@layer components {
+  .project-shot { padding-top: var(--space-10); }
+  .project-shot__frame { position: relative; overflow: hidden; padding-top: 32px; border-radius: var(--radius-lg); border: 1px solid var(--color-border-strong); background: var(--navy-800); box-shadow: var(--shadow-lg); }
+  .project-shot__frame img { width: 100%; }
+  .project-shot figcaption { margin-top: var(--space-3); font-size: var(--text-sm); color: var(--color-text-subtle); text-align: center; }
+  .project-detail { display: grid; gap: var(--space-10); }
+  @media (min-width: 900px) { .project-detail { grid-template-columns: 1.4fr 1fr; } }
+  .project-facts { padding: var(--space-6); border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); align-self: start; }
+  .project-facts dl { display: grid; gap: var(--space-5); }
+  .project-facts dt { font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-text-subtle); font-weight: var(--weight-bold); margin-bottom: var(--space-1); }
+  .project-facts dd { font-weight: var(--weight-bold); }
+  .feature-checks { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); }
+  .feature-checks li { display: grid; grid-template-columns: auto 1fr; gap: var(--space-3); padding: var(--space-4); border-radius: var(--radius); background: var(--color-bg); border: 1px solid var(--color-border); }
+  .feature-checks svg { color: var(--color-accent); }
+}
