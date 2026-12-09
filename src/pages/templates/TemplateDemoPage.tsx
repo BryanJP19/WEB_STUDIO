@@ -17,10 +17,10 @@ export default function TemplateDemoPage() {
   const Template = templateComponents[meta.id]
   return (
     <>
-      <div className="demo-bar no-print" role="note">
+      <aside className="demo-bar no-print" aria-label="Aviso de demostración">
         <span><strong>Demo</strong> · {meta.name}: negocio y datos ficticios</span>
         <span className="cluster"><Link to="/plantillas">← Todas las plantillas</Link><Link to="/solicitar-cotizacion">Quiero una así</Link></span>
-      </div>
+      </aside>
       <Suspense fallback={<Loader fullscreen />}><Template /></Suspense>
     </>
   )

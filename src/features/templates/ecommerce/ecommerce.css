@@ -1,6 +1,6 @@
 .tpl-shop, .tpl-shop-theme {
   --color-bg: #fbfaf7; --color-surface: #ffffff; --color-surface-2: #f3f1ec; --color-surface-3: #e9e6df;
-  --color-text: #1d1b18; --color-text-muted: #5d5850; --color-text-subtle: #7b756b;
+  --color-text: #1d1b18; --color-text-muted: #5d5850; --color-text-subtle: #66605a;
   --color-border: #e6e2da; --color-border-strong: #cfc9bd;
   --color-accent: #2f5d50; --color-accent-hover: #244a40; --color-accent-soft: rgb(47 93 80 / 0.1); --color-on-accent: #ffffff;
   color-scheme: light;

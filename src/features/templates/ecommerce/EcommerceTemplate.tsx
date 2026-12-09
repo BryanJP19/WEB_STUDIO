@@ -45,7 +45,7 @@ export default function EcommerceTemplate({ config = ecommerceDemo }: { config?:
 
   return (
     <div className="tpl tpl-shop">
-      <p className="tpl-shop__promo">{config.hero.promo}</p>
+      <aside aria-label="Promoción"><p className="tpl-shop__promo">{config.hero.promo}</p></aside>
       <header className="tpl-nav tpl-shop__nav">
         <div className="tpl-container tpl-nav__inner">
           <a href="#inicio" className="tpl-shop__brand">{b.name}</a>

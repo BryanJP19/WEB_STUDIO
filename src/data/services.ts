@@ -11,7 +11,7 @@ export const services: ServiceDetail[] = [
     summary: 'Sitios de varias páginas que presentan tu empresa con seriedad y generan confianza.',
     seoTitle: 'Diseño de páginas web corporativas en República Dominicana',
     seoDescription:
-      'Páginas web corporativas para empresas, clínicas y profesionales en República Dominicana. Diseño a medida, adaptado a celular, optimizado para Google y conectado a WhatsApp.',
+      'Páginas web corporativas para empresas, clínicas y profesionales en República Dominicana: diseño a medida, adaptado a celular y conectado a WhatsApp.',
     headline: 'Una web corporativa que trabaja para tu negocio todos los días',
     intro:
       'Tu página es lo primero que revisa un cliente antes de llamarte. Diseñamos sitios claros, rápidos y bien estructurados que explican lo que haces, muestran por qué confiar en ti y facilitan el contacto.',

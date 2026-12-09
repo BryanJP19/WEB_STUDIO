@@ -1,9 +1,15 @@
+import { lazy } from 'react'
+import { ClientOnly } from '@/components/ClientOnly'
 import { Code2, Mail, MessageCircle, Clock } from 'lucide-react'
 import { Contact, type ContactChannel } from '@/components/sections'
-import { ContactForm, type ContactData } from '@/components/business'
+import type { ContactData } from '@/components/business/forms'
+import { FormPlaceholder } from '@/components/business/FormPlaceholder'
 import { site } from '@/config/site'
 import { submitLead } from '@/services/leads'
 import { trackEvent } from '@/services/analytics'
+
+// El formulario (zod + react-hook-form) se descarga aparte: no pesa en la carga inicial
+const ContactForm = lazy(() => import('@/components/business/ContactForm').then((m) => ({ default: m.ContactForm })))
 
 const channels: ContactChannel[] = [
   { icon: MessageCircle, label: 'WhatsApp', value: site.phoneDisplay, href: `https://wa.me/${site.whatsapp}` },
@@ -30,7 +36,11 @@ export function SiteContact({ headingLevel = 2 }: { headingLevel?: 1 | 2 }) {
       title="Hablemos de tu proyecto"
       lead="Cuéntanos qué necesitas. Te respondemos con una propuesta clara, sin compromiso."
       channels={channels}
-      form={<ContactForm whatsappPhone={site.whatsapp} whatsappIntro="Hola Bryan, te escribo desde la web." topics={contactTopics} onLead={sendContactLead} />}
+      form={
+        <ClientOnly fallback={<FormPlaceholder />}>
+          <ContactForm whatsappPhone={site.whatsapp} whatsappIntro="Hola Bryan, te escribo desde la web." topics={contactTopics} onLead={sendContactLead} />
+        </ClientOnly>
+      }
     />
   )
 }

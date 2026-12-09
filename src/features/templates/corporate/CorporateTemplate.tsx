@@ -1,6 +1,7 @@
 import { Scale, ShieldCheck, Lightbulb, ArrowRight } from 'lucide-react'
 import { Accordion } from '@/components/ui'
-import { ContactForm, WhatsAppButton } from '@/components/business'
+import { WhatsAppButton } from '@/components/business'
+import { ContactForm } from '@/components/business/forms'
 import { waLink } from '@/services/whatsapp'
 import { isOn } from '../shared'
 import { TemplateFooter } from '../TemplateFooter'

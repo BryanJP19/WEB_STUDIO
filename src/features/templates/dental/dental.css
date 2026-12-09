@@ -1,6 +1,6 @@
 .tpl-dental {
   --color-bg: #ffffff; --color-surface: #ffffff; --color-surface-2: #f1f8f9; --color-surface-3: #e1eff1;
-  --color-text: #12343b; --color-text-muted: #4b6970; --color-text-subtle: #6d878d;
+  --color-text: #12343b; --color-text-muted: #4b6970; --color-text-subtle: #4f6a71;
   --color-border: rgb(18 52 59 / 0.1); --color-border-strong: rgb(18 52 59 / 0.2);
   --color-accent: #0e7c86; --color-accent-hover: #0b6870; --color-accent-soft: rgb(14 124 134 / 0.1); --color-on-accent: #fff;
   --radius-lg: 22px; --radius: 14px;

@@ -14,11 +14,13 @@ interface WhatsAppButtonProps {
 }
 
 export function WhatsAppButton({ phone, message, label = 'Escribir por WhatsApp', origin = 'boton-flotante', variant = 'floating' }: WhatsAppButtonProps) {
-  return (
+  const link = (
     <a className={variant === 'floating' ? 'wa-float no-print' : 'btn btn--whatsapp'} href={waLink(message, phone)} target="_blank" rel="noopener noreferrer"
        data-origen={origin} aria-label={variant === 'floating' ? label : undefined}>
       <WhatsAppIcon size={variant === 'floating' ? 30 : 20} />
       {variant === 'inline' && <span>{label}</span>}
     </a>
   )
+  // El flotante va en un <aside> para que quede dentro de una región identificable
+  return variant === 'floating' ? <aside aria-label="Contacto por WhatsApp">{link}</aside> : link
 }

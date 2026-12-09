@@ -15,7 +15,7 @@ export const site: SiteConfig = {
   owner: 'Bryan Jiménez',
   tagline: 'Diseño web y sistemas a medida para negocios en República Dominicana',
   description:
-    'Diseño y desarrollo de páginas web, tiendas online y sistemas web para negocios en República Dominicana. Sitios rápidos, optimizados para Google y conectados a WhatsApp. Paquetes desde RD$4,500.',
+    'Páginas web, tiendas online y sistemas web para negocios en República Dominicana: rápidos, adaptados a celular y conectados a WhatsApp. Desde RD$4,500.',
   url: (import.meta.env.VITE_SITE_URL as string | undefined)?.replace(/\/$/, '') || 'https://web-studio-pied-six.vercel.app',
   locale: 'es_DO',
   language: 'es',

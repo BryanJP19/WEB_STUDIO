@@ -1,8 +1,8 @@
 .tpl-corp {
   --color-bg: #f5f3ee; --color-surface: #ffffff; --color-surface-2: #efebe3; --color-surface-3: #e5e0d5;
-  --color-text: #0f1b2d; --color-text-muted: #4a5568; --color-text-subtle: #718096;
+  --color-text: #0f1b2d; --color-text-muted: #4a5568; --color-text-subtle: #5f6b7d;
   --color-border: rgb(15 27 45 / 0.1); --color-border-strong: rgb(15 27 45 / 0.22);
-  --color-accent: #a8823a; --color-accent-hover: #8f6d2f; --color-accent-soft: rgb(201 164 92 / 0.15); --color-on-accent: #fff;
+  --color-accent: #7d5f24; --color-accent-hover: #5e4719; --color-accent-soft: rgb(201 164 92 / 0.15); --color-on-accent: #fff;
   --navy: #0f1b2d; --gold: #c9a45c;
   --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
   color-scheme: light;
@@ -30,7 +30,7 @@
 .tpl-corp__areas p { color: var(--color-text-muted); }
 .tpl-corp__areas ul { padding-left: 1.1rem; color: var(--color-text-muted); font-size: 0.95rem; display: grid; gap: 0.25rem; }
 .tpl-corp__areas li::marker { color: var(--gold); }
-.tpl-corp__num { font-family: var(--serif); font-size: 2rem; color: var(--gold); }
+.tpl-corp__num { font-family: var(--serif); font-size: 2rem; color: #8a6a2c; }
 .tpl-corp__dark { background: var(--navy); color: #fff; }
 .tpl-corp__dark .tpl-corp__lead { color: #cbd5e1; }
 .tpl-corp__split { display: grid; gap: 3rem; }

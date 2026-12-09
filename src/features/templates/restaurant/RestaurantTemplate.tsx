@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Clock, Flame, MapPin, Minus, Plus, ShoppingBag } from 'lucide-react'
 import { Tabs } from '@/components/ui'
-import { BookingForm, WhatsAppButton, WhatsAppIcon } from '@/components/business'
+import { WhatsAppButton, WhatsAppIcon } from '@/components/business'
+import { BookingForm } from '@/components/business/forms'
 import { waLink, waMessage } from '@/services/whatsapp'
 import { formatDOP } from '@/utils/format'
 import { isOn } from '../shared'
@@ -117,7 +118,7 @@ export default function RestaurantTemplate({ config = restaurantDemo }: { config
           <section className="tpl-section" aria-label="Galería">
             <div className="tpl-container">
               <ul className="tpl-rest__gallery">
-                {config.gallery.map((g) => <li key={g.caption} style={{ background: g.color }} role="img" aria-label={`Foto ilustrativa: ${g.caption}`}><span>{g.caption}</span></li>)}
+                {config.gallery.map((g) => <li key={g.caption} style={{ background: g.color }}><span><span className="sr-only">Foto ilustrativa: </span>{g.caption}</span></li>)}
               </ul>
             </div>
           </section>

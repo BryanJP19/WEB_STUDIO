@@ -111,3 +111,7 @@
   .currency { display: inline-flex; align-items: center; gap: var(--space-3); font-size: var(--text-sm); color: var(--color-text-muted); }
   .currency__select { width: auto; min-height: 40px; max-width: 220px; padding-block: 0.4rem; }
 }
+
+@layer components {
+  .form-placeholder { display: grid; align-content: start; gap: var(--space-4); }
+}

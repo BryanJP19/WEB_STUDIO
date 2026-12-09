@@ -136,8 +136,9 @@
   --color-text: var(--ink-950);
   --color-text-muted: #57534e;
   --color-text-subtle: #78716c;
-  --color-accent: var(--orange-600);
-  --color-accent-hover: var(--orange-700);
+  /* orange-700: contraste AA para texto naranja y texto blanco sobre naranja en fondo claro */
+  --color-accent: var(--orange-700);
+  --color-accent-hover: #9a3412;
   --color-accent-soft: rgb(234 88 12 / 0.1);
   --color-on-accent: #ffffff;
   --shadow: 0 10px 30px -12px rgb(10 10 11 / 0.18);

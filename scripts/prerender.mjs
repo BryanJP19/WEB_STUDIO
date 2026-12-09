@@ -3,7 +3,7 @@
 //  - dist/404.html (página no encontrada, Vercel la sirve con estado 404)
 //  - dist/app.html (contenedor vacío para el panel /admin y las demos de plantillas)
 //  - dist/sitemap.xml generado a partir de las rutas
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
@@ -11,7 +11,13 @@ const dist = resolve('dist')
 const ssrDir = resolve('dist-ssr')
 const { render, prerenderPaths, site } = await import(pathToFileURL(resolve(ssrDir, 'entry-server.js')).href)
 
-const template = readFileSync(resolve(dist, 'index.html'), 'utf8')
+// Precarga de las tipografías del texto (400) y de los títulos (800): mejora el LCP
+const fontPreloads = readdirSync(resolve(dist, 'assets'))
+  .filter((f) => /plus-jakarta-sans-latin-(400|800)-normal-.*\.woff2$/.test(f))
+  .map((f) => `<link rel="preload" href="/assets/${f}" as="font" type="font/woff2" crossorigin>`)
+  .join('\n')
+
+const template = readFileSync(resolve(dist, 'index.html'), 'utf8').replace('<!--app-head-->', `${fontPreloads}\n<!--app-head-->`)
 for (const marker of ['<!--app-head-->', '<div id="root"><!--app-html-->']) {
   if (!template.includes(marker)) throw new Error(`Falta ${marker} en index.html`)
 }

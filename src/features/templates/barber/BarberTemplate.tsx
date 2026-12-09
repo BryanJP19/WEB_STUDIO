@@ -1,5 +1,6 @@
 import { Clock, MapPin, Scissors, Star } from 'lucide-react'
-import { BookingForm, WhatsAppButton } from '@/components/business'
+import { WhatsAppButton } from '@/components/business'
+import { BookingForm } from '@/components/business/forms'
 import { formatDOP } from '@/utils/format'
 import { isOn } from '../shared'
 import { TemplateFooter } from '../TemplateFooter'
@@ -68,9 +69,9 @@ export default function BarberTemplate({ config = barberDemo }: { config?: Barbe
               <h2 className="tpl-barber__h2">Estilos <span>que hacemos</span></h2>
               <ul className="tpl-barber__cuts">
                 {config.cuts.map((c, i) => (
-                  <li key={c.name} style={{ background: c.color }} role="img" aria-label={`Imagen ilustrativa: ${c.name}`}>
+                  <li key={c.name} style={{ background: c.color }}>
                     <span className="tpl-barber__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                    <span>{c.name}</span>
+                    <span><span className="sr-only">Imagen ilustrativa: </span>{c.name}</span>
                   </li>
                 ))}
               </ul>
