@@ -6,9 +6,9 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
-    { "source": "/admin", "destination": "/app.html" },
-    { "source": "/admin/:path*", "destination": "/app.html" },
-    { "source": "/plantillas/:id", "destination": "/app.html" }
+    { "source": "/admin", "destination": "/app" },
+    { "source": "/admin/:path*", "destination": "/app" },
+    { "source": "/plantillas/:id", "destination": "/app" }
   ],
   "headers": [
     {
