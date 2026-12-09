@@ -12,12 +12,14 @@ interface ModalProps {
   children: ReactNode
   footer?: ReactNode
   size?: 'sm' | 'md' | 'lg'
+  /** Clase extra en la capa (p. ej. para aplicar el tema de una plantilla) */
+  className?: string
 }
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
 /** Diálogo accesible: foco atrapado, Escape cierra, scroll bloqueado y foco restaurado al cerrar. */
-export function Modal({ open, onClose, title, description, children, footer, size = 'md' }: ModalProps) {
+export function Modal({ open, onClose, title, description, children, footer, size = 'md', className }: ModalProps) {
   const box = useRef<HTMLDivElement>(null)
   const titleId = useId()
   const descId = useId()
@@ -50,7 +52,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
 
   if (!open || typeof document === 'undefined') return null
   return createPortal(
-    <div className="modal" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
+    <div className={cn('modal', className)} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
       <div ref={box} className={cn('modal__box', `modal__box--${size}`)} role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={description ? descId : undefined}>
         <header className="modal__header">
           <div>

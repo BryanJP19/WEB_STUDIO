@@ -1,0 +1,56 @@
+.tpl-barber {
+  --color-bg: #0b0b0b; --color-surface: #141414; --color-surface-2: #1c1c1c; --color-surface-3: #262626;
+  --color-text: #f5f5f5; --color-text-muted: #b5b5b5; --color-text-subtle: #8a8a8a;
+  --color-border: rgb(255 255 255 / 0.1); --color-border-strong: rgb(255 255 255 / 0.22);
+  --color-accent: #e3ff3a; --color-accent-hover: #f0ff7a; --color-accent-soft: rgb(227 255 58 / 0.12); --color-on-accent: #0b0b0b;
+  --condensed: 'Arial Narrow', 'Roboto Condensed', 'Helvetica Neue', Impact, sans-serif;
+  color-scheme: dark;
+}
+.tpl-barber h1, .tpl-barber h2, .tpl-barber h3, .tpl-barber__brand { font-family: var(--condensed); text-transform: uppercase; letter-spacing: 0.01em; font-stretch: condensed; }
+.tpl-barber__nav { background: rgb(11 11 11 / 0.94); border-bottom: 1px solid var(--color-border); }
+.tpl-barber__brand { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 800; font-size: 1.3rem; }
+.tpl-barber__brand svg { color: var(--color-accent); }
+.tpl-barber__btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 1.75rem; background: var(--color-accent); color: var(--color-on-accent); font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.9rem; clip-path: polygon(0 0, 100% 0, 100% 70%, 92% 100%, 0 100%); }
+.tpl-barber__btn:hover { background: var(--color-accent-hover); }
+.tpl-barber__btn--sm { min-height: 40px; padding: 0 1.1rem; font-size: 0.8rem; }
+.tpl-barber__btn--ghost { background: transparent; color: var(--color-text); box-shadow: inset 0 0 0 2px var(--color-border-strong); clip-path: none; }
+.tpl-barber__btn--ghost:hover { background: var(--color-surface-2); }
+.tpl-barber__hero { padding: 6rem 0 4rem; background: repeating-linear-gradient(-45deg, transparent 0 22px, rgb(255 255 255 / 0.025) 22px 23px), radial-gradient(600px 400px at 85% 20%, rgb(227 255 58 / 0.1), transparent 70%); border-bottom: 1px solid var(--color-border); }
+.tpl-barber__eyebrow { color: var(--color-accent); font-weight: 700; text-transform: uppercase; letter-spacing: 0.18em; font-size: 0.8rem; }
+.tpl-barber h1 { font-size: clamp(3.2rem, 1.5rem + 8vw, 7.5rem); line-height: 0.9; font-weight: 900; margin-top: 1rem; max-width: 11ch; }
+.tpl-barber h1 span, .tpl-barber__h2 span { color: var(--color-accent); }
+.tpl-barber__lead { margin-top: 1.25rem; font-size: 1.15rem; color: var(--color-text-muted); max-width: 46ch; }
+.tpl-barber__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+.tpl-barber__strip { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin-top: 3rem; color: var(--color-text-muted); font-size: 0.9rem; }
+.tpl-barber__strip li { display: inline-flex; align-items: center; gap: 0.5rem; }
+.tpl-barber__strip svg { color: var(--color-accent); }
+.tpl-barber__h2 { font-size: clamp(2.2rem, 1.4rem + 3vw, 3.6rem); font-weight: 900; line-height: 0.95; margin-bottom: 2rem; }
+.tpl-barber__prices { list-style: none; padding: 0; display: grid; gap: 0; border-top: 2px solid var(--color-text); }
+@media (min-width: 860px) { .tpl-barber__prices { grid-template-columns: 1fr 1fr; column-gap: 3rem; } }
+.tpl-barber__prices li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.25rem 0; border-bottom: 1px solid var(--color-border-strong); }
+.tpl-barber__prices h3 { font-size: 1.35rem; display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+.tpl-barber__prices p { color: var(--color-text-subtle); font-size: 0.9rem; }
+.tpl-barber__prices strong { font-family: var(--condensed); font-size: 1.6rem; color: var(--color-accent); white-space: nowrap; }
+.tpl-barber__hot { display: inline-flex; align-items: center; gap: 0.25rem; font-family: var(--font-sans); text-transform: none; font-size: 0.72rem; font-weight: 700; padding: 0.15rem 0.5rem; background: var(--color-accent); color: var(--color-on-accent); }
+.tpl-barber__alt { background: var(--color-surface); }
+.tpl-barber__cuts { list-style: none; padding: 0; display: grid; gap: 0.75rem; grid-template-columns: repeat(2, 1fr); }
+@media (min-width: 860px) { .tpl-barber__cuts { grid-template-columns: repeat(3, 1fr); } }
+.tpl-barber__cuts li { aspect-ratio: 4 / 5; display: flex; flex-direction: column; justify-content: space-between; padding: 1rem; border: 1px solid var(--color-border); font-family: var(--condensed); text-transform: uppercase; font-weight: 800; font-size: 1.2rem; transition: border-color 0.2s; }
+.tpl-barber__cuts li:hover { border-color: var(--color-accent); }
+.tpl-barber__num { color: var(--color-accent); font-size: 2.4rem; line-height: 1; }
+.tpl-barber__team { list-style: none; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.tpl-barber__team li { padding: 1.5rem; background: var(--color-surface); border-left: 4px solid var(--color-accent); }
+.tpl-barber__avatar { display: grid; place-items: center; width: 56px; height: 56px; background: var(--color-surface-3); font-family: var(--condensed); font-weight: 900; font-size: 1.5rem; margin-bottom: 1rem; }
+.tpl-barber__team h3 { font-size: 1.3rem; }
+.tpl-barber__team p { color: var(--color-text-muted); }
+.tpl-barber__booking { display: grid; gap: 2rem; }
+@media (min-width: 960px) { .tpl-barber__booking { grid-template-columns: 1fr 1.3fr; align-items: start; } }
+.tpl-barber__card { padding: 2rem; background: var(--color-bg); border: 1px solid var(--color-border-strong); }
+.tpl-barber .btn, .tpl-barber .control { border-radius: 0; }
+.tpl-barber .btn--primary { text-transform: uppercase; letter-spacing: 0.06em; font-weight: 800; }
+.tpl-barber__loc { display: grid; gap: 2rem; }
+@media (min-width: 860px) { .tpl-barber__loc { grid-template-columns: 1fr 1fr; align-items: start; } }
+.tpl-barber__loc p { color: var(--color-text-muted); }
+.tpl-barber__loc ul { list-style: none; padding: 0; }
+.tpl-barber__loc li { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--color-border-strong); }
+.tpl-barber__footer { background: #000; color: var(--color-text-muted); border-top: 2px solid var(--color-accent); }
