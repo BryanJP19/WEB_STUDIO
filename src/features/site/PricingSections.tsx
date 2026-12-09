@@ -6,8 +6,8 @@ import { maintenancePlans, packages, pricingDisclaimer } from '@/config/pricing'
 import { waLink } from '@/services/whatsapp'
 
 /** Paquetes de inversión (precios desde config/pricing.ts) */
-export function PackagesSection({ id = 'precios', only, tone = 'light' }: { id?: string; only?: string[]; tone?: 'light' | 'dark' | 'alt' }) {
-  const { currency, format } = useCurrency()
+export function PackagesSection({ id = 'precios', only, tone = 'alt' }: { id?: string; only?: string[]; tone?: 'light' | 'dark' | 'alt' }) {
+  const { currency, format, live } = useCurrency()
   const list = only?.length ? packages.filter((p) => only.includes(p.id)) : packages
   return (
     <Pricing
@@ -19,7 +19,7 @@ export function PackagesSection({ id = 'precios', only, tone = 'light' }: { id?:
       toolbar={
         <>
           <CurrencySelect id={`${id}-currency`} />
-          {currency !== 'DOP' && <p className="text-muted" style={{ fontSize: 'var(--text-sm)' }}>Montos aproximados en {currency}. El precio final se acuerda en RD$.</p>}
+          {currency !== 'DOP' && <p className="text-muted text-sm" role="status">Montos aproximados en {currency}{live ? '' : ' (tasa de referencia: no se pudo obtener la del día)'}. El precio final se acuerda en RD$.</p>}
         </>
       }
       plans={list.map((p) => ({

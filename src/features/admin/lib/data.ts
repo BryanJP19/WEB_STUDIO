@@ -15,6 +15,8 @@ export function translateError(e: PgError | Error | unknown): string {
     case '23502': return 'Falta un campo obligatorio.'
     case '42501': return 'Tu usuario no tiene permiso para esta acción. Comprueba que tu perfil tenga rol admin.'
     case 'PGRST301': return 'La sesión caducó. Vuelve a iniciar sesión.'
+    case 'PGRST202': return 'Falta una función en la base de datos: ejecuta todas las migraciones de supabase/migrations (ver docs/SUPABASE.md).'
+    case 'P0002': return 'El registro ya no existe. Recarga la página.'
   }
   return err?.message ?? 'Error desconocido'
 }

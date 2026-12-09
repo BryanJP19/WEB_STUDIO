@@ -39,16 +39,18 @@ export function QuotationEditorPage() {
   const save = async (v: Values) => {
     if (v.valid_until < v.issue_date) { toast.show('La vigencia no puede ser anterior a la emisión', 'error'); return }
     try {
-      await mutate((sb) => sb.from('quotations').update({
-        title: v.title.trim(), status: v.status, issue_date: v.issue_date, valid_until: v.valid_until,
-        discount: Number(v.discount) || 0, notes: v.notes.trim() || null, terms: v.terms.trim() || null,
-      }).eq('id', id))
-      // Partidas: se reemplazan completas (simple y consistente para pocas filas)
-      await mutate((sb) => sb.from('quotation_items').delete().eq('quotation_id', id))
-      const rows = v.items.filter((i) => i.description.trim()).map((i, n) => ({
-        quotation_id: id, description: i.description.trim().slice(0, 300), quantity: Number(i.quantity) || 1, unit_price: Number(i.unit_price) || 0, sort_order: n,
+      const items = v.items.filter((i) => i.description.trim()).map((i) => ({
+        description: i.description.trim().slice(0, 300), quantity: Number(i.quantity) || 1, unit_price: Number(i.unit_price) || 0,
       }))
-      if (rows.length) await mutate((sb) => sb.from('quotation_items').insert(rows))
+      // Cabecera y partidas en una sola transacción (función SQL save_quotation): o se guarda todo o nada
+      await mutate((sb) => sb.rpc('save_quotation', {
+        p_id: id,
+        p_quote: {
+          title: v.title.trim(), status: v.status, issue_date: v.issue_date, valid_until: v.valid_until,
+          discount: Number(v.discount) || 0, notes: v.notes.trim(), terms: v.terms.trim(),
+        },
+        p_items: items,
+      }))
       toast.show('Cotización guardada', 'success')
       q.reload()
     } catch (e) { toast.show((e as Error).message, 'error') }

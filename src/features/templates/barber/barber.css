@@ -33,9 +33,9 @@
 .tpl-barber__prices strong { font-family: var(--condensed); font-size: 1.6rem; color: var(--color-accent); white-space: nowrap; }
 .tpl-barber__hot { display: inline-flex; align-items: center; gap: 0.25rem; font-family: var(--font-sans); text-transform: none; font-size: 0.72rem; font-weight: 700; padding: 0.15rem 0.5rem; background: var(--color-accent); color: var(--color-on-accent); }
 .tpl-barber__alt { background: var(--color-surface); }
-.tpl-barber__cuts { list-style: none; padding: 0; display: grid; gap: 0.75rem; grid-template-columns: repeat(2, 1fr); }
-@media (min-width: 860px) { .tpl-barber__cuts { grid-template-columns: repeat(3, 1fr); } }
-.tpl-barber__cuts li { aspect-ratio: 4 / 5; display: flex; flex-direction: column; justify-content: space-between; padding: 1rem; border: 1px solid var(--color-border); font-family: var(--condensed); text-transform: uppercase; font-weight: 800; font-size: 1.2rem; transition: border-color 0.2s; }
+.tpl-barber__cuts { list-style: none; padding: 0; display: grid; gap: 0.75rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 860px) { .tpl-barber__cuts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.tpl-barber__cuts li { aspect-ratio: 4 / 5; display: flex; flex-direction: column; justify-content: space-between; padding: 1rem; border: 1px solid var(--color-border); font-family: var(--condensed); text-transform: uppercase; font-weight: 800; font-size: clamp(1rem, 0.8rem + 1vw, 1.2rem); overflow-wrap: anywhere; transition: border-color 0.2s; }
 .tpl-barber__cuts li:hover { border-color: var(--color-accent); }
 .tpl-barber__num { color: var(--color-accent); font-size: 2.4rem; line-height: 1; }
 .tpl-barber__team { list-style: none; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }

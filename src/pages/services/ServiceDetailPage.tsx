@@ -67,7 +67,7 @@ export default function ServiceDetailPage() {
       </SectionWrapper>
 
       {service.slug === 'mantenimiento-web'
-        ? <MaintenanceSection tone="light" />
+        ? <MaintenanceSection tone="alt" />
         : service.relatedPackageIds.length > 0 && <PackagesSection only={service.relatedPackageIds} />}
 
       {related.length > 0 && <Portfolio title="Proyectos relacionados" projects={related} />}

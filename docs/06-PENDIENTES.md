@@ -8,7 +8,7 @@
 4. **Correo de contacto**: `site.email` está vacío, por eso no se muestra. Añádelo cuando tengas un correo profesional.
 5. **Testimonios reales**: la sección está oculta hasta que añadas testimonios con permiso del cliente.
 6. **Dominio propio** (recomendado como primer gasto, ~US$10–15/año) y verificación en Search Console.
-7. **Imagen Open Graph** (`public/og-image.png`): revisar que represente la marca actual (naranja/negro).
+7. **Imagen Open Graph** (`public/og-image.png`): es la imagen original (azul marino + cian), coherente con la paleta restaurada; revisar que el texto siga vigente.
 8. **Revisión legal** de privacidad y términos si el volumen de clientes crece.
 
 ## Funciones no incluidas en esta versión

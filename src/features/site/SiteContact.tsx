@@ -37,7 +37,7 @@ export function SiteContact({ headingLevel = 2 }: { headingLevel?: 1 | 2 }) {
       lead="Cuéntanos qué necesitas. Te respondemos con una propuesta clara, sin compromiso."
       channels={channels}
       form={
-        <ClientOnly fallback={<FormPlaceholder />}>
+        <ClientOnly whenVisible fallback={<FormPlaceholder />}>
           <ContactForm whatsappPhone={site.whatsapp} whatsappIntro="Hola Bryan, te escribo desde la web." topics={contactTopics} onLead={sendContactLead} />
         </ClientOnly>
       }

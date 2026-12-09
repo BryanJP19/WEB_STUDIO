@@ -15,13 +15,11 @@ import { ContactForm, BookingForm } from '@/components/business/forms' // arrast
 | Componente | Props principales | Notas |
 |---|---|---|
 | `Button` | `variant` (primary, secondary, ghost, outline, whatsapp, danger), `size` (sm, md, lg), `block`, `loading`, `iconLeft/Right`; `to` = enlace interno, `href` = externo | Polimórfico: `<button>`, `<Link>` o `<a>` |
-| `Card` | `as`, `interactive`, `highlight`, `padding` | |
 | `Badge` | `tone` (neutral, accent, success, warning, danger, info) | |
 | `Modal` | `open`, `onClose`, `title`, `description`, `footer`, `size`, `className` | Portal, foco atrapado, Escape, bloqueo de scroll, devuelve el foco |
 | `Input`, `Textarea`, `Select`, `Checkbox` | `label`, `error`, `hint`, `required`; `Select`: `options`, `placeholder` | `forwardRef` (compatibles con react-hook-form), `aria-invalid`/`aria-describedby` |
 | `Accordion` | `items: {id, title, content}[]`, `multiple`, `headingLevel` | El contenido cerrado sigue en el HTML (SEO) |
 | `Tabs` | `items: {id, label, content}[]`, `label`, `value/onChange` | Teclado: flechas, Inicio, Fin |
-| `Tooltip` | `text`, `children` | Por foco y hover |
 | `Loader`, `Spinner`, `Skeleton` | `label`, `fullscreen`; `lines`, `height` | `role="status"` |
 | `ToastProvider` / `useToast()` | `show(mensaje, 'success' \| 'error' \| 'info')` | Región `aria-live` |
 | `Pagination` | `page`, `pageCount`, `onChange` | |
@@ -51,7 +49,6 @@ Todas aceptan además las props de `SectionWrapper` (título, tono, id…).
 | `About` | `paragraphs`, `points`, `media`, `footer` |
 | `Services` | `items` (para `ServiceCard`) |
 | `Features` | `items`, `numbered` |
-| `Gallery` | `items: {src?, alt, caption?, color?}[]` |
 | `Portfolio` | `projects`, `basePath` |
 | `Testimonials` | `items` — **no se muestra si está vacío** |
 | `Pricing` | `plans` (para `PriceCard`), `toolbar`, `note` |

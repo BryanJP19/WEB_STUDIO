@@ -127,11 +127,11 @@
   .adm-print__bar { max-width: 820px; margin: 0 auto var(--space-4); justify-content: space-between; }
   .adm-print__bar .btn--ghost { color: #1c1917; }
   .adm-doc { max-width: 820px; margin: 0 auto; padding: 48px; background: #fff; color: #1c1917; border-radius: 6px; box-shadow: 0 10px 30px rgb(0 0 0 / 0.12); display: grid; gap: 28px; font-size: 14px; line-height: 1.5; }
-  .adm-doc__head { display: flex; justify-content: space-between; gap: 24px; padding-bottom: 20px; border-bottom: 3px solid #ea580c; }
+  .adm-doc__head { display: flex; justify-content: space-between; gap: 24px; padding-bottom: 20px; border-bottom: 3px solid #0284c7; }
   .adm-doc__brand { font-size: 20px; letter-spacing: -0.02em; }
   .adm-doc__head p { color: #57534e; font-size: 13px; }
   .adm-doc__meta { text-align: right; }
-  .adm-doc__meta h1 { font-size: 24px; text-transform: uppercase; letter-spacing: 0.08em; color: #ea580c; }
+  .adm-doc__meta h1 { font-size: 24px; text-transform: uppercase; letter-spacing: 0.08em; color: #0284c7; }
   .adm-doc__label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: #78716c; font-weight: 700; margin-bottom: 4px; }
   .adm-doc__title { margin-top: 10px; font-size: 17px; font-weight: 700; }
   .adm-doc__table { width: 100%; border-collapse: collapse; }

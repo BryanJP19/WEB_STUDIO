@@ -1,20 +1,25 @@
 # Sistema de diseño
 
-Identidad: **negro cálido + naranja + neutros piedra**, tipografía **Plus Jakarta Sans** (autoalojada). Todo vive en `src/styles/tokens.css`.
+Identidad: **paleta original de la marca — azul marino oscuro + cian (degradado `#0284c7 → #38bdf8`) + grises pizarra**, tipografía **Plus Jakarta Sans** (autoalojada). Todo vive en `src/styles/tokens.css`.
+
+> Historial: en la versión 2.0 se probó una paleta negro + naranja; a petición del propietario se restauró la paleta azul marino + cian que tenía el sitio antes de la actualización (mismos valores: `#0b1120`, `#1e293b`, `#0ea5e9`, `#38bdf8`, `#f8fafc`, `#94a3b8`).
 
 ## Color
 
 | Token | Oscuro (por defecto) | Claro (`.theme-light`) | Uso |
 |---|---|---|---|
-| `--color-bg` | `#0a0a0b` | stone-50 | Fondo de página/sección |
-| `--color-surface` / `-2` / `-3` | ink-900 / 850 / 800 | blanco / stone-100 / 200 | Tarjetas, campos, hover |
-| `--color-text` | `#f5f4f2` | ink-950 | Texto principal |
-| `--color-text-muted` / `-subtle` | stone-400 / 500 | `#57534e` / `#78716c` | Secundario / terciario |
-| `--color-accent` | orange-500 `#f97316` | orange-700 `#c2410c` | CTA, enlaces, acentos |
-| `--color-on-accent` | ink-950 | blanco | Texto sobre el acento |
+| `--color-bg` | navy-950 `#0b1120` | slate-50 | Fondo de página/sección |
+| `--color-surface` / `-2` / `-3` | navy-900 / 850 / 800 (`#1e293b`) | blanco / slate-100 / 200 | Tarjetas, campos, hover |
+| `--color-text` | `#f8fafc` | navy-950 | Texto principal |
+| `--color-text-muted` / `-subtle` | slate-400 `#94a3b8` / slate-500 | `#475569` / `#64748b` | Secundario / terciario |
+| `--color-accent` | sky-500 `#0ea5e9` | sky-700 `#0369a1` | Enlaces, acentos |
+| `--gradient-accent` | `#0284c7 → #38bdf8` | sky-700 sólido | Botón principal y franja CTA |
+| `--color-on-accent` | `#04121f` | blanco | Texto sobre el acento |
 | `--color-success/danger/warning/info` | verde/rojo/ámbar/azul | — | Estados |
 
-En secciones claras el naranja pasa a orange-700 para cumplir contraste AA (≥ 4.5:1) con texto naranja y con texto blanco sobre botón naranja. Las secciones claras se activan con `tone="light"` en `SectionWrapper`.
+Todo el sitio público usa el tema oscuro, como antes de la actualización; las secciones alternas (`tone="alt"`) usan un azul marino algo más claro. El tema claro (`tone="light"`) queda disponible en `SectionWrapper` con el cian oscurecido a sky-700 para cumplir contraste AA.
+
+Las plantillas sectoriales (`/plantillas/*`) tienen paletas propias a propósito: son demos para otros negocios, no la marca del estudio.
 
 ## Tipografía
 

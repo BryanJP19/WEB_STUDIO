@@ -9,7 +9,7 @@
   .tpl-card h2 { font-size: var(--text-xl); }
   .tpl-card p { color: var(--color-text-muted); }
 
-  .demo-bar { position: sticky; top: 0; z-index: 200; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) var(--space-4); background: var(--ink-950); color: #fff; font-family: var(--font-sans); font-size: var(--text-sm); border-bottom: 2px solid var(--orange-500); }
-  .demo-bar a { color: var(--orange-400); font-weight: var(--weight-bold); }
-  .demo-bar strong { color: var(--orange-400); }
+  .demo-bar { position: sticky; top: 0; z-index: 200; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) var(--space-4); background: var(--navy-950); color: #fff; font-family: var(--font-sans); font-size: var(--text-sm); border-bottom: 2px solid var(--sky-500); }
+  .demo-bar a { color: var(--sky-400); font-weight: var(--weight-bold); }
+  .demo-bar strong { color: var(--sky-400); }
 }

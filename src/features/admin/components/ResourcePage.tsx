@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { Pencil, Plus, Search, Trash2 } from 'lucide-react'
 import { Button, EmptyState, ErrorState, Modal, Pagination, Select, Skeleton, useToast } from '@/components/ui'
 import { cleanValues, mutate, useQuery } from '../lib/data'
@@ -117,7 +117,7 @@ export function ResourcePage({ config }: { config: ResourceConfig }) {
                 <tr key={r.id} className={config.rowLink ? 'is-link' : undefined} onClick={config.rowLink ? (e) => { if (!(e.target as HTMLElement).closest('button, a')) navigate(config.rowLink!(r)) } : undefined}>
                   {config.columns.map((c, i) => (
                     <td key={c.key} className={c.align === 'end' ? 'is-end' : undefined} data-label={c.label}>
-                      {i === 0 && config.rowLink ? <a href={config.rowLink(r)} onClick={(e) => { e.preventDefault(); navigate(config.rowLink!(r)) }}>{c.render ? c.render(r) : String(r[c.key] ?? '—')}</a> : c.render ? c.render(r) : String(r[c.key] ?? '—')}
+                      {i === 0 && config.rowLink ? <Link to={config.rowLink(r)}>{c.render ? c.render(r) : String(r[c.key] ?? '—')}</Link> : c.render ? c.render(r) : String(r[c.key] ?? '—')}
                     </td>
                   ))}
                   <td className="adm-table__actions">

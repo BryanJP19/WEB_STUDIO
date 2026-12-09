@@ -2,7 +2,7 @@
   .hero-visual { position: relative; min-height: 340px; padding: var(--space-8) 0 var(--space-12); }
   .hero-visual__window {
     position: relative; z-index: 1; overflow: hidden; width: 92%; margin-left: auto;
-    border-radius: var(--radius-lg); border: 1px solid var(--color-border-strong); background: var(--ink-800);
+    border-radius: var(--radius-lg); border: 1px solid var(--color-border-strong); background: var(--navy-800);
     box-shadow: var(--shadow-lg), 0 0 0 8px rgb(255 255 255 / 0.02); padding-top: 30px;
   }
   .hero-visual__window img { width: 100%; aspect-ratio: 1200 / 570; object-fit: cover; object-position: top; }

@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { useMemo, useState } from 'react'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { Button, EmptyState, ErrorState, Input, Modal, Select, Skeleton, Tabs, useToast } from '@/components/ui'
@@ -100,7 +101,7 @@ export function FinancePage() {
 
       <Tabs label="Vistas de finanzas" items={[
         { id: 'movimientos', label: 'Movimientos', content: movements },
-        { id: 'mensual', label: 'Reporte mensual', content: (
+        { id: 'mensual', label: 'Por mes', content: (
           <div className="adm-table-wrap">
             <table className="adm-table">
               <thead><tr><th scope="col">Mes</th><th scope="col" className="is-end">Ingresos</th><th scope="col" className="is-end">Gastos</th><th scope="col" className="is-end">Neto</th></tr></thead>
@@ -113,7 +114,7 @@ export function FinancePage() {
             </table>
           </div>
         ) },
-        { id: 'rentabilidad', label: 'Rentabilidad por proyecto', content: (
+        { id: 'rentabilidad', label: 'Por proyecto', content: (
           <div className="adm-table-wrap">
             <table className="adm-table">
               <thead><tr><th scope="col">Proyecto</th><th scope="col">Estado</th><th scope="col" className="is-end">Acordado</th><th scope="col" className="is-end">Cobrado</th><th scope="col" className="is-end">Pendiente</th><th scope="col" className="is-end">Gastos</th><th scope="col" className="is-end">Ganancia</th><th scope="col" className="is-end">Margen</th></tr></thead>
@@ -122,7 +123,7 @@ export function FinancePage() {
                   const m = marginOf(b)
                   return (
                     <tr key={b.project_id}>
-                      <td data-label="Proyecto"><a href={`/admin/proyectos/${b.project_id}`}>{b.name}</a></td>
+                      <td data-label="Proyecto"><Link to={`/admin/proyectos/${b.project_id}`}>{b.name}</Link></td>
                       <td data-label="Estado">{projectStatus[b.status]?.label ?? b.status}</td>
                       <td data-label="Acordado" className="is-end">{formatDOP(Number(b.agreed_amount))}</td>
                       <td data-label="Cobrado" className="is-end adm-pos">{formatDOP(Number(b.paid))}</td>

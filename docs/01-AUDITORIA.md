@@ -86,6 +86,7 @@ public/               capturas .webp (1200 px y 640 px), og-image.png, favicon.s
 - El sitio actual usa **azul marino (#0b1120) + cian (#0ea5e9)**. En el repositorio **no hay ningún
   naranja**. El encargo pide naranja, negro y neutros: se migra la paleta a negro cálido + naranja
   (ver `docs/03-DISENO.md`) conservando la tipografía, el tono y la estructura de las tarjetas.
+  **Actualización:** el propietario pidió conservar la paleta original; se restauró azul marino + cian.
 
 ## 5. Otras ramas del repositorio (no se tocan)
 - `claude/optimistic-darwin-7mvgu4`: proyecto *BarberFlow* (API Express + reservas). Independiente.

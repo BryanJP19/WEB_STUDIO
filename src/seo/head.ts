@@ -26,7 +26,6 @@ export function buildHead(seo: SeoData): string {
     `<title data-seo>${esc(title)}</title>`,
     `<meta data-seo name="description" content="${esc(seo.description)}">`,
     `<meta data-seo name="robots" content="${seo.noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'}">`,
-    `<link data-seo rel="canonical" href="${esc(url)}">`,
     `<meta data-seo property="og:type" content="${seo.type ?? 'website'}">`,
     `<meta data-seo property="og:locale" content="${site.locale}">`,
     `<meta data-seo property="og:site_name" content="${esc(site.name)}">`,
@@ -39,6 +38,8 @@ export function buildHead(seo: SeoData): string {
     `<meta data-seo name="twitter:description" content="${esc(seo.description)}">`,
     `<meta data-seo name="twitter:image" content="${esc(image)}">`,
   ]
+  // Una página no indexable (404, panel, demos) no declara URL canónica
+  if (!seo.noindex) tags.splice(3, 0, `<link data-seo rel="canonical" href="${esc(url)}">`)
   if (env.gscVerification) tags.push(`<meta data-seo name="google-site-verification" content="${esc(env.gscVerification)}">`)
   for (const data of seo.jsonLd ?? []) {
     // "<" escapado para que el JSON nunca cierre la etiqueta <script>

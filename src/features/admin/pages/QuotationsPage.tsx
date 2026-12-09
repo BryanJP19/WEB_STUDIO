@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { Plus } from 'lucide-react'
 import { Button, EmptyState, ErrorState, Modal, Select, Skeleton, useToast } from '@/components/ui'
 import { formatDOP, formatDate, toISODate } from '@/utils/format'
@@ -56,8 +56,8 @@ export function QuotationsPage() {
               {rows.map((q) => {
                 const expired = q.valid_until < today && ['borrador', 'enviada'].includes(q.status)
                 return (
-                  <tr key={q.id} className="is-link" onClick={() => navigate(`/admin/cotizaciones/${q.id}`)}>
-                    <td data-label="Nº"><a href={`/admin/cotizaciones/${q.id}`} onClick={(e) => { e.preventDefault(); navigate(`/admin/cotizaciones/${q.id}`) }}>{quoteCode(q.number)}</a></td>
+                  <tr key={q.id} className="is-link" onClick={(e) => { if (!(e.target as HTMLElement).closest('a')) navigate(`/admin/cotizaciones/${q.id}`) }}>
+                    <td data-label="Nº"><Link to={`/admin/cotizaciones/${q.id}`}>{quoteCode(q.number)}</Link></td>
                     <td data-label="Título">{q.title}</td>
                     <td data-label="Cliente">{q.clients?.name ?? '—'}</td>
                     <td data-label="Estado"><StatusBadge map={quotationStatus} value={expired ? 'vencida' : q.status} /></td>

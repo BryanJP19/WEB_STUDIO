@@ -55,7 +55,7 @@ Ver `.env.example`. Todas las `VITE_*` son públicas (van al navegador).
 Resumen (detalle en [`docs/SUPABASE.md`](docs/SUPABASE.md)):
 
 1. Crea un proyecto en Supabase (plan gratuito).
-2. En **SQL Editor** ejecuta `supabase/migrations/20261209000000_esquema_inicial.sql` y después `supabase/seed.sql`.
+2. En **SQL Editor** ejecuta, en orden, `supabase/migrations/20261209000000_esquema_inicial.sql`, `supabase/migrations/20261210000000_guardar_cotizacion.sql` y después `supabase/seed.sql`.
 3. **Authentication**: desactiva el registro público de usuarios.
 4. **Crear el usuario administrador**: Authentication → Users → *Add user*, y luego en SQL Editor:
 
@@ -101,6 +101,7 @@ El proyecto ya está preparado (`vercel.json`: framework Vite, URLs limpias, ree
 | [`docs/INTEGRACIONES.md`](docs/INTEGRACIONES.md) | WhatsApp, GA4, Search Console, n8n, correo, Calendar, Storage |
 | [`docs/05-PRUEBAS.md`](docs/05-PRUEBAS.md) | Pruebas automáticas y lista manual |
 | [`docs/06-PENDIENTES.md`](docs/06-PENDIENTES.md) | Pendientes y próximas versiones |
+| [`docs/07-INFORME-CALIDAD.md`](docs/07-INFORME-CALIDAD.md) | Revisión de calidad: problemas, correcciones y pendientes |
 
 ## Seguridad
 

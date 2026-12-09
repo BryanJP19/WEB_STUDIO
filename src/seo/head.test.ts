@@ -16,6 +16,7 @@ describe('SEO head', () => {
     expect(html).toContain('A &quot;b&quot; &lt;c&gt;')
     expect(html).not.toContain('</script><script>')
     expect(html).toContain('noindex, nofollow')
+    expect(html).not.toContain('rel="canonical"')
   })
   it('no duplica la marca en el título', () => {
     expect(fullTitle(site.name)).toBe(site.name)

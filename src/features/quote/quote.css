@@ -8,7 +8,7 @@
   .form-grid--pair { grid-template-columns: 1fr 1fr !important; gap: var(--space-3); }
   .choice-grid { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); }
   .choice { position: relative; display: grid; gap: 2px; padding: var(--space-4); border: 1px solid var(--color-border-strong); border-radius: var(--radius); cursor: pointer; transition: border-color var(--duration-fast), background var(--duration-fast); }
-  .choice:hover { border-color: var(--stone-500); }
+  .choice:hover { border-color: var(--slate-500); }
   .choice input { position: absolute; opacity: 0; pointer-events: none; }
   .choice:has(input:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; }
   .choice.is-checked { border-color: var(--color-accent); background: var(--color-accent-soft); }

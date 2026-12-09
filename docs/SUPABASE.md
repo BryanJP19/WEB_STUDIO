@@ -12,7 +12,8 @@ El sitio funciona **sin** Supabase (los formularios ofrecen WhatsApp y el panel 
 En **SQL Editor**, ejecuta en este orden:
 
 1. `supabase/migrations/20261209000000_esquema_inicial.sql` — tablas, índices, restricciones, triggers, vistas y políticas RLS.
-2. `supabase/seed.sql` — configuración inicial, catálogo de servicios y plantillas (precios iniciales = `src/config/pricing.ts`).
+2. `supabase/migrations/20261210000000_guardar_cotizacion.sql` — función que guarda una cotización y sus partidas en una sola transacción (el editor de cotizaciones la necesita).
+3. `supabase/seed.sql` — configuración inicial, catálogo de servicios y plantillas (precios iniciales = `src/config/pricing.ts`).
 
 Con la CLI (`supabase link` + `supabase db push`) el resultado es el mismo.
 

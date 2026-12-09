@@ -16,8 +16,8 @@
   .btn:active { transform: translateY(0); }
   .btn:disabled, .btn[aria-disabled='true'] { opacity: 0.55; transform: none; box-shadow: none; }
   .btn svg { flex-shrink: 0; }
-  .btn--primary { --btn-bg: var(--color-accent); --btn-fg: var(--color-on-accent); }
-  .btn--primary:hover:not(:disabled) { --btn-bg: var(--color-accent-hover); box-shadow: var(--glow-accent); }
+  .btn--primary { --btn-bg: var(--gradient-accent); --btn-fg: var(--color-on-accent); }
+  .btn--primary:hover:not(:disabled) { --btn-bg: var(--gradient-accent-hover); box-shadow: var(--glow-accent); }
   .btn--secondary { --btn-bg: var(--color-surface-3); --btn-border: var(--color-border); }
   .btn--secondary:hover:not(:disabled) { --btn-border: var(--color-border-strong); }
   .btn--outline { --btn-bg: transparent; --btn-border: var(--color-border-strong); }
@@ -60,18 +60,6 @@
   }
   @keyframes shimmer { to { background-position: -200% 0; } }
 
-  /* ── Card ─────────────────────────────── */
-  .card {
-    position: relative; display: flex; flex-direction: column; gap: var(--space-3);
-    background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg);
-  }
-  .card--pad-sm { padding: var(--space-4); }
-  .card--pad-md { padding: var(--space-6); }
-  .card--pad-lg { padding: var(--space-8); }
-  .card--interactive { transition: transform var(--duration) var(--ease), border-color var(--duration), box-shadow var(--duration); }
-  .card--interactive:hover { transform: translateY(-3px); border-color: var(--color-border-strong); box-shadow: var(--shadow); }
-  .card--highlight { border-color: var(--color-accent); box-shadow: var(--glow-accent); }
-
   /* ── Badge ────────────────────────────── */
   .badge {
     display: inline-flex; align-items: center; gap: var(--space-1); width: fit-content;
@@ -101,7 +89,7 @@
     transition: border-color var(--duration-fast), box-shadow var(--duration-fast);
   }
   .control::placeholder { color: var(--color-text-subtle); }
-  .control:hover { border-color: var(--stone-500); }
+  .control:hover { border-color: var(--slate-500); }
   .control:focus { outline: none; border-color: var(--color-accent); box-shadow: 0 0 0 3px var(--color-accent-soft); }
   .control:disabled { opacity: 0.6; }
   .field--error .control { border-color: var(--red-500); }
@@ -162,23 +150,14 @@
   .tabs__tab:hover { color: var(--color-text); }
   .tabs__tab.is-active { background: var(--color-accent); color: var(--color-on-accent); }
   .tabs__panel { margin-top: var(--space-6); }
+  @media (max-width: 560px) { .tabs__tab { padding: 0 var(--space-3); font-size: var(--text-sm); } }
   .tabs__panel:focus-visible { outline-offset: 6px; }
-
-  /* ── Tooltip ──────────────────────────── */
-  .tooltip { position: relative; display: inline-flex; }
-  .tooltip__bubble {
-    position: absolute; bottom: calc(100% + 8px); left: 50%; translate: -50% 4px; z-index: 10;
-    width: max-content; max-width: 240px; padding: var(--space-2) var(--space-3);
-    background: var(--ink-700); color: #fff; font-size: var(--text-xs); border-radius: var(--radius-sm);
-    opacity: 0; pointer-events: none; transition: opacity var(--duration-fast), translate var(--duration-fast);
-  }
-  .tooltip:hover .tooltip__bubble, .tooltip:focus-within .tooltip__bubble { opacity: 1; translate: -50% 0; }
 
   /* ── Toast ────────────────────────────── */
   .toasts { position: fixed; z-index: var(--z-toast); right: var(--space-4); bottom: var(--space-4); display: grid; gap: var(--space-2); width: min(380px, calc(100vw - 2rem)); }
   .toast {
     display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
-    background: var(--ink-800); color: var(--color-text); border: 1px solid var(--color-border-strong); border-left: 4px solid var(--color-info);
+    background: var(--navy-800); color: var(--color-text); border: 1px solid var(--color-border-strong); border-left: 4px solid var(--color-info);
     border-radius: var(--radius); box-shadow: var(--shadow-lg); animation: pop-in var(--duration) var(--ease);
   }
   .toast p { flex: 1; font-size: var(--text-sm); }
