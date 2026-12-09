@@ -64,4 +64,12 @@ Revisión crítica de la versión 2.0 tras su implementación. Cada punto marcad
 | Tasas de cambio | Ninguna (servicio público open.er-api.com) | Tasa de referencia con aviso |
 | Correo de contacto | Rellenar `site.email` en `src/config/site.ts` | No se muestra |
 
-**No comprobado en esta revisión** (no hay acceso desde este entorno): el panel contra un proyecto Supabase real y el comportamiento del sitio desplegado en Vercel (cabeceras, 404 reales, Analytics).
+## 6. Verificación en Supabase real (proyecto `web-studio`, plan gratuito)
+
+Se creó un proyecto nuevo (el existente `jp-art-desing` es de un cliente y **no se tocó**) y se aplicaron las 3 migraciones y `seed.sql`.
+
+- **Analizador de seguridad de Supabase:** detectó 2 funciones sin `search_path` fijo y 2 funciones internas invocables desde la API → corregido en `20261211000000_endurecer_seguridad.sql`. Queda 1 aviso intencionado: `is_admin()` es invocable por usuarios con sesión (las políticas RLS la necesitan y solo revela si el propio usuario es admin).
+- **Permisos en la base real (14 pruebas, dentro de una transacción revertida):** el visitante anónimo solo inserta solicitudes; no lee solicitudes ni clientes, no fuerza estados ni llama funciones internas; un usuario sin rol admin no ve nada ni puede ascenderse; el admin gestiona todo; saldos, totales de cotización, guardado atómico y bitácora correctos.
+- **API pública real con la clave publishable:** lecturas de `clients` y `leads` → `permission denied`; `rpc/is_admin` → denegado.
+- **Sitio compilado contra la base real (navegador):** el formulario de contacto y el cotizador guardan la solicitud (HTTP 201) con todos sus datos, incluida la estimación.
+- **Pendiente del propietario:** el registro público de usuarios está **activado** en Supabase (Authentication → Sign In / Providers). No da acceso a datos (los nuevos usuarios son `viewer`), pero debe desactivarse.

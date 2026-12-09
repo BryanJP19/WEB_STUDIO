@@ -55,7 +55,7 @@ Ver `.env.example`. Todas las `VITE_*` son públicas (van al navegador).
 Resumen (detalle en [`docs/SUPABASE.md`](docs/SUPABASE.md)):
 
 1. Crea un proyecto en Supabase (plan gratuito).
-2. En **SQL Editor** ejecuta, en orden, `supabase/migrations/20261209000000_esquema_inicial.sql`, `supabase/migrations/20261210000000_guardar_cotizacion.sql` y después `supabase/seed.sql`.
+2. En **SQL Editor** ejecuta, en orden, `supabase/migrations/20261209000000_esquema_inicial.sql`, `supabase/migrations/20261210000000_guardar_cotizacion.sql`, `supabase/migrations/20261211000000_endurecer_seguridad.sql` y después `supabase/seed.sql`.
 3. **Authentication**: desactiva el registro público de usuarios.
 4. **Crear el usuario administrador**: Authentication → Users → *Add user*, y luego en SQL Editor:
 
