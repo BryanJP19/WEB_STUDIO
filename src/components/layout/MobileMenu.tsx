@@ -18,6 +18,7 @@ export function MobileMenu({ id, open, items, onClose, cta }: MobileMenuProps) {
     if (!open) return
     const overflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
+    document.body.classList.add('menu-open')
     ref.current?.querySelector<HTMLElement>('a')?.focus()
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
@@ -28,7 +29,7 @@ export function MobileMenu({ id, open, items, onClose, cta }: MobileMenuProps) {
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus() }
     }
     document.addEventListener('keydown', onKey)
-    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = overflow }
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = overflow; document.body.classList.remove('menu-open') }
   }, [open, onClose])
 
   return (
@@ -37,7 +38,8 @@ export function MobileMenu({ id, open, items, onClose, cta }: MobileMenuProps) {
         <ul role="list" className="mobile-menu__list">
           {items.map((item) => (
             <li key={item.to}>
-              <NavLink to={item.to} onClick={onClose} className="mobile-menu__link">{item.label}</NavLink>
+              <NavLink to={item.to} onClick={onClose} end={item.to === '/'}
+                className={({ isActive }) => (isActive && !item.to.includes('#') ? 'mobile-menu__link active' : 'mobile-menu__link')}>{item.label}</NavLink>
               {item.children && (
                 <ul role="list" className="mobile-menu__sub">
                   {item.children.map((c) => (

@@ -48,10 +48,18 @@
   /* ── Navbar ───────────────────────────── */
   .navbar {
     position: fixed; inset: 0 0 auto 0; z-index: var(--z-nav);
-    background: rgb(11 17 32 / 0.6); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-    border-bottom: 1px solid transparent; transition: background var(--duration), border-color var(--duration);
+    border-bottom: 1px solid transparent; transition: border-color var(--duration);
   }
-  .navbar--scrolled { background: rgb(11 17 32 / 0.88); border-bottom-color: var(--color-border); }
+  /* El desenfoque va en un pseudo-elemento: si estuviera en .navbar, backdrop-filter
+     convertiría la barra en el bloque contenedor del menú móvil (position: fixed)
+     y este quedaría recortado a la altura de la barra. */
+  .navbar::before {
+    content: ''; position: absolute; inset: 0; z-index: -1;
+    background: rgb(11 17 32 / 0.6); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    transition: background var(--duration);
+  }
+  .navbar--scrolled { border-bottom-color: var(--color-border); }
+  .navbar--scrolled::before { background: rgb(11 17 32 / 0.88); }
   .navbar__inner { width: min(var(--container), 100% - 2 * var(--gutter)); margin-inline: auto; height: var(--nav-height); display: flex; align-items: center; justify-content: space-between; gap: var(--space-6); }
   .navbar__actions { display: flex; align-items: center; gap: var(--space-2); }
   .navbar__cta { display: none; }

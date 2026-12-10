@@ -106,6 +106,8 @@
     transition: transform var(--duration-fast) var(--ease);
   }
   .wa-float:hover { transform: scale(1.07); }
+  /* con el menú móvil abierto el botón tapaba la llamada a la acción del menú */
+  .menu-open .wa-float { display: none; }
 
   /* ── Selector de moneda ───────────────── */
   .currency { display: inline-flex; align-items: center; gap: var(--space-3); font-size: var(--text-sm); color: var(--color-text-muted); }
