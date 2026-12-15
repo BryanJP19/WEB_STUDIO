@@ -103,6 +103,16 @@ El proyecto ya está preparado (`vercel.json`: framework Vite, URLs limpias, ree
 | [`docs/06-PENDIENTES.md`](docs/06-PENDIENTES.md) | Pendientes y próximas versiones |
 | [`docs/07-INFORME-CALIDAD.md`](docs/07-INFORME-CALIDAD.md) | Revisión de calidad: problemas, correcciones y pendientes |
 
+## Demos para prospectos
+
+- **`/demo/crear`**: llena los datos de una clínica y te da el enlace de su demo y el
+  mensaje de WhatsApp listo para enviar.
+- **`/demo/dental`**: demo de clínica dental que se personaliza con el enlace
+  (`?nombre=…&doctor=…&ciudad=…&dir=…&tel=…&color=…`). La barra superior lleva al dueño a tu WhatsApp.
+- Ambas están ocultas a Google (`noindex` en meta y cabecera, y `Disallow: /demo/` en `robots.txt`).
+- Su JavaScript va en archivos aparte (`crear.js`, `dental/demo.js`) para cumplir la CSP, que solo permite
+  scripts del propio sitio. El mapa usa un iframe de Google Maps, permitido en `frame-src`.
+
 ## Seguridad
 
 - Cabeceras: CSP, HSTS, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`.
