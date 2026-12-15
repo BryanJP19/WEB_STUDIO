@@ -7,6 +7,32 @@ import type { Project } from '@/types'
  */
 export const projects: Project[] = [
   {
+    slug: 'desamparados-tours',
+    name: 'Desamparados Tours RD',
+    type: 'Sitio web con reservas y panel del staff',
+    sector: 'Excursiones y turismo local',
+    summary:
+      'Sitio multipágina para una agencia de excursiones de un día por República Dominicana con salida desde Santo Domingo, con reservas en línea y un panel donde el equipo publica los viajes de cada mes.',
+    description: [
+      'Desamparados Tours RD organiza viajes de domingo a destinos como Barahona, Samaná, Isla Saona, Punta Cana y Constanza, y necesitaba publicar el calendario de salidas y recibir reservas sin depender de un programador cada mes.',
+      'Se desarrolló un sitio con Next.js con los próximos viajes, una página por destino, formularios de reserva y contacto que guardan cada solicitud y abren WhatsApp, y un panel privado para el staff donde se crean y editan los viajes con sus fotos, se gestionan las solicitudes y se ajustan anticipo, tasas de cambio y datos de contacto.',
+    ],
+    features: [
+      'Calendario de viajes con página por destino, precio por persona y anticipo',
+      'Formularios de reserva y contacto guardados en base de datos, con enlace directo a WhatsApp',
+      'Idioma español e inglés, y precios en pesos, dólares o euros',
+      'Panel del staff: crear, editar, duplicar, ocultar o marcar agotado cada viaje, y copiar un mes al siguiente',
+      'Gestión de solicitudes por estado (nueva, contactada, confirmada, cancelada) y cuentas del equipo con roles',
+      'SEO técnico: metadatos, sitemap y datos estructurados de agencia de viajes y excursiones',
+    ],
+    stack: ['Next.js', 'React', 'TypeScript', 'Neon (Postgres)', 'Vercel Blob', 'Vercel'],
+    url: 'https://desamparadostour.vercel.app/',
+    image: '/desamparados-tours.webp',
+    imageWidth: 1200,
+    imageHeight: 570,
+    serviceSlug: 'sistemas-web',
+  },
+  {
     slug: 'jp-art-design',
     name: 'JP Art Design',
     type: 'Sitio web con panel administrativo',
