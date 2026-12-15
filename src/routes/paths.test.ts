@@ -9,7 +9,7 @@ describe('rutas y datos', () => {
   it('prerenderiza las rutas pedidas sin duplicados', () => {
     for (const p of ['/', '/servicios', '/servicios/paginas-corporativas', '/servicios/landing-pages', '/servicios/tiendas-online', '/servicios/sistemas-web',
       '/servicios/mantenimiento-web', '/servicios/automatizacion', '/portafolio', '/portafolio/jp-art-design', '/portafolio/dj-casper',
-      '/portafolio/clinica-dental-mely-santos', '/nosotros', '/contacto', '/solicitar-cotizacion', '/politica-de-privacidad', '/terminos-y-condiciones']) {
+      '/portafolio/clinica-dental-mely-santos', '/portafolio/desamparados-tours', '/nosotros', '/contacto', '/solicitar-cotizacion', '/politica-de-privacidad', '/terminos-y-condiciones']) {
       expect(prerenderPaths).toContain(p)
     }
     expect(new Set(prerenderPaths).size).toBe(prerenderPaths.length)
