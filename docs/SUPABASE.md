@@ -14,7 +14,8 @@ En **SQL Editor**, ejecuta en este orden:
 1. `supabase/migrations/20261209000000_esquema_inicial.sql` — tablas, índices, restricciones, triggers, vistas y políticas RLS.
 2. `supabase/migrations/20261210000000_guardar_cotizacion.sql` — función que guarda una cotización y sus partidas en una sola transacción (el editor de cotizaciones la necesita).
 3. `supabase/migrations/20261211000000_endurecer_seguridad.sql` — ajustes del analizador de Supabase: `search_path` fijo, funciones internas no invocables desde la API, políticas más eficientes.
-4. `supabase/seed.sql` — configuración inicial, catálogo de servicios y plantillas (precios iniciales = `src/config/pricing.ts`).
+4. `supabase/migrations/20261216000000_roles_permisos_auditoria.sql` — roles y permisos por módulo, protección de cambios de rol y bitácora `activity_logs`. Convierte al `admin` actual en `superadmin`. Despliega antes el código que acepta ese rol.
+5. `supabase/seed.sql` — configuración inicial, catálogo de servicios y plantillas (precios iniciales = `src/config/pricing.ts`).
 
 Con la CLI (`supabase link` + `supabase db push`) el resultado es el mismo.
 
@@ -33,7 +34,7 @@ Con la CLI (`supabase link` + `supabase db push`) el resultado es el mismo.
 3. Promuévelo en **SQL Editor** (cambia el correo):
 
 ```sql
-update public.profiles set role = 'admin'
+update public.profiles set role = 'superadmin'
 where id = (select id from auth.users where email = 'tu-correo@ejemplo.com');
 ```
 
