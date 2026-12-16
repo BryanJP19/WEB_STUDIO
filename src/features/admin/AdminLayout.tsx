@@ -1,27 +1,32 @@
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
-import { Banknote, BriefcaseBusiness, FileText, Inbox, LayoutDashboard, LayoutTemplate, LogOut, Menu, Settings, ShieldCheck, Users, Wrench, X } from 'lucide-react'
+import { Banknote, BriefcaseBusiness, FileText, History, Inbox, LayoutDashboard, LayoutTemplate, LogOut, Menu, Settings, ShieldCheck, UserCog, Users, Wrench, X } from 'lucide-react'
 import { Logo } from '@/components/layout'
 import { site } from '@/config/site'
 import { useAuth } from './auth/AuthProvider'
+import { roleLabels } from './auth/roles'
 
+/** Cada entrada se muestra solo si el usuario tiene su permiso de lectura */
 const nav = [
-  { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/admin/solicitudes', label: 'Solicitudes', icon: Inbox },
-  { to: '/admin/clientes', label: 'Clientes', icon: Users },
-  { to: '/admin/proyectos', label: 'Proyectos', icon: BriefcaseBusiness },
-  { to: '/admin/cotizaciones', label: 'Cotizaciones', icon: FileText },
-  { to: '/admin/finanzas', label: 'Finanzas', icon: Banknote },
-  { to: '/admin/mantenimiento', label: 'Mantenimiento', icon: ShieldCheck },
-  { to: '/admin/servicios', label: 'Servicios', icon: Wrench },
-  { to: '/admin/plantillas', label: 'Plantillas', icon: LayoutTemplate },
-  { to: '/admin/configuracion', label: 'Configuración', icon: Settings },
+  { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true, perm: 'dashboard.ver' },
+  { to: '/admin/solicitudes', label: 'Solicitudes', icon: Inbox, perm: 'crm.ver' },
+  { to: '/admin/clientes', label: 'Clientes', icon: Users, perm: 'crm.ver' },
+  { to: '/admin/proyectos', label: 'Proyectos', icon: BriefcaseBusiness, perm: 'proyectos.ver' },
+  { to: '/admin/cotizaciones', label: 'Cotizaciones', icon: FileText, perm: 'cotizaciones.ver' },
+  { to: '/admin/finanzas', label: 'Finanzas', icon: Banknote, perm: 'finanzas.ver' },
+  { to: '/admin/mantenimiento', label: 'Mantenimiento', icon: ShieldCheck, perm: 'suscripciones.ver' },
+  { to: '/admin/servicios', label: 'Servicios', icon: Wrench, perm: 'configuracion.ver' },
+  { to: '/admin/plantillas', label: 'Plantillas', icon: LayoutTemplate, perm: 'configuracion.ver' },
+  { to: '/admin/usuarios', label: 'Usuarios', icon: UserCog, perm: 'usuarios.ver' },
+  { to: '/admin/actividad', label: 'Actividad', icon: History, perm: 'auditoria.ver' },
+  { to: '/admin/configuracion', label: 'Configuración', icon: Settings, perm: 'configuracion.ver' },
 ]
 
 export function AdminLayout() {
-  const { state, signOut } = useAuth()
+  const { state, signOut, can } = useAuth()
   const [open, setOpen] = useState(false)
   const email = state.status === 'signed-in' ? state.session.user.email : ''
+  const role = state.status === 'signed-in' ? state.profile?.role : undefined
 
   return (
     <div className="adm">
@@ -33,7 +38,7 @@ export function AdminLayout() {
         </div>
         <nav>
           <ul>
-            {nav.map(({ to, label, icon: Icon, end }) => (
+            {nav.filter((n) => can(n.perm)).map(({ to, label, icon: Icon, end }) => (
               <li key={to}>
                 <NavLink to={to} end={end} onClick={() => setOpen(false)} className={({ isActive }) => `adm-nav${isActive ? ' is-active' : ''}`}>
                   <Icon size={18} aria-hidden="true" /> {label}
@@ -43,7 +48,7 @@ export function AdminLayout() {
           </ul>
         </nav>
         <div className="adm-side__foot">
-          <p className="adm-muted" title={email}>{email}</p>
+          <p className="adm-muted" title={email}>{email}{role && <><br /><small>{roleLabels[role] ?? role}</small></>}</p>
           <button type="button" className="adm-nav" onClick={() => void signOut()}><LogOut size={18} aria-hidden="true" /> Cerrar sesión</button>
         </div>
       </aside>

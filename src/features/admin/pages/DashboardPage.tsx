@@ -1,53 +1,163 @@
-import { Link } from 'react-router'
-import { ErrorState, Skeleton } from '@/components/ui'
-import { formatDOP, formatDate, toISODate } from '@/utils/format'
+import { useState } from 'react'
+import { Link, useSearchParams } from 'react-router'
+import { AlertTriangle, Banknote, FilePlus2, Inbox, UserPlus } from 'lucide-react'
+import { Button, ErrorState, Input, Select, Skeleton } from '@/components/ui'
+import { formatDOP, formatDate } from '@/utils/format'
 import { AdminPage, StatCard, StatusBadge } from '../components/AdminPage'
+import { BarChart } from '../components/BarChart'
 import { useQuery } from '../lib/data'
-import { inRange, monthBounds, pendingOf, totals, type Tx } from '../lib/finance'
+import { compactDOP, monthLabel, ratio } from '../lib/chart'
+import { periodPresets, rangeError, readPeriod, type PeriodPreset } from '../lib/periods'
 import { activeProjectStatuses, leadSources, projectStatus } from '../lib/labels'
+import { activityActions, activityEntities, type ActivityLog } from '../lib/activity'
+import { useAuth } from '../auth/AuthProvider'
 
+interface Summary {
+  income: number; expenses: number; sales: number
+  quotes_sent: number; quotes_accepted: number; quotes_open: number
+  new_clients: number; new_leads: number; leads_pending: number
+  receivable: number; active_projects: number; late_projects: number
+  active_subscriptions: number; mrr: number
+  monthly: { month: string; income: number; expenses: number }[]
+}
 interface Project { id: string; name: string; status: string; due_date: string | null; clients: { name: string } | null }
-interface Lead { id: string; name: string; source: string; created_at: string; status: string }
-interface Balance { agreed_amount: number; paid: number; expenses: number; status: string }
+interface Lead { id: string; name: string; source: string; created_at: string }
 
-export function DashboardPage() {
-  const projects = useQuery<Project[]>((sb) => sb.from('projects').select('id, name, status, due_date, clients(name)').in('status', activeProjectStatuses).order('due_date', { ascending: true, nullsFirst: false }), [])
-  const leads = useQuery<Lead[]>((sb) => sb.from('leads').select('id, name, source, created_at, status').eq('status', 'nuevo').order('created_at', { ascending: false }).limit(5), [])
-  const month = monthBounds()
-  const txs = useQuery<Tx[]>((sb) => sb.from('transactions').select('type, amount, date').gte('date', month.from).lte('date', month.to), [month.from])
-  const balances = useQuery<Balance[]>((sb) => sb.from('project_balances').select('agreed_amount, paid, expenses, status'), [])
-  const quotes = useQuery<{ id: string }[]>((sb) => sb.from('quotations').select('id').eq('status', 'enviada').gte('valid_until', toISODate(new Date())), [])
-  const maint = useQuery<{ monthly_fee: number }[]>((sb) => sb.from('maintenance_contracts').select('monthly_fee').eq('status', 'activo'), [])
+const n = (v: unknown) => Number(v ?? 0) || 0
 
-  const error = projects.error ?? leads.error ?? txs.error
-  if (error) return <ErrorState message={error} onRetry={() => { projects.reload(); leads.reload(); txs.reload() }} />
+function PeriodPicker() {
+  const [params, setParams] = useSearchParams()
+  const period = readPeriod(params)
+  const [custom, setCustom] = useState({ from: period.from, to: period.to })
+  const [error, setError] = useState<string | null>(null)
 
-  const m = totals(inRange(txs.data ?? [], month.from, month.to))
-  const pending = (balances.data ?? []).filter((b) => b.status !== 'cancelado').reduce((s, b) => s + pendingOf(b), 0)
-  const mrr = (maint.data ?? []).reduce((s, c) => s + Number(c.monthly_fee), 0)
-  const today = toISODate(new Date())
+  const choose = (preset: PeriodPreset) => {
+    setError(null)
+    if (preset === 'personalizado') setParams({ periodo: preset, desde: custom.from, hasta: custom.to })
+    else setParams(preset === 'mes' ? {} : { periodo: preset })
+  }
+  const applyCustom = () => {
+    const e = rangeError(custom.from, custom.to)
+    setError(e)
+    if (!e) setParams({ periodo: 'personalizado', desde: custom.from, hasta: custom.to })
+  }
 
   return (
-    <AdminPage title="Dashboard" description={`Resumen de ${new Date().toLocaleDateString('es-DO', { month: 'long', year: 'numeric' })}`}>
-      <div className="adm-stats">
-        <StatCard label="Ingresos del mes" value={txs.data ? formatDOP(m.income) : '…'} tone="success" />
-        <StatCard label="Gastos del mes" value={txs.data ? formatDOP(m.expenses) : '…'} tone="danger" />
-        <StatCard label="Pendiente por cobrar" value={balances.data ? formatDOP(pending) : '…'} hint="No es ingreso todavía" tone="warning" />
-        <StatCard label="Mantenimiento mensual" value={maint.data ? formatDOP(mrr) : '…'} hint={`${maint.data?.length ?? 0} contratos activos`} />
-        <StatCard label="Proyectos en curso" value={projects.data?.length ?? '…'} />
-        <StatCard label="Solicitudes nuevas" value={leads.data?.length ?? '…'} tone="accent" />
-        <StatCard label="Cotizaciones enviadas vigentes" value={quotes.data?.length ?? '…'} />
-      </div>
+    <div className="adm-toolbar adm-period">
+      <Select label="Período" className="adm-filter" value={period.preset} options={periodPresets} onChange={(e) => choose(e.target.value as PeriodPreset)} />
+      {period.preset === 'personalizado' && (
+        <>
+          <Input label="Desde" type="date" value={custom.from} onChange={(e) => setCustom((c) => ({ ...c, from: e.target.value }))} error={error ?? undefined} />
+          <Input label="Hasta" type="date" value={custom.to} onChange={(e) => setCustom((c) => ({ ...c, to: e.target.value }))} />
+          <Button variant="outline" onClick={applyCustom}>Aplicar</Button>
+        </>
+      )}
+    </div>
+  )
+}
+
+export function DashboardPage() {
+  const { can } = useAuth()
+  const [params] = useSearchParams()
+  const period = readPeriod(params)
+  const today = new Date()
+  const todayISO = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
+
+  const summary = useQuery<Summary>((sb) => sb.rpc('dashboard_summary', { p_from: period.from, p_to: period.to }), [period.from, period.to])
+  const projects = useQuery<Project[]>((sb) => sb.from('projects').select('id, name, status, due_date, clients(name)').in('status', activeProjectStatuses).order('due_date', { ascending: true, nullsFirst: false }).limit(8), [])
+  const leads = useQuery<Lead[]>((sb) => sb.from('leads').select('id, name, source, created_at').eq('status', 'nuevo').order('created_at', { ascending: false }).limit(5), [])
+  const activity = useQuery<ActivityLog[]>((sb) => (can('auditoria.ver')
+    ? sb.from('activity_logs').select('*').order('occurred_at', { ascending: false }).limit(6)
+    : Promise.resolve({ data: [], error: null })), [])
+
+  const s = summary.data
+  const profit = s ? n(s.income) - n(s.expenses) : 0
+  const conversion = s ? ratio(n(s.quotes_accepted), n(s.quotes_sent)) : null
+  const fromLabel = formatDate(period.from), toLabel = formatDate(period.to)
+  const firstYear = s?.monthly[0]?.month.slice(0, 4)
+  const multiYear = (s?.monthly ?? []).some((m) => m.month.slice(0, 4) !== firstYear)
+
+  const alerts = s ? [
+    n(s.late_projects) > 0 && { to: '/admin/proyectos', text: `${s.late_projects} ${n(s.late_projects) === 1 ? 'proyecto atrasado' : 'proyectos atrasados'}` },
+    n(s.leads_pending) > 0 && { to: '/admin/solicitudes', text: `${s.leads_pending} ${n(s.leads_pending) === 1 ? 'solicitud sin atender' : 'solicitudes sin atender'}` },
+    n(s.quotes_open) > 0 && { to: '/admin/cotizaciones', text: `${s.quotes_open} ${n(s.quotes_open) === 1 ? 'cotización enviada esperando respuesta' : 'cotizaciones enviadas esperando respuesta'}` },
+  ].filter(Boolean) as { to: string; text: string }[] : []
+
+  return (
+    <AdminPage
+      title="Dashboard"
+      description={`Del ${fromLabel} al ${toLabel}`}
+      actions={
+        <div className="adm-quick">
+          {can('cotizaciones.crear') && <Button size="sm" variant="outline" to="/admin/cotizaciones" iconLeft={<FilePlus2 size={16} />}>Cotización</Button>}
+          {can('finanzas.crear') && <Button size="sm" variant="outline" to="/admin/finanzas" iconLeft={<Banknote size={16} />}>Movimiento</Button>}
+          {can('crm.crear') && <Button size="sm" variant="outline" to="/admin/clientes" iconLeft={<UserPlus size={16} />}>Cliente</Button>}
+          {can('crm.ver') && <Button size="sm" variant="ghost" to="/admin/solicitudes" iconLeft={<Inbox size={16} />}>Solicitudes</Button>}
+        </div>
+      }
+    >
+      <PeriodPicker />
+
+      {summary.error ? <ErrorState message={summary.error} onRetry={summary.reload} /> : !s ? <Skeleton height={96} lines={2} /> : (
+        <>
+          {alerts.length > 0 && (
+            <ul className="adm-alerts" aria-label="Alertas">
+              {alerts.map((a) => <li key={a.to}><AlertTriangle size={16} aria-hidden="true" /><Link to={a.to}>{a.text}</Link></li>)}
+            </ul>
+          )}
+
+          <section aria-labelledby="d-money">
+            <h2 id="d-money" className="adm-section-title">Dinero del período</h2>
+            <div className="adm-stats">
+              <StatCard label="Ventas" value={formatDOP(n(s.sales))} hint="Cotizaciones aceptadas en el período" tone="accent" />
+              <StatCard label="Ingresos cobrados" value={formatDOP(n(s.income))} tone="success" />
+              <StatCard label="Gastos" value={formatDOP(n(s.expenses))} tone="danger" />
+              <StatCard label="Ganancia estimada" value={<span className={profit < 0 ? 'adm-neg' : undefined}>{formatDOP(profit)}</span>} hint="Cobrado − gastos" />
+              <StatCard label="Por cobrar" value={formatDOP(n(s.receivable))} hint="A hoy. No es ingreso todavía" tone="warning" />
+              <StatCard label="Mantenimiento (MRR)" value={formatDOP(n(s.mrr))} hint={`${s.active_subscriptions} ${n(s.active_subscriptions) === 1 ? 'suscripción activa' : 'suscripciones activas'}`} />
+            </div>
+          </section>
+
+          <section aria-labelledby="d-sales">
+            <h2 id="d-sales" className="adm-section-title">Comercial y operación</h2>
+            <div className="adm-stats">
+              <StatCard label="Solicitudes nuevas" value={s.new_leads} hint="Llegadas en el período" />
+              <StatCard label="Clientes nuevos" value={s.new_clients} />
+              <StatCard label="Cotizaciones enviadas" value={s.quotes_sent} />
+              <StatCard label="Cotizaciones aceptadas" value={s.quotes_accepted} />
+              <StatCard label="Tasa de conversión" value={conversion == null ? '—' : `${conversion} %`} hint={conversion == null ? 'Sin cotizaciones enviadas' : 'Aceptadas ÷ enviadas'} />
+              <StatCard label="Proyectos activos" value={s.active_projects} hint={n(s.late_projects) > 0 ? `${s.late_projects} ${n(s.late_projects) === 1 ? 'atrasado' : 'atrasados'}` : 'Ninguno atrasado'} tone={n(s.late_projects) > 0 ? 'danger' : undefined} />
+            </div>
+          </section>
+
+          <section className="adm-panel" aria-labelledby="d-chart">
+            <h2 id="d-chart">Ingresos y gastos por mes</h2>
+            {s.monthly.every((m) => n(m.income) === 0 && n(m.expenses) === 0) ? (
+              <p className="adm-muted">Todavía no hay movimientos registrados en estos meses. Regístralos en <Link to="/admin/finanzas">Finanzas</Link>.</p>
+            ) : (
+              <BarChart
+                title="Ingresos y gastos por mes"
+                series={[{ name: 'Ingresos', color: 'var(--chart-income)' }, { name: 'Gastos', color: 'var(--chart-expense)' }]}
+                data={s.monthly.map((m) => ({ label: monthLabel(m.month, multiYear), fullLabel: monthLabel(m.month, true), values: [n(m.income), n(m.expenses)] }))}
+                extra={{ name: 'Neto', value: (g) => (g.values[0] ?? 0) - (g.values[1] ?? 0) }}
+                format={formatDOP}
+                formatAxis={compactDOP}
+              />
+            )}
+          </section>
+        </>
+      )}
+
       <div className="adm-grid-2">
         <section className="adm-panel" aria-labelledby="d-proy">
           <h2 id="d-proy">Proyectos en curso</h2>
-          {!projects.data ? <Skeleton lines={4} /> : projects.data.length === 0 ? <p className="adm-muted">No hay proyectos en curso.</p> : (
+          {projects.error ? <p className="adm-alert">{projects.error}</p> : !projects.data ? <Skeleton lines={4} /> : projects.data.length === 0 ? <p className="adm-muted">No hay proyectos en curso.</p> : (
             <ul className="adm-list">
-              {projects.data.slice(0, 8).map((p) => (
+              {projects.data.map((p) => (
                 <li key={p.id}>
                   <span><Link to={`/admin/proyectos/${p.id}`}>{p.name}</Link> <small className="adm-muted">· {p.clients?.name}</small></span>
                   <span className="cluster">
-                    {p.due_date && <small className={p.due_date < today ? 'adm-neg' : 'adm-muted'}>{p.due_date < today ? 'Atrasado · ' : ''}{formatDate(p.due_date)}</small>}
+                    {p.due_date && <small className={p.due_date < todayISO ? 'adm-neg' : 'adm-muted'}>{p.due_date < todayISO ? 'Atrasado · ' : ''}{formatDate(p.due_date)}</small>}
                     <StatusBadge map={projectStatus} value={p.status} />
                   </span>
                 </li>
@@ -56,8 +166,8 @@ export function DashboardPage() {
           )}
         </section>
         <section className="adm-panel" aria-labelledby="d-leads">
-          <h2 id="d-leads">Últimas solicitudes nuevas</h2>
-          {!leads.data ? <Skeleton lines={4} /> : leads.data.length === 0 ? <p className="adm-muted">Sin solicitudes pendientes.</p> : (
+          <h2 id="d-leads">Últimas solicitudes sin atender</h2>
+          {leads.error ? <p className="adm-alert">{leads.error}</p> : !leads.data ? <Skeleton lines={4} /> : leads.data.length === 0 ? <p className="adm-muted">Sin solicitudes pendientes.</p> : (
             <ul className="adm-list">
               {leads.data.map((l) => <li key={l.id}><span>{l.name} <small className="adm-muted">· {leadSources[l.source] ?? l.source}</small></span><small className="adm-muted">{formatDate(l.created_at.slice(0, 10))}</small></li>)}
             </ul>
@@ -65,6 +175,21 @@ export function DashboardPage() {
           <p><Link to="/admin/solicitudes">Ver todas las solicitudes →</Link></p>
         </section>
       </div>
+
+      {can('auditoria.ver') && activity.data && activity.data.length > 0 && (
+        <section className="adm-panel" aria-labelledby="d-act">
+          <h2 id="d-act">Actividad reciente</h2>
+          <ul className="adm-list">
+            {activity.data.map((a) => (
+              <li key={a.id}>
+                <span>{activityActions[a.action] ?? a.action} · {activityEntities[a.entity] ?? a.entity}</span>
+                <small className="adm-muted">{new Date(a.occurred_at).toLocaleString('es-DO', { dateStyle: 'short', timeStyle: 'short' })}</small>
+              </li>
+            ))}
+          </ul>
+          <p><Link to="/admin/actividad">Ver toda la actividad →</Link></p>
+        </section>
+      )}
     </AdminPage>
   )
 }

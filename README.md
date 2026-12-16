@@ -56,7 +56,7 @@ Ver `.env.example`. Todas las `VITE_*` son públicas (van al navegador).
 Resumen (detalle en [`docs/SUPABASE.md`](docs/SUPABASE.md)):
 
 1. Crea un proyecto en Supabase (plan gratuito).
-2. En **SQL Editor** ejecuta, en orden, `supabase/migrations/20261209000000_esquema_inicial.sql`, `supabase/migrations/20261210000000_guardar_cotizacion.sql`, `supabase/migrations/20261211000000_endurecer_seguridad.sql`, `supabase/migrations/20261216000000_roles_permisos_auditoria.sql` y después `supabase/seed.sql`.
+2. En **SQL Editor** ejecuta, en orden, `supabase/migrations/20261209000000_esquema_inicial.sql`, `supabase/migrations/20261210000000_guardar_cotizacion.sql`, `supabase/migrations/20261211000000_endurecer_seguridad.sql`, `supabase/migrations/20261216000000_roles_permisos_auditoria.sql`, `supabase/migrations/20261217000000_fase1_usuarios_dashboard.sql` y después `supabase/seed.sql`.
 3. **Authentication**: desactiva el registro público de usuarios.
 4. **Crear el usuario administrador**: Authentication → Users → *Add user*, y luego en SQL Editor:
 
@@ -104,6 +104,7 @@ El proyecto ya está preparado (`vercel.json`: framework Vite, URLs limpias, ree
 | [`docs/06-PENDIENTES.md`](docs/06-PENDIENTES.md) | Pendientes y próximas versiones |
 | [`docs/07-INFORME-CALIDAD.md`](docs/07-INFORME-CALIDAD.md) | Revisión de calidad: problemas, correcciones y pendientes |
 | [`docs/08-AUDITORIA-PLATAFORMA.md`](docs/08-AUDITORIA-PLATAFORMA.md) | Auditoría y plan para la plataforma WEB STUDIO (CRM, ERP, facturación, portal, IA) |
+| [`docs/09-FASE-1.md`](docs/09-FASE-1.md) | Fase 1: roles y permisos, usuarios, actividad, recuperación de contraseña y dashboard |
 
 ## Demos para prospectos
 

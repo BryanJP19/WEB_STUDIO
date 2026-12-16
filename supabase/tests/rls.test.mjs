@@ -12,7 +12,7 @@ const ok = (name, cond) => { console.log(`${cond ? 'OK  ' : 'FAIL'} ${name}`); i
 await db.exec(`
   create role anon nologin; create role authenticated nologin;
   create schema auth;
-  create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb);
+  create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb, last_sign_in_at timestamptz);
   create function auth.uid() returns uuid language sql stable as
     $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
   grant usage on schema auth to anon, authenticated;
@@ -29,7 +29,7 @@ const apply = async () => { for (const f of migs) await db.exec(readFileSync(`${
 for (const f of migs.slice(0, 3)) await db.exec(readFileSync(`${repo}/supabase/migrations/${f}`, 'utf8'))
 await db.exec(readFileSync(`${repo}/supabase/seed.sql`, 'utf8'))
 const U = { owner: '00000000-0000-0000-0000-000000000001', fin: '00000000-0000-0000-0000-000000000002', dev: '00000000-0000-0000-0000-000000000003', other: '00000000-0000-0000-0000-000000000004', admin2: '00000000-0000-0000-0000-000000000005' }
-for (const [k, id] of Object.entries(U)) await db.exec(`insert into auth.users values ('${id}', '${k}@x.com', '{}')`)
+for (const [k, id] of Object.entries(U)) await db.exec(`insert into auth.users (id, email, raw_user_meta_data) values ('${id}', '${k}@x.com', '{}')`)
 await db.exec(`update public.profiles set role='admin' where id='${U.owner}'`)
 await db.exec(`insert into public.clients (name, status) values ('Cliente previo', 'activo')`)
 
@@ -100,6 +100,35 @@ const q = await as(U.owner, `insert into public.quotations (client_id, title) se
 const save = q.rows ? await as(U.owner, `select public.save_quotation($1, $2::jsonb, $3::jsonb)`, [q.rows[0].id, JSON.stringify({ title: 'Web', status: 'borrador', issue_date: '2026-12-16', valid_until: '2026-12-31', discount: 0 }), JSON.stringify([{ description: 'Sitio', quantity: 1, unit_price: 8500 }])]) : { error: q.error }
 ok('save_quotation sigue funcionando para superadmin', !save.error)
 if (save.error) console.log(save.error)
+
+// --- Fase 1: usuarios, fechas de cotización y dashboard
+const users = await as(U.owner, `select * from public.admin_list_users()`)
+ok('superadmin lista usuarios con correo', users.rows?.length === 5 && users.rows.every((u) => u.email.endsWith('@x.com')))
+ok('desarrollador no lista usuarios', !!(await as(U.dev, `select * from public.admin_list_users()`)).error)
+ok('anónimo no lista usuarios', !!(await asAnon(`select * from public.admin_list_users()`)).error)
+
+const q2 = (await as(U.owner, `insert into public.quotations (client_id, title, status) select id, 'Tienda', 'enviada' from public.clients limit 1 returning id, sent_at, accepted_at`)).rows[0]
+ok('crear cotización enviada fija sent_at', !!q2.sent_at && q2.accepted_at === null)
+await as(U.owner, `insert into public.quotation_items (quotation_id, description, quantity, unit_price) values ($1, 'Tienda online', 1, 20000)`, [q2.id])
+const acc = (await as(U.owner, `update public.quotations set status='aceptada' where id=$1 returning accepted_at`, [q2.id])).rows[0]
+ok('aceptar fija accepted_at', !!acc.accepted_at)
+const rev = (await as(U.owner, `update public.quotations set status='enviada' where id=$1 returning accepted_at, sent_at`, [q2.id])).rows[0]
+ok('revertir aceptación borra accepted_at y conserva sent_at', rev.accepted_at === null && !!rev.sent_at)
+await as(U.owner, `update public.quotations set status='aceptada' where id=$1`, [q2.id])
+
+await as(U.owner, `insert into public.transactions (type, amount, date) values ('ingreso', 5000, current_date), ('gasto', 1200, current_date), ('ingreso', 999, current_date - 400)`)
+await as(U.owner, `insert into public.projects (client_id, name, status, agreed_amount, start_date, due_date) select id, 'Atrasado', 'en_desarrollo', 10000, current_date - 30, current_date - 1 from public.clients limit 1`)
+const today = new Date().toISOString().slice(0, 10)
+const first = today.slice(0, 8) + '01'
+const sum = await as(U.owner, `select public.dashboard_summary($1::date, $2::date) s`, [first, today])
+const d = sum.rows?.[0]?.s
+ok('dashboard: ingresos y gastos del período (excluye fuera de rango)', d && Number(d.income) === 5000 && Number(d.expenses) === 1200)
+ok('dashboard: ventas = total de cotizaciones aceptadas', d && Number(d.sales) === 20000 && d.quotes_accepted === 1)
+ok('dashboard: proyecto atrasado y por cobrar', d && d.late_projects === 1 && Number(d.receivable) === 10000)
+ok('dashboard: serie mensual de al menos 6 meses', d && d.monthly.length >= 6 && Number(d.monthly.at(-1).income) === 5000)
+ok('dashboard: rango invertido rechazado', !!(await as(U.owner, `select public.dashboard_summary(current_date, current_date - 1)`)).error)
+ok('dashboard: desarrollador sin permiso', !!(await as(U.dev, `select public.dashboard_summary(current_date, current_date)`)).error)
+ok('dashboard: finanzas tiene permiso pero RLS oculta datos (0)', Number((await as(U.fin, `select public.dashboard_summary(current_date - 30, current_date) s`)).rows?.[0]?.s.income) === 0)
 
 console.log(fails ? `\n${fails} fallos` : '\nTodo correcto')
 process.exit(fails ? 1 : 0)

@@ -6,6 +6,8 @@ import { isSupabaseConfigured } from '@/config/env'
 import { applyHead } from '@/seo/head'
 import { AuthProvider, useAuth } from './auth/AuthProvider'
 import { LoginPage } from './auth/LoginPage'
+import { ResetPasswordPage } from './auth/ResetPasswordPage'
+import { RequirePermission } from './auth/RequirePermission'
 import { canEnterPanel } from './auth/roles'
 import { AdminLayout } from './AdminLayout'
 import { DashboardPage } from './pages/DashboardPage'
@@ -17,6 +19,8 @@ import { QuotationEditorPage } from './pages/QuotationEditorPage'
 import { QuotationPrintPage } from './pages/QuotationPrintPage'
 import { FinancePage } from './pages/FinancePage'
 import { SettingsPage } from './pages/SettingsPage'
+import { UsersPage } from './pages/UsersPage'
+import { ActivityLogPage } from './pages/ActivityLogPage'
 import './admin.css'
 
 function Notice({ icon: Icon, title, children }: { icon: typeof ShieldAlert; title: string; children: React.ReactNode }) {
@@ -31,11 +35,14 @@ function Notice({ icon: Icon, title, children }: { icon: typeof ShieldAlert; tit
   )
 }
 
+const P = RequirePermission
+
 function Gate() {
   const { state, signOut } = useAuth()
   if (state.status === 'loading') return <Loader fullscreen label="Comprobando sesión…" />
   if (state.status === 'error') return <Notice icon={ShieldAlert} title="No se pudo conectar"><p className="adm-muted">{state.message}</p></Notice>
-  if (state.status === 'signed-out') return <LoginPage />
+  if (state.status === 'signed-out') return <LoginPage notice={state.notice} />
+  if (state.status === 'recovery') return <ResetPasswordPage email={state.session.user.email} />
   if (!canEnterPanel(state.profile?.role)) {
     return (
       <Notice icon={ShieldAlert} title="Sin permisos de administrador">
@@ -46,20 +53,22 @@ function Gate() {
   }
   return (
     <Routes>
-      <Route path="cotizaciones/:id/imprimir" element={<QuotationPrintPage />} />
+      <Route path="cotizaciones/:id/imprimir" element={<P perm="cotizaciones.ver"><QuotationPrintPage /></P>} />
       <Route element={<AdminLayout />}>
-        <Route index element={<DashboardPage />} />
-        <Route path="solicitudes" element={<LeadsPage />} />
-        <Route path="clientes" element={<ClientsPage />} />
-        <Route path="proyectos" element={<ProjectsPage />} />
-        <Route path="proyectos/:id" element={<ProjectDetailPage />} />
-        <Route path="cotizaciones" element={<QuotationsPage />} />
-        <Route path="cotizaciones/:id" element={<QuotationEditorPage />} />
-        <Route path="finanzas" element={<FinancePage />} />
-        <Route path="mantenimiento" element={<MaintenancePage />} />
-        <Route path="servicios" element={<ServicesAdminPage />} />
-        <Route path="plantillas" element={<TemplatesAdminPage />} />
-        <Route path="configuracion" element={<SettingsPage />} />
+        <Route index element={<P perm="dashboard.ver"><DashboardPage /></P>} />
+        <Route path="solicitudes" element={<P perm="crm.ver"><LeadsPage /></P>} />
+        <Route path="clientes" element={<P perm="crm.ver"><ClientsPage /></P>} />
+        <Route path="proyectos" element={<P perm="proyectos.ver"><ProjectsPage /></P>} />
+        <Route path="proyectos/:id" element={<P perm="proyectos.ver"><ProjectDetailPage /></P>} />
+        <Route path="cotizaciones" element={<P perm="cotizaciones.ver"><QuotationsPage /></P>} />
+        <Route path="cotizaciones/:id" element={<P perm="cotizaciones.ver"><QuotationEditorPage /></P>} />
+        <Route path="finanzas" element={<P perm="finanzas.ver"><FinancePage /></P>} />
+        <Route path="mantenimiento" element={<P perm="suscripciones.ver"><MaintenancePage /></P>} />
+        <Route path="servicios" element={<P perm="configuracion.ver"><ServicesAdminPage /></P>} />
+        <Route path="plantillas" element={<P perm="configuracion.ver"><TemplatesAdminPage /></P>} />
+        <Route path="usuarios" element={<P perm="usuarios.ver"><UsersPage /></P>} />
+        <Route path="actividad" element={<P perm="auditoria.ver"><ActivityLogPage /></P>} />
+        <Route path="configuracion" element={<P perm="configuracion.ver"><SettingsPage /></P>} />
         <Route path="*" element={<Navigate to="/admin" replace />} />
       </Route>
     </Routes>
