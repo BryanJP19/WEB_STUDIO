@@ -19,11 +19,23 @@ export const activeProjectStatuses = ['pendiente_anticipo', 'en_diseno', 'en_des
 
 export const quotationStatus: LabelMap = {
   borrador: { label: 'Borrador', tone: 'neutral' },
+  pendiente_revision: { label: 'Pendiente de revisión', tone: 'warning' },
   enviada: { label: 'Enviada', tone: 'info' },
+  vista: { label: 'Vista por el cliente', tone: 'accent' },
   aceptada: { label: 'Aceptada', tone: 'success' },
   rechazada: { label: 'Rechazada', tone: 'danger' },
   vencida: { label: 'Vencida', tone: 'warning' },
+  convertida: { label: 'Convertida en proyecto', tone: 'success' },
 }
+/** Estados que el editor puede asignar («vista» y «convertida» los pone el sistema) */
+export const editableQuotationStatuses = ['borrador', 'pendiente_revision', 'enviada', 'aceptada', 'rechazada', 'vencida']
+/** Enviada al cliente y esperando respuesta */
+export const openQuotationStatuses = ['enviada', 'vista']
+/** Ya no se edita: se duplica */
+export const lockedQuotationStatuses = ['aceptada', 'convertida']
+
+export const serviceKinds: Record<string, string> = { servicio: 'Servicio', producto: 'Producto', paquete: 'Paquete', adicional: 'Adicional', mantenimiento: 'Mantenimiento' }
+export const serviceUnits: Record<string, string> = { proyecto: 'proyecto', mes: 'mes', pagina: 'página', hora: 'hora', unidad: 'unidad' }
 
 export const clientStatus: LabelMap = {
   prospecto: { label: 'Prospecto', tone: 'neutral' },

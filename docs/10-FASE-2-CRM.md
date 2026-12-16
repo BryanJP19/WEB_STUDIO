@@ -54,6 +54,8 @@ Fecha: 16 dic 2026. Continúa `09-FASE-1.md`.
 2. Aplicar `20261218000000_fase2_crm.sql` en Supabase **antes** de desplegar este código: las pantallas nuevas usan sus tablas y funciones. Es aditiva y el código anterior sigue funcionando con ella.
 3. Mergear este PR.
 
+**Estado (16 dic 2026):** PR #8 y #9 mergeados y desplegados; migración aplicada en la base real (versión `20261216194916`, idéntica al archivo), comprobada con una transacción revertida.
+
 ## Pendiente para fases siguientes
 
 - Arrastrar tarjetas en el embudo (hoy se mueven con botones, que funcionan con teclado y en móvil).

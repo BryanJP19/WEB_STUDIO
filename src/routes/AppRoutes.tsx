@@ -18,6 +18,7 @@ import NotFoundPage from '@/pages/NotFoundPage'
 // Se descargan solo al visitarlas: la web pública no carga el panel ni las demos
 const TemplateDemoPage = lazy(() => import('@/pages/templates/TemplateDemoPage'))
 const AdminApp = lazy(() => import('@/features/admin/AdminApp'))
+const PublicQuotePage = lazy(() => import('@/pages/quote/PublicQuotePage'))
 
 export function AppRoutes() {
   return (
@@ -37,6 +38,7 @@ export function AppRoutes() {
         <Route path="*" element={<NotFoundPage />} />
       </Route>
       <Route path="plantillas/:id" element={<Suspense fallback={<Loader fullscreen />}><TemplateDemoPage /></Suspense>} />
+      <Route path="cotizacion/:token" element={<Suspense fallback={<Loader fullscreen label="Cargando cotización…" />}><PublicQuotePage /></Suspense>} />
       <Route path="admin/*" element={<Suspense fallback={<Loader fullscreen label="Cargando panel…" />}><AdminApp /></Suspense>} />
     </Routes>
   )

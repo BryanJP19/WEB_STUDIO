@@ -11,7 +11,7 @@ import { OpportunityForm, type OpportunityRow } from '../components/OpportunityF
 import { cleanValues, mutate, useQuery } from '../lib/data'
 import { activityKinds, clientKinds, formatRnc, localToISO, normalizeRnc, stageMap, tagColors } from '../lib/crm'
 import { clientStatus, leadStatus, projectStatus, quotationStatus, toOptions } from '../lib/labels'
-import { quoteTotals } from '../lib/finance'
+import { computeQuote } from '../lib/quoteMath'
 import { useTeam } from '../lib/team'
 import { useAuth } from '../auth/AuthProvider'
 import { clientFields } from './resources'
@@ -50,8 +50,8 @@ export function ClientDetailPage() {
   const opps = useQuery<OpportunityRow[]>((sb) => sb.from('opportunities').select('*').eq('client_id', id).order('updated_at', { ascending: false }), [id])
   const leads = useQuery<{ id: string; source: string; status: string; created_at: string; message: string | null }[]>((sb) => sb.from('leads').select('id, source, status, created_at, message').eq('client_id', id).order('created_at', { ascending: false }), [id])
   const none = Promise.resolve({ data: [], error: null })
-  const quotes = useQuery<{ id: string; number: number; title: string; status: string; issue_date: string; discount: number; quotation_items: { quantity: number; unit_price: number }[] }[]>(
-    (sb) => (can('cotizaciones.ver') ? sb.from('quotations').select('id, number, title, status, issue_date, discount, quotation_items(quantity, unit_price)').eq('client_id', id).order('issue_date', { ascending: false }) : none), [id])
+  const quotes = useQuery<{ id: string; number: number; title: string; status: string; issue_date: string; discount: number; tax_rate: number; deposit_percent: number; quotation_items: { quantity: number; unit_price: number; taxable: boolean }[] }[]>(
+    (sb) => (can('cotizaciones.ver') ? sb.from('quotations').select('id, number, title, status, issue_date, discount, tax_rate, deposit_percent, quotation_items(quantity, unit_price, taxable)').eq('client_id', id).order('issue_date', { ascending: false }) : none), [id])
   const projects = useQuery<{ id: string; name: string; status: string; due_date: string | null }[]>(
     (sb) => (can('proyectos.ver') ? sb.from('projects').select('id, name, status, due_date').eq('client_id', id).order('created_at', { ascending: false }) : none), [id])
   const payments = useQuery<{ id: string; amount: number; date: string; description: string | null; type: string }[]>(
@@ -289,7 +289,7 @@ export function ClientDetailPage() {
                 {quotes.data.map((q) => (
                   <li key={q.id}>
                     <span><Link to={`/admin/cotizaciones/${q.id}`}>COT-{String(q.number).padStart(4, '0')}</Link> <small className="adm-muted">· {q.title} · {formatDate(q.issue_date)}</small></span>
-                    <span className="cluster"><strong>{formatDOP(quoteTotals(q.quotation_items, q.discount).total)}</strong><StatusBadge map={quotationStatus} value={q.status} /></span>
+                    <span className="cluster"><strong>{formatDOP(computeQuote(q.quotation_items, q.discount, q.tax_rate, q.deposit_percent).total)}</strong><StatusBadge map={quotationStatus} value={q.status} /></span>
                   </li>
                 ))}
               </ul>
