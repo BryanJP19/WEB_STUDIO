@@ -77,6 +77,23 @@ Quien solo tenga permisos de facturación puede registrar pagos de facturas, per
 
 ## Despliegue
 
+**Estado: aplicada en `web-studio` el 16 dic 2026** (versión `20261216234105`), igual al archivo del repo.
+
+Prueba en producción dentro de una transacción revertida:
+- El anticipo del 50 % de 15 000 (10 000 gravado + 5 000 exento) da 8 400.
+- No se factura «total» si ya hay facturas.
+- Una factura emitida no se edita.
+- Un pago de 3 000 deja la factura «parcial» con saldo 5 400; un pago de más se rechaza.
+- No se anula una factura con pagos, y los movimientos no se borran.
+- Al anular el pago, lo pagado vuelve a 0 y la factura ya se puede anular.
+- Tras anular, el saldo de la cotización (16 800) se puede volver a facturar.
+- El dashboard responde y un usuario anónimo no accede.
+
+Avisos de Supabase después de aplicarla:
+- `issue_invoice` es SECURITY DEFINER a propósito (valida el permiso dentro).
+- Los índices nuevos aún no se usan porque no hay facturas.
+- `projects` tiene dos políticas de lectura (`admin_all` y la de finanzas); se unifican en la fase 5, cuando se reescriban los permisos de proyectos.
+
 1. Aplicar `20261220000000_fase4_facturacion.sql` en Supabase **antes** de mergear.
    - Es aditiva: el código actual sigue funcionando con ella.
    - Solo cambia que Finanzas ya no borra movimientos.
