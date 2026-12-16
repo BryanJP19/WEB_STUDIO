@@ -21,6 +21,9 @@ export const activityEntities: Record<string, string> = {
   settings: 'Configuración',
   profiles: 'Usuarios y roles',
   role_permissions: 'Permisos',
+  leads: 'Solicitudes',
+  opportunities: 'Oportunidades',
+  contacts: 'Contactos',
 }
 
 /** Nombres legibles de los campos más comunes; el resto se muestra tal cual */
@@ -30,6 +33,8 @@ const FIELD_LABELS: Record<string, string> = {
   title: 'Título', discount: 'Descuento', valid_until: 'Vigencia', issue_date: 'Emisión', sent_at: 'Enviada', accepted_at: 'Aceptada',
   monthly_fee: 'Cuota mensual', plan: 'Plan', base_price: 'Precio base', active: 'Activo', notes: 'Notas',
   role_code: 'Rol', permission_code: 'Permiso', client_id: 'Cliente', project_id: 'Proyecto',
+  stage: 'Etapa', value: 'Valor', probability: 'Probabilidad', expected_close: 'Cierre esperado', lost_reason: 'Motivo',
+  assigned_to: 'Responsable', owner_id: 'Responsable', rnc: 'RNC', kind: 'Tipo', is_primary: 'Principal', position: 'Cargo',
 }
 export const fieldLabel = (k: string) => FIELD_LABELS[k] ?? k
 

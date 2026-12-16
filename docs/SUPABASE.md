@@ -16,7 +16,8 @@ En **SQL Editor**, ejecuta en este orden:
 3. `supabase/migrations/20261211000000_endurecer_seguridad.sql` — ajustes del analizador de Supabase: `search_path` fijo, funciones internas no invocables desde la API, políticas más eficientes.
 4. `supabase/migrations/20261216000000_roles_permisos_auditoria.sql` — roles y permisos por módulo, protección de cambios de rol y bitácora `activity_logs`. Convierte al `admin` actual en `superadmin`. Despliega antes el código que acepta ese rol.
 5. `supabase/migrations/20261217000000_fase1_usuarios_dashboard.sql` — lista de usuarios para el panel, fechas de envío y aceptación de cotizaciones y resumen del dashboard.
-6. `supabase/seed.sql` — configuración inicial, catálogo de servicios y plantillas (precios iniciales = `src/config/pricing.ts`).
+6. `supabase/migrations/20261218000000_fase2_crm.sql` — CRM: contactos, etiquetas, oportunidades, seguimientos, conversión de solicitudes sin duplicar y permisos del CRM por rol.
+7. `supabase/seed.sql` — configuración inicial, catálogo de servicios y plantillas (precios iniciales = `src/config/pricing.ts`).
 
 Con la CLI (`supabase link` + `supabase db push`) el resultado es el mismo.
 

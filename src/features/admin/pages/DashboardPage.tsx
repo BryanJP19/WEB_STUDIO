@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { AlertTriangle, Banknote, FilePlus2, Inbox, UserPlus } from 'lucide-react'
+import { AlertTriangle, Banknote, FilePlus2, Inbox, Target, UserPlus } from 'lucide-react'
 import { Button, ErrorState, Input, Select, Skeleton } from '@/components/ui'
 import { formatDOP, formatDate } from '@/utils/format'
 import { AdminPage, StatCard, StatusBadge } from '../components/AdminPage'
@@ -19,6 +19,8 @@ interface Summary {
   new_clients: number; new_leads: number; leads_pending: number
   receivable: number; active_projects: number; late_projects: number
   active_subscriptions: number; mrr: number
+  pipeline_open: number; pipeline_weighted: number; pipeline_count: number; opps_won: number; opps_lost: number
+  followups_overdue: number; followups_today: number
   monthly: { month: string; income: number; expenses: number }[]
 }
 interface Project { id: string; name: string; status: string; due_date: string | null; clients: { name: string } | null }
@@ -65,8 +67,10 @@ export function DashboardPage() {
   const todayISO = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
 
   const summary = useQuery<Summary>((sb) => sb.rpc('dashboard_summary', { p_from: period.from, p_to: period.to }), [period.from, period.to])
-  const projects = useQuery<Project[]>((sb) => sb.from('projects').select('id, name, status, due_date, clients(name)').in('status', activeProjectStatuses).order('due_date', { ascending: true, nullsFirst: false }).limit(8), [])
-  const leads = useQuery<Lead[]>((sb) => sb.from('leads').select('id, name, source, created_at').eq('status', 'nuevo').order('created_at', { ascending: false }).limit(5), [])
+  const none = Promise.resolve({ data: [], error: null })
+  const showMoney = can('finanzas.ver'), showQuotes = can('cotizaciones.ver'), showProjects = can('proyectos.ver'), showCrm = can('crm.ver'), showSubs = can('suscripciones.ver')
+  const projects = useQuery<Project[]>((sb) => !showProjects ? none : sb.from('projects').select('id, name, status, due_date, clients(name)').in('status', activeProjectStatuses).order('due_date', { ascending: true, nullsFirst: false }).limit(8), [])
+  const leads = useQuery<Lead[]>((sb) => !showCrm ? none : sb.from('leads').select('id, name, source, created_at').eq('status', 'nuevo').order('created_at', { ascending: false }).limit(5), [])
   const pendingUsers = useQuery<{ role: string }[]>((sb) => (can('usuarios.ver') ? sb.rpc('admin_list_users') : Promise.resolve({ data: [], error: null })), [])
   const pendingCount = (pendingUsers.data ?? []).filter((u) => isPendingRole(u.role)).length
   const activity = useQuery<ActivityLog[]>((sb) => (can('auditoria.ver')
@@ -82,9 +86,11 @@ export function DashboardPage() {
 
   const alerts = s ? [
     pendingCount > 0 && { to: '/admin/usuarios', text: `${pendingCount} ${pendingCount === 1 ? 'cuenta nueva espera tu aprobación' : 'cuentas nuevas esperan tu aprobación'}` },
-    n(s.late_projects) > 0 && { to: '/admin/proyectos', text: `${s.late_projects} ${n(s.late_projects) === 1 ? 'proyecto atrasado' : 'proyectos atrasados'}` },
-    n(s.leads_pending) > 0 && { to: '/admin/solicitudes', text: `${s.leads_pending} ${n(s.leads_pending) === 1 ? 'solicitud sin atender' : 'solicitudes sin atender'}` },
-    n(s.quotes_open) > 0 && { to: '/admin/cotizaciones', text: `${s.quotes_open} ${n(s.quotes_open) === 1 ? 'cotización enviada esperando respuesta' : 'cotizaciones enviadas esperando respuesta'}` },
+    showCrm && n(s.followups_overdue) > 0 && { to: '/admin/seguimientos', text: `${s.followups_overdue} ${n(s.followups_overdue) === 1 ? 'seguimiento vencido' : 'seguimientos vencidos'}` },
+    showCrm && n(s.followups_today) > 0 && { to: '/admin/seguimientos', text: `${s.followups_today} ${n(s.followups_today) === 1 ? 'seguimiento para hoy' : 'seguimientos para hoy'}` },
+    showProjects && n(s.late_projects) > 0 && { to: '/admin/proyectos', text: `${s.late_projects} ${n(s.late_projects) === 1 ? 'proyecto atrasado' : 'proyectos atrasados'}` },
+    showCrm && n(s.leads_pending) > 0 && { to: '/admin/solicitudes', text: `${s.leads_pending} ${n(s.leads_pending) === 1 ? 'solicitud sin atender' : 'solicitudes sin atender'}` },
+    showQuotes && n(s.quotes_open) > 0 && { to: '/admin/cotizaciones', text: `${s.quotes_open} ${n(s.quotes_open) === 1 ? 'cotización enviada esperando respuesta' : 'cotizaciones enviadas esperando respuesta'}` },
   ].filter(Boolean) as { to: string; text: string }[] : []
 
   return (
@@ -94,6 +100,7 @@ export function DashboardPage() {
       actions={
         <div className="adm-quick">
           {can('cotizaciones.crear') && <Button size="sm" variant="outline" to="/admin/cotizaciones" iconLeft={<FilePlus2 size={16} />}>Cotización</Button>}
+          {can('crm.crear') && <Button size="sm" variant="outline" to="/admin/embudo" iconLeft={<Target size={16} />}>Oportunidad</Button>}
           {can('finanzas.crear') && <Button size="sm" variant="outline" to="/admin/finanzas" iconLeft={<Banknote size={16} />}>Movimiento</Button>}
           {can('crm.crear') && <Button size="sm" variant="outline" to="/admin/clientes" iconLeft={<UserPlus size={16} />}>Cliente</Button>}
           {can('crm.ver') && <Button size="sm" variant="ghost" to="/admin/solicitudes" iconLeft={<Inbox size={16} />}>Solicitudes</Button>}
@@ -110,7 +117,7 @@ export function DashboardPage() {
             </ul>
           )}
 
-          <section aria-labelledby="d-money">
+          {showMoney && <section aria-labelledby="d-money">
             <h2 id="d-money" className="adm-section-title">Dinero del período</h2>
             <div className="adm-stats">
               <StatCard label="Ventas" value={formatDOP(n(s.sales))} hint="Cotizaciones aceptadas en el período" tone="accent" />
@@ -118,23 +125,36 @@ export function DashboardPage() {
               <StatCard label="Gastos" value={formatDOP(n(s.expenses))} tone="danger" />
               <StatCard label="Ganancia estimada" value={<span className={profit < 0 ? 'adm-neg' : undefined}>{formatDOP(profit)}</span>} hint="Cobrado − gastos" />
               <StatCard label="Por cobrar" value={formatDOP(n(s.receivable))} hint="A hoy. No es ingreso todavía" tone="warning" />
-              <StatCard label="Mantenimiento (MRR)" value={formatDOP(n(s.mrr))} hint={`${s.active_subscriptions} ${n(s.active_subscriptions) === 1 ? 'suscripción activa' : 'suscripciones activas'}`} />
+              {showSubs && <StatCard label="Mantenimiento (MRR)" value={formatDOP(n(s.mrr))} hint={`${s.active_subscriptions} ${n(s.active_subscriptions) === 1 ? 'suscripción activa' : 'suscripciones activas'}`} />}
             </div>
-          </section>
+          </section>}
+
+          {showCrm && (
+            <section aria-labelledby="d-crm">
+              <h2 id="d-crm" className="adm-section-title">Embudo de ventas</h2>
+              <div className="adm-stats">
+                <StatCard label="Oportunidades abiertas" value={s.pipeline_count} hint={formatDOP(n(s.pipeline_open))} tone="accent" />
+                <StatCard label="Valor ponderado" value={formatDOP(n(s.pipeline_weighted))} hint="Valor × probabilidad" />
+                <StatCard label="Ganadas en el período" value={s.opps_won} tone="success" />
+                <StatCard label="Perdidas en el período" value={s.opps_lost} />
+                <StatCard label="Seguimientos vencidos" value={s.followups_overdue} tone={n(s.followups_overdue) > 0 ? 'danger' : undefined} hint={`${s.followups_today} para hoy`} />
+              </div>
+            </section>
+          )}
 
           <section aria-labelledby="d-sales">
             <h2 id="d-sales" className="adm-section-title">Comercial y operación</h2>
             <div className="adm-stats">
-              <StatCard label="Solicitudes nuevas" value={s.new_leads} hint="Llegadas en el período" />
-              <StatCard label="Clientes nuevos" value={s.new_clients} />
-              <StatCard label="Cotizaciones enviadas" value={s.quotes_sent} />
-              <StatCard label="Cotizaciones aceptadas" value={s.quotes_accepted} />
-              <StatCard label="Tasa de conversión" value={conversion == null ? '—' : `${conversion} %`} hint={conversion == null ? 'Sin cotizaciones enviadas' : 'Aceptadas ÷ enviadas'} />
-              <StatCard label="Proyectos activos" value={s.active_projects} hint={n(s.late_projects) > 0 ? `${s.late_projects} ${n(s.late_projects) === 1 ? 'atrasado' : 'atrasados'}` : 'Ninguno atrasado'} tone={n(s.late_projects) > 0 ? 'danger' : undefined} />
+              {showCrm && <StatCard label="Solicitudes nuevas" value={s.new_leads} hint="Llegadas en el período" />}
+              {showCrm && <StatCard label="Clientes nuevos" value={s.new_clients} />}
+              {showQuotes && <StatCard label="Cotizaciones enviadas" value={s.quotes_sent} />}
+              {showQuotes && <StatCard label="Cotizaciones aceptadas" value={s.quotes_accepted} />}
+              {showQuotes && <StatCard label="Tasa de conversión" value={conversion == null ? '—' : `${conversion} %`} hint={conversion == null ? 'Sin cotizaciones enviadas' : 'Aceptadas ÷ enviadas'} />}
+              {showProjects && <StatCard label="Proyectos activos" value={s.active_projects} hint={n(s.late_projects) > 0 ? `${s.late_projects} ${n(s.late_projects) === 1 ? 'atrasado' : 'atrasados'}` : 'Ninguno atrasado'} tone={n(s.late_projects) > 0 ? 'danger' : undefined} />}
             </div>
           </section>
 
-          <section className="adm-panel" aria-labelledby="d-chart">
+          {showMoney && <section className="adm-panel" aria-labelledby="d-chart">
             <h2 id="d-chart">Ingresos y gastos por mes</h2>
             {s.monthly.every((m) => n(m.income) === 0 && n(m.expenses) === 0) ? (
               <p className="adm-muted">Todavía no hay movimientos registrados en estos meses. Regístralos en <Link to="/admin/finanzas">Finanzas</Link>.</p>
@@ -148,12 +168,12 @@ export function DashboardPage() {
                 formatAxis={compactDOP}
               />
             )}
-          </section>
+          </section>}
         </>
       )}
 
       <div className="adm-grid-2">
-        <section className="adm-panel" aria-labelledby="d-proy">
+        {showProjects && <section className="adm-panel" aria-labelledby="d-proy">
           <h2 id="d-proy">Proyectos en curso</h2>
           {projects.error ? <p className="adm-alert">{projects.error}</p> : !projects.data ? <Skeleton lines={4} /> : projects.data.length === 0 ? <p className="adm-muted">No hay proyectos en curso.</p> : (
             <ul className="adm-list">
@@ -168,8 +188,8 @@ export function DashboardPage() {
               ))}
             </ul>
           )}
-        </section>
-        <section className="adm-panel" aria-labelledby="d-leads">
+        </section>}
+        {showCrm && <section className="adm-panel" aria-labelledby="d-leads">
           <h2 id="d-leads">Últimas solicitudes sin atender</h2>
           {leads.error ? <p className="adm-alert">{leads.error}</p> : !leads.data ? <Skeleton lines={4} /> : leads.data.length === 0 ? <p className="adm-muted">Sin solicitudes pendientes.</p> : (
             <ul className="adm-list">
@@ -177,7 +197,7 @@ export function DashboardPage() {
             </ul>
           )}
           <p><Link to="/admin/solicitudes">Ver todas las solicitudes →</Link></p>
-        </section>
+        </section>}
       </div>
 
       {can('auditoria.ver') && activity.data && activity.data.length > 0 && (

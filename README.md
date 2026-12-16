@@ -7,7 +7,7 @@ Producción: <https://web-studio-pied-six.vercel.app/>
 - **Sitio público** prerenderizado (SEO): home, 6 páginas de servicio, portafolio con 3 casos verificados, nosotros, contacto, cotizador, plantillas, privacidad y términos.
 - **Cotizador** con reglas configurables, desglose, rango estimado y envío por WhatsApp (y registro en Supabase si está configurado).
 - **5 plantillas sectoriales** con demo: corporativa, clínica dental, restaurante, barbería y tienda online.
-- **Panel privado `/admin`** (Supabase): solicitudes, clientes, proyectos, cotizaciones con PDF, finanzas, mantenimiento, servicios, plantillas y configuración.
+- **Panel privado `/admin`** (Supabase): dashboard, CRM (solicitudes, clientes, embudo, seguimientos), proyectos, cotizaciones con PDF, finanzas, mantenimiento, servicios, plantillas, usuarios con roles, actividad y configuración.
 
 Stack: React 18 · Vite 7 · TypeScript · React Router 7 · react-hook-form + zod · Supabase (opcional) · Vercel. Sin Tailwind ni librerías de animación.
 
@@ -56,7 +56,7 @@ Ver `.env.example`. Todas las `VITE_*` son públicas (van al navegador).
 Resumen (detalle en [`docs/SUPABASE.md`](docs/SUPABASE.md)):
 
 1. Crea un proyecto en Supabase (plan gratuito).
-2. En **SQL Editor** ejecuta, en orden, `supabase/migrations/20261209000000_esquema_inicial.sql`, `supabase/migrations/20261210000000_guardar_cotizacion.sql`, `supabase/migrations/20261211000000_endurecer_seguridad.sql`, `supabase/migrations/20261216000000_roles_permisos_auditoria.sql`, `supabase/migrations/20261217000000_fase1_usuarios_dashboard.sql` y después `supabase/seed.sql`.
+2. En **SQL Editor** ejecuta, en orden, `supabase/migrations/20261209000000_esquema_inicial.sql`, `supabase/migrations/20261210000000_guardar_cotizacion.sql`, `supabase/migrations/20261211000000_endurecer_seguridad.sql`, `supabase/migrations/20261216000000_roles_permisos_auditoria.sql`, `supabase/migrations/20261217000000_fase1_usuarios_dashboard.sql`, `supabase/migrations/20261218000000_fase2_crm.sql` y después `supabase/seed.sql`.
 3. **Authentication**: desactiva el registro público de usuarios.
 4. **Crear el usuario administrador**: Authentication → Users → *Add user*, y luego en SQL Editor:
 
@@ -105,6 +105,7 @@ El proyecto ya está preparado (`vercel.json`: framework Vite, URLs limpias, ree
 | [`docs/07-INFORME-CALIDAD.md`](docs/07-INFORME-CALIDAD.md) | Revisión de calidad: problemas, correcciones y pendientes |
 | [`docs/08-AUDITORIA-PLATAFORMA.md`](docs/08-AUDITORIA-PLATAFORMA.md) | Auditoría y plan para la plataforma WEB STUDIO (CRM, ERP, facturación, portal, IA) |
 | [`docs/09-FASE-1.md`](docs/09-FASE-1.md) | Fase 1: roles y permisos, usuarios, actividad, recuperación de contraseña y dashboard |
+| [`docs/10-FASE-2-CRM.md`](docs/10-FASE-2-CRM.md) | Fase 2: CRM (embudo, ficha de cliente, contactos, etiquetas, seguimientos, conversión de solicitudes) |
 
 ## Demos para prospectos
 

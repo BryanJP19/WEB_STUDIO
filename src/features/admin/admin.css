@@ -84,8 +84,8 @@
 
   /* ---------- Formularios ---------- */
   .adm-form { display: grid; gap: var(--space-5); }
-  .adm-form__grid { display: grid; gap: var(--space-4); }
-  @media (min-width: 640px) { .adm-form__grid { grid-template-columns: 1fr 1fr; } .adm-form__full { grid-column: 1 / -1; } }
+  .adm-form__grid { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 640px) { .adm-form__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .adm-form__full { grid-column: 1 / -1; } }
   .adm-form__actions { display: flex; justify-content: flex-end; gap: var(--space-2); }
   .adm-inline-form { display: flex; align-items: flex-end; gap: var(--space-2); }
   .adm-inline-form > :first-child { flex: 1; }
@@ -189,6 +189,50 @@
     .adm-stat__value { font-size: clamp(1.05rem, 4.6vw, 1.3rem); overflow-wrap: anywhere; }
   }
   @media (prefers-reduced-motion: reduce) { .adm-chart__bar { transition: none; } }
+
+  /* ---------- CRM ---------- */
+  .adm-panel__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+  .adm-panel h2 .badge, .adm-panel h2 [class*="badge"] { vertical-align: middle; margin-left: var(--space-2); }
+  .adm-check { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; font-size: 0.92rem; color: var(--color-text-muted); cursor: pointer; }
+  .adm-check input { width: 18px; height: 18px; accent-color: var(--color-accent); }
+  .adm-dl { display: grid; gap: var(--space-2); margin: 0; }
+  .adm-dl div { display: grid; grid-template-columns: minmax(110px, 34%) 1fr; gap: var(--space-3); align-items: baseline; }
+  .adm-dl dt { color: var(--color-text-subtle); font-size: 0.88rem; }
+  .adm-dl dd { margin: 0; overflow-wrap: anywhere; }
+  .adm-list li.is-overdue { background: rgb(239 68 68 / 0.06); padding-inline: var(--space-2); border-radius: var(--radius); }
+  .adm-activity-form { padding: var(--space-4); border: 1px dashed var(--color-border-strong); border-radius: var(--radius); min-width: 0; }
+  /* Los campos de fecha y hora tienen un ancho mínimo propio: se les permite encoger */
+  .adm-form__grid > * { min-width: 0; }
+  .adm-form__grid input, .adm-form__grid select { min-width: 0; max-width: 100%; }
+  @media (max-width: 400px) { .adm-activity-form { padding: var(--space-3); } .adm-panel { padding: var(--space-4); } }
+
+  .adm-tags { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+  .adm-tag { --tag: #94a3b8; display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.15rem 0.6rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700; color: var(--tag); background: color-mix(in srgb, var(--tag) 14%, transparent); border: 1px solid color-mix(in srgb, var(--tag) 35%, transparent); }
+  .adm-tag button { display: inline-grid; place-items: center; width: 18px; height: 18px; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+  .adm-tag button:hover { background: color-mix(in srgb, var(--tag) 25%, transparent); }
+  .adm-tag.is-azul { --tag: #38bdf8; } .adm-tag.is-verde { --tag: #4ade80; } .adm-tag.is-ambar { --tag: #fbbf24; }
+  .adm-tag.is-rojo { --tag: #f87171; } .adm-tag.is-violeta { --tag: #a78bfa; }
+
+  /* Embudo (Kanban): columnas desplazables en horizontal; en móvil, una columna por pantalla */
+  .adm-kanban { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(250px, 1fr); gap: var(--space-3); overflow-x: auto; padding-bottom: var(--space-3); scroll-snap-type: x proximity; }
+  .adm-kanban__col { display: grid; align-content: start; gap: var(--space-3); padding: var(--space-3); min-width: 0; background: var(--color-surface); border: 1px solid var(--color-border); border-top: 3px solid var(--color-border-strong); border-radius: var(--radius-lg); scroll-snap-align: start; }
+  .adm-kanban__col.is-calificado { border-top-color: #3b82f6; } .adm-kanban__col.is-propuesta { border-top-color: var(--color-accent); }
+  .adm-kanban__col.is-negociacion { border-top-color: #f59e0b; } .adm-kanban__col.is-ganada { border-top-color: #22c55e; } .adm-kanban__col.is-perdida { border-top-color: #ef4444; }
+  .adm-kanban__col header { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-2); }
+  .adm-kanban__col h2 { font-size: 0.95rem; }
+  .adm-kanban__col ul { list-style: none; padding: 0; display: grid; gap: var(--space-2); }
+  .adm-kanban__empty { font-size: 0.85rem; color: var(--color-text-subtle); padding: var(--space-3); border: 1px dashed var(--color-border); border-radius: var(--radius); text-align: center; }
+  .adm-card { display: grid; gap: 0.35rem; padding: var(--space-3); background: var(--color-surface-2); border: 1px solid var(--color-border); border-radius: var(--radius); font-size: 0.88rem; }
+  .adm-card p { margin: 0; overflow-wrap: anywhere; }
+  .adm-card__title { justify-self: start; padding: 0; border: 0; background: none; font: inherit; font-weight: 700; font-size: 0.95rem; color: var(--color-text); text-align: left; cursor: pointer; }
+  .adm-card__title:disabled { cursor: default; }
+  .adm-card__title:not(:disabled):hover { color: var(--color-accent); }
+  .adm-card__meta { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: baseline; font-variant-numeric: tabular-nums; }
+  .adm-card__reason { font-size: 0.82rem; color: #fca5a5; }
+  .adm-card__actions { display: flex; gap: 2px; justify-content: flex-end; }
+  .adm-card__actions .icon-btn { width: 34px; height: 34px; }
+  .adm-card__won:hover { color: #4ade80; } .adm-card__lost:hover { color: #f87171; }
+  @media (max-width: 560px) { .adm-kanban { grid-auto-columns: 86%; } }
 
   /* ---------- Documento imprimible ---------- */
   .adm-print { min-height: 100dvh; padding: var(--space-5); background: #e7e5e4; }

@@ -5,6 +5,7 @@ import { Button, EmptyState, ErrorState, Modal, Pagination, Select, Skeleton, us
 import { cleanValues, mutate, useQuery } from '../lib/data'
 import { AdminPage } from './AdminPage'
 import { RecordForm, toFormValues, type FieldDef } from './RecordForm'
+import { useAuth } from '../auth/AuthProvider'
 
 export type Row = Record<string, unknown> & { id: string }
 
@@ -28,6 +29,10 @@ export interface ResourceConfig {
   /** Transforma los datos antes de guardar */
   beforeSave?: (values: Record<string, unknown>) => Record<string, unknown>
   canDelete?: boolean
+  /** Módulo de permisos (p. ej. 'crm'): oculta Nuevo/Editar/Eliminar según crear/editar/eliminar */
+  perm?: string
+  /** Valida antes de guardar; devuelve un mensaje de error o null */
+  validate?: (values: Record<string, unknown>) => string | null
 }
 
 const PAGE = 20
@@ -37,6 +42,8 @@ export function ResourcePage({ config }: { config: ResourceConfig }) {
   const { table, fields } = config
   const toast = useToast()
   const navigate = useNavigate()
+  const { can } = useAuth()
+  const allowed = (action: 'crear' | 'editar' | 'eliminar') => !config.perm || can(`${config.perm}.${action}`)
   const { data, error, loading, reload } = useQuery<Row[]>(
     (sb) => sb.from(table).select(config.select ?? '*').order(config.order?.column ?? 'created_at', { ascending: config.order?.ascending ?? false }).limit(1000),
     [table, config.select],
@@ -64,9 +71,14 @@ export function ResourcePage({ config }: { config: ResourceConfig }) {
   const save = async (values: Record<string, string | boolean>) => {
     let payload = cleanValues(values, numeric, booleans)
     if (config.beforeSave) payload = config.beforeSave(payload)
+    const invalid = config.validate?.(payload)
+    if (invalid) { toast.show(invalid, 'error'); return }
     try {
-      if (editing === 'new') await mutate((sb) => sb.from(table).insert(payload))
-      else if (editing) await mutate((sb) => sb.from(table).update(payload).eq('id', editing.id))
+      // .select('id'): si RLS bloquea la escritura, Postgres no da error sino 0 filas; se comprueba
+      let saved: unknown[] | null = null
+      if (editing === 'new') saved = await mutate<unknown[]>((sb) => sb.from(table).insert(payload).select('id'))
+      else if (editing) saved = await mutate<unknown[]>((sb) => sb.from(table).update(payload).eq('id', editing.id).select('id'))
+      if (!saved?.length) throw new Error('No se guardó: tu usuario no tiene permiso o el registro ya no existe.')
       toast.show(`${config.singular} guardado`, 'success')
       setEditing(null)
       reload()
@@ -79,7 +91,8 @@ export function ResourcePage({ config }: { config: ResourceConfig }) {
     if (!deleting) return
     setBusy(true)
     try {
-      await mutate((sb) => sb.from(table).delete().eq('id', deleting.id))
+      const gone = await mutate<unknown[]>((sb) => sb.from(table).delete().eq('id', deleting.id).select('id'))
+      if (!gone?.length) throw new Error('No se eliminó: tu usuario no tiene permiso o el registro ya no existe.')
       toast.show(`${config.singular} eliminado`, 'success')
       setDeleting(null)
       reload()
@@ -90,7 +103,7 @@ export function ResourcePage({ config }: { config: ResourceConfig }) {
 
   return (
     <AdminPage title={config.title} description={config.description}
-      actions={<Button iconLeft={<Plus size={18} />} onClick={() => setEditing('new')}>Nuevo</Button>}>
+      actions={allowed('crear') ? <Button iconLeft={<Plus size={18} />} onClick={() => setEditing('new')}>Nuevo</Button> : undefined}>
       {config.summary && data && config.summary(data)}
       <div className="adm-toolbar">
         <label className="adm-search">
@@ -122,8 +135,8 @@ export function ResourcePage({ config }: { config: ResourceConfig }) {
                   ))}
                   <td className="adm-table__actions">
                     {config.rowActions?.(r, reload)}
-                    <button type="button" className="icon-btn" onClick={() => setEditing(r)} aria-label={`Editar ${String(r.name ?? r.title ?? config.singular)}`}><Pencil size={16} /></button>
-                    {config.canDelete !== false && <button type="button" className="icon-btn" onClick={() => setDeleting(r)} aria-label={`Eliminar ${String(r.name ?? r.title ?? config.singular)}`}><Trash2 size={16} /></button>}
+                    {allowed('editar') && <button type="button" className="icon-btn" onClick={() => setEditing(r)} aria-label={`Editar ${String(r.name ?? r.title ?? config.singular)}`}><Pencil size={16} /></button>}
+                    {config.canDelete !== false && allowed('eliminar') && <button type="button" className="icon-btn" onClick={() => setDeleting(r)} aria-label={`Eliminar ${String(r.name ?? r.title ?? config.singular)}`}><Trash2 size={16} /></button>}
                   </td>
                 </tr>
               ))}

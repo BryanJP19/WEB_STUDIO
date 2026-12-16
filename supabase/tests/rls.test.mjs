@@ -57,7 +57,8 @@ async function asAnon(sql) {
 }
 
 ok('superadmin sigue viendo clientes (is_admin)', (await as(U.owner, `select * from public.clients`)).rows?.length === 1)
-ok('finanzas aún no ve clientes (políticas por módulo pendientes)', (await as(U.fin, `select * from public.clients`)).rows?.length === 0)
+ok('finanzas ve clientes (tiene crm.ver) pero aún no proyectos (módulo sin migrar)', (await as(U.fin, `select * from public.clients`)).rows?.length === 1 && (await as(U.fin, `select * from public.projects`)).rows?.length === 0)
+ok('desarrollador no ve clientes (sin crm.ver)', (await as(U.dev, `select * from public.clients`)).rows?.length === 0)
 ok('has_permission: finanzas.ver para finanzas', (await as(U.fin, `select public.has_permission('finanzas.ver') v`)).rows[0].v === true)
 ok('has_permission: desarrollador NO finanzas.ver', (await as(U.dev, `select public.has_permission('finanzas.ver') v`)).rows[0].v === false)
 ok('has_permission: superadmin todo', (await as(U.owner, `select public.has_permission('usuarios.administrar') v`)).rows[0].v === true)
@@ -141,6 +142,65 @@ ok('registro: solo ve su propio perfil', (await as(NEWU, `select count(*)::int n
 ok('registro: no puede darse un rol', !!(await as(NEWU, `update public.profiles set role='admin' where id='${NEWU}'`)).error || (await role(NEWU)) === 'viewer')
 ok('registro: no puede pedir el dashboard ni la lista de usuarios', !!(await as(NEWU, `select public.dashboard_summary(current_date, current_date)`)).error && !!(await as(NEWU, `select * from public.admin_list_users()`)).error)
 ok('registro: superadmin le da acceso', !(await as(U.owner, `update public.profiles set role='comercial' where id='${NEWU}'`)).error && (await role(NEWU)) === 'comercial')
+
+// --- Fase 2: CRM
+const COM = '00000000-0000-0000-0000-000000000010'
+await db.exec(`insert into auth.users (id, email, raw_user_meta_data) values ('${COM}', 'ventas@x.com', '{}'); update public.profiles set role='comercial' where id='${COM}'`)
+// solicitud desde la web (anónimo) con el mismo teléfono que un cliente existente → no debe duplicar
+await db.exec(`update public.clients set phone='809-555-1234', email='previo@x.com' where name='Cliente previo'`)
+await asAnon(`insert into public.leads (request_id, source, name, phone, email, business_type, estimate_min, estimate_max) values ('req-dup-0001','cotizador','Previo Web','+1 (809) 555 1234','otro@x.com','Restaurante', 8500, 12000)`)
+await asAnon(`insert into public.leads (request_id, source, name, phone, email, business_type, estimate_min) values ('req-new-0001','contacto','Marta Nueva','8295550000','marta@x.com','Clínica', 15000)`)
+const lid = async (rid) => (await db.query(`select id from public.leads where request_id=$1`, [rid])).rows[0].id
+const dupLead = await lid('req-dup-0001'), newLead = await lid('req-new-0001')
+const clientsBefore = (await db.query(`select count(*)::int n from public.clients`)).rows[0].n
+
+ok('comercial ve solicitudes', (await as(COM, `select count(*)::int n from public.leads`)).rows[0].n >= 2)
+ok('desarrollador no ve solicitudes', (await as(U.dev, `select count(*)::int n from public.leads`)).rows[0].n === 0)
+ok('desarrollador no puede convertir', !!(await as(U.dev, `select public.convert_lead($1)`, [newLead])).error)
+
+const c1 = (await as(COM, `select public.convert_lead($1) r`, [dupLead])).rows?.[0]?.r
+ok('convertir reutiliza el cliente con el mismo teléfono (sin duplicar)', c1?.created === false && c1?.matched_by === 'telefono' && (await db.query(`select count(*)::int n from public.clients`)).rows[0].n === clientsBefore)
+const c2 = (await as(COM, `select public.convert_lead($1) r`, [newLead])).rows?.[0]?.r
+ok('convertir crea cliente, contacto principal y oportunidad', c2?.created === true && !!c2?.opportunity_id &&
+  (await db.query(`select count(*)::int n from public.contacts where client_id=$1 and is_primary`, [c2.client_id])).rows[0].n === 1 &&
+  Number((await db.query(`select value from public.opportunities where id=$1`, [c2.opportunity_id])).rows[0].value) === 15000)
+const c3 = (await as(COM, `select public.convert_lead($1) r`, [newLead])).rows?.[0]?.r
+ok('convertir dos veces es idempotente', c3?.client_id === c2?.client_id && c3?.matched_by === 'ya_convertida' &&
+  (await db.query(`select count(*)::int n from public.opportunities where lead_id=$1`, [newLead])).rows[0].n === 1)
+ok('la solicitud queda convertida y enlazada', (await db.query(`select status, client_id from public.leads where id=$1`, [newLead])).rows[0].client_id === c2?.client_id)
+
+const opp = c2.opportunity_id
+ok('perder sin motivo se rechaza', !!(await as(COM, `update public.opportunities set stage='perdida' where id=$1`, [opp])).error)
+const lost = (await as(COM, `update public.opportunities set stage='perdida', lost_reason='Precio' where id=$1 returning closed_at, probability`, [opp])).rows?.[0]
+ok('perder con motivo fija cierre y probabilidad 0', !!lost?.closed_at && lost?.probability === 0)
+const reopen = (await as(COM, `update public.opportunities set stage='propuesta' where id=$1 returning closed_at, lost_reason`, [opp])).rows?.[0]
+ok('reabrir borra cierre y motivo', reopen?.closed_at === null && reopen?.lost_reason === null)
+const won = (await as(COM, `update public.opportunities set stage='ganada' where id=$1 returning probability, closed_at`, [opp])).rows?.[0]
+ok('ganar fija probabilidad 100', won?.probability === 100 && !!won?.closed_at)
+ok('comercial no borra oportunidades (sin crm.eliminar)', (await as(COM, `delete from public.opportunities where id=$1 returning id`, [opp])).rows?.length === 0)
+
+ok('dos contactos principales se rechazan', !!(await as(COM, `insert into public.contacts (client_id, name, is_primary) values ($1, 'Otro', true)`, [c2.client_id])).error)
+ok('RNC con formato inválido se rechaza', !!(await as(COM, `update public.clients set rnc='12-3' where id=$1`, [c2.client_id])).error)
+ok('RNC válido se acepta', !(await as(COM, `update public.clients set rnc='101234567', kind='empresa' where id=$1`, [c2.client_id])).error)
+
+const tag = (await as(COM, `insert into public.tags (name, color) values ('VIP', 'violeta') returning id`)).rows?.[0]?.id
+ok('etiquetar cliente', !!tag && !(await as(COM, `insert into public.client_tags values ($1, $2)`, [c2.client_id, tag])).error)
+ok('etiqueta duplicada (mayúsculas) se rechaza', !!(await as(COM, `insert into public.tags (name) values ('vip')`)).error)
+
+await as(COM, `insert into public.activities (kind, subject, client_id, due_at) values ('llamada', 'Llamar para propuesta', $1, now() - interval '1 day'), ('whatsapp', 'Enviar portafolio', $1, now() + interval '2 days')`, [c2.client_id])
+const act = (await as(COM, `select owner_id, created_by from public.activities limit 1`)).rows?.[0]
+ok('actividad queda a nombre de quien la crea', act?.owner_id === COM && act?.created_by === COM)
+ok('actividad sin cliente, solicitud ni oportunidad se rechaza', !!(await as(COM, `insert into public.activities (subject) values ('suelta')`)).error)
+const ds = (await as(COM, `select public.dashboard_summary(current_date - 30, current_date) s`)).rows?.[0]?.s
+ok('dashboard: seguimientos vencidos y embudo', ds?.followups_overdue === 1 && ds?.opps_won === 1)
+ok('dashboard del comercial no ve dinero (RLS)', Number(ds?.income) === 0 && Number(ds?.receivable) === 0)
+ok('bitácora registra la oportunidad y la solicitud', (await db.query(`select count(*)::int n from public.activity_logs where entity in ('opportunities','leads')`)).rows[0].n >= 4)
+const PEND = '00000000-0000-0000-0000-000000000011'
+await db.exec(`insert into auth.users (id, email, raw_user_meta_data) values ('${PEND}', 'pendiente@x.com', '{}')`)
+const team = (await as(COM, `select * from public.team_members()`)).rows
+ok('equipo: el comercial ve nombres del equipo, sin cuentas pendientes', team?.length >= 3 && !team.some((t) => t.id === PEND) && team.every((t) => Object.keys(t).join() === 'id,name'))
+ok('equipo: una cuenta pendiente no puede pedirlo', !!(await as(PEND, `select * from public.team_members()`)).error)
+ok('anónimo sigue sin leer clientes ni oportunidades', !!(await asAnon(`select * from public.opportunities`)).error && !!(await asAnon(`select * from public.clients`)).error)
 
 console.log(fails ? `\n${fails} fallos` : '\nTodo correcto')
 process.exit(fails ? 1 : 0)

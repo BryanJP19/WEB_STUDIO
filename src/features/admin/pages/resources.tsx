@@ -5,6 +5,7 @@ import { businessTypes } from '@/config/pricing'
 import { ResourcePage, type ResourceConfig, type Row } from '../components/ResourcePage'
 import { StatCard, StatusBadge } from '../components/AdminPage'
 import { ServiceFeaturesModal } from './ServiceFeaturesModal'
+import { clientKinds, normalizeRnc } from '../lib/crm'
 import { activeProjectStatuses, clientStatus, maintenancePlanLabels, maintenanceStatus, projectStatus, toOptions } from '../lib/labels'
 
 const money = (v: unknown) => formatDOP(Number(v ?? 0))
@@ -14,10 +15,12 @@ const slugify = (v: unknown) => String(v ?? '').toLowerCase().normalize('NFD').r
 
 export const clientsConfig: ResourceConfig = {
   table: 'clients', title: 'Clientes', singular: 'Cliente',
-  description: 'Personas y negocios con los que trabajas o que han pedido información.',
-  searchKeys: ['name', 'business_name', 'phone', 'email'],
+  description: 'Personas y empresas con las que trabajas o que han pedido información. Abre uno para ver contactos, seguimientos e historial.',
+  perm: 'crm',
+  searchKeys: ['name', 'business_name', 'phone', 'email', 'rnc'],
   filter: { key: 'status', label: 'Estado', options: toOptions(clientStatus) },
-  defaults: { status: 'prospecto' },
+  defaults: { status: 'prospecto', kind: 'persona' },
+  rowLink: (r) => `/admin/clientes/${r.id}`,
   columns: [
     { key: 'name', label: 'Nombre' },
     { key: 'business_name', label: 'Negocio', render: (r) => String(r.business_name ?? '—') },
@@ -25,17 +28,28 @@ export const clientsConfig: ResourceConfig = {
     { key: 'status', label: 'Estado', render: (r) => <StatusBadge map={clientStatus} value={r.status as string} /> },
     { key: 'created_at', label: 'Alta', render: (r) => date(String(r.created_at ?? '').slice(0, 10)) },
   ],
-  fields: [
+  fields: clientFields(),
+  beforeSave: (v) => ({ ...v, rnc: normalizeRnc(v.rnc).value }),
+  validate: (v) => normalizeRnc(v.rnc).error ?? null,
+}
+
+/** Campos del cliente (lista y ficha usan los mismos) */
+export function clientFields() {
+  return [
     { name: 'name', label: 'Nombre de contacto', required: true, maxLength: 120 },
-    { name: 'business_name', label: 'Negocio' },
-    { name: 'business_type', label: 'Tipo de negocio', type: 'select', options: [...businessTypes] },
-    { name: 'status', label: 'Estado', type: 'select', options: toOptions(clientStatus), required: true },
-    { name: 'phone', label: 'Teléfono / WhatsApp', type: 'tel' },
-    { name: 'email', label: 'Correo', type: 'email' },
+    { name: 'kind', label: 'Tipo', type: 'select' as const, options: toOptions(clientKinds), required: true },
+    { name: 'business_name', label: 'Negocio / razón social' },
+    { name: 'rnc', label: 'RNC o cédula', hint: 'Solo si factura a nombre del negocio. 9 u 11 dígitos.' },
+    { name: 'business_type', label: 'Tipo de negocio', type: 'select' as const, options: [...businessTypes] },
+    { name: 'status', label: 'Estado', type: 'select' as const, options: toOptions(clientStatus), required: true },
+    { name: 'phone', label: 'Teléfono / WhatsApp', type: 'tel' as const },
+    { name: 'email', label: 'Correo', type: 'email' as const },
     { name: 'city', label: 'Ciudad' },
+    { name: 'address', label: 'Dirección' },
+    { name: 'website', label: 'Sitio web', type: 'url' as const },
     { name: 'source', label: 'Origen', hint: 'Referido, Instagram, web…' },
-    { name: 'notes', label: 'Notas', type: 'textarea' },
-  ],
+    { name: 'notes', label: 'Notas', type: 'textarea' as const },
+  ]
 }
 
 export const projectsConfig: ResourceConfig = {

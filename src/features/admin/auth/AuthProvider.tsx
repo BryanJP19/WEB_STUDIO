@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { getSupabase } from '@/services/supabase'
-import { hasPermission, type RoleCode } from './roles'
+import { canUse, type RoleCode } from './roles'
 
 export interface Profile { id: string; full_name: string | null; role: RoleCode }
 
@@ -15,7 +15,7 @@ type AuthState =
 
 interface AuthApi {
   state: AuthState
-  /** ¿El usuario actual tiene el permiso? (solo para mostrar u ocultar; la base decide) */
+  /** ¿Puede usar esa función? Permiso + módulo abierto a su rol (solo interfaz; la base decide) */
   can: (code: string) => boolean
   signIn: (email: string, password: string) => Promise<string | null>
   signOut: () => Promise<void>
@@ -103,7 +103,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const api = useMemo<AuthApi>(() => ({
     state,
-    can: (code) => state.status === 'signed-in' && hasPermission(state.profile?.role, state.permissions, code),
+    can: (code) => state.status === 'signed-in' && canUse(state.profile?.role, state.permissions, code),
     async signIn(email, password) {
       const sb = await getSupabase()
       const { error } = await sb.auth.signInWithPassword({ email, password })

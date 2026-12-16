@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { canChangeRole, canEnterPanel, hasPermission, isPendingRole } from './roles'
+import { canChangeRole, canEnterPanel, canUse, hasPermission, isPendingRole } from './roles'
 
 describe('canEnterPanel', () => {
-  it('admite superadmin y admin', () => {
+  it('admite superadmin, admin y comercial (su módulo CRM ya está abierto)', () => {
     expect(canEnterPanel('superadmin')).toBe(true)
     expect(canEnterPanel('admin')).toBe(true)
+    expect(canEnterPanel('comercial')).toBe(true)
   })
   it('rechaza el resto de roles y la ausencia de perfil', () => {
-    for (const r of ['comercial', 'finanzas', 'desarrollador', 'soporte', 'cliente', 'staff', 'viewer', '', null, undefined]) {
+    for (const r of ['finanzas', 'desarrollador', 'soporte', 'cliente', 'staff', 'viewer', '', null, undefined]) {
       expect(canEnterPanel(r)).toBe(false)
     }
   })
@@ -55,5 +56,18 @@ describe('isPendingRole', () => {
   })
   it('con cualquier rol asignado ya no lo está', () => {
     for (const r of ['superadmin', 'admin', 'comercial', 'cliente', 'staff']) expect(isPendingRole(r)).toBe(false)
+  })
+})
+
+describe('canUse', () => {
+  const com = new Set(['crm.ver', 'crm.crear', 'cotizaciones.ver', 'dashboard.ver'])
+  it('comercial usa el CRM pero no cotizaciones (módulo aún solo de administradores)', () => {
+    expect(canUse('comercial', com, 'crm.ver')).toBe(true)
+    expect(canUse('comercial', com, 'cotizaciones.ver')).toBe(false)
+    expect(canUse('comercial', com, 'crm.eliminar')).toBe(false)
+  })
+  it('administradores usan cualquier módulo con permiso', () => {
+    expect(canUse('admin', new Set(['cotizaciones.ver']), 'cotizaciones.ver')).toBe(true)
+    expect(canUse('superadmin', new Set(), 'finanzas.ver')).toBe(true)
   })
 })

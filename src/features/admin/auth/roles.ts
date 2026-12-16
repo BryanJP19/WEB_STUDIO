@@ -23,11 +23,17 @@ export const roleLabels: Record<RoleCode, string> = {
 export const ADMIN_ROLES: readonly string[] = ['superadmin', 'admin']
 
 /**
- * Roles que hoy pueden entrar al panel. Los demás roles internos se habilitarán
- * módulo a módulo cuando sus políticas RLS usen has_permission() (fase 2+);
- * dejarlos entrar antes solo les mostraría errores de permiso.
+ * Roles que hoy pueden entrar al panel. Cada rol se habilita cuando al menos uno
+ * de sus módulos tiene políticas RLS con has_permission() (ver READY_MODULES);
+ * dejarlo entrar antes solo le mostraría errores de permiso.
  */
-const PANEL_ROLES: readonly string[] = ['superadmin', 'admin']
+const PANEL_ROLES: readonly string[] = ['superadmin', 'admin', 'comercial']
+
+/**
+ * Módulos cuyas políticas RLS ya usan has_permission() y funcionan para cualquier
+ * rol con el permiso. Los demás siguen siendo solo de administradores hasta su fase.
+ */
+export const READY_MODULES: ReadonlySet<string> = new Set(['dashboard', 'crm', 'usuarios', 'auditoria'])
 
 export const canEnterPanel = (role: string | null | undefined): boolean =>
   role != null && PANEL_ROLES.includes(role)
@@ -38,6 +44,13 @@ export const isPendingRole = (role: string | null | undefined): boolean => role 
 /** ¿Tiene el permiso? El superadministrador los tiene todos (igual que en la base). */
 export const hasPermission = (role: string | null | undefined, permissions: ReadonlySet<string>, code: string): boolean =>
   role === 'superadmin' || permissions.has(code)
+
+/**
+ * ¿Puede usar esa función en el panel? Tener el permiso y, si no es administrador,
+ * que el módulo ya esté abierto a roles (si no, la base le devolvería vacío o error).
+ */
+export const canUse = (role: string | null | undefined, permissions: ReadonlySet<string>, code: string): boolean =>
+  hasPermission(role, permissions, code) && (ADMIN_ROLES.includes(role ?? '') || READY_MODULES.has(code.split('.')[0] ?? ''))
 
 /**
  * ¿Puede `actor` cambiar el rol de `target` a `next`? Replica el trigger

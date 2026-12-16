@@ -20,6 +20,9 @@ import { QuotationPrintPage } from './pages/QuotationPrintPage'
 import { FinancePage } from './pages/FinancePage'
 import { SettingsPage } from './pages/SettingsPage'
 import { UsersPage } from './pages/UsersPage'
+import { PipelinePage } from './pages/PipelinePage'
+import { ClientDetailPage } from './pages/ClientDetailPage'
+import { FollowUpsPage } from './pages/FollowUpsPage'
 import { ActivityLogPage } from './pages/ActivityLogPage'
 import './admin.css'
 
@@ -74,6 +77,9 @@ function Gate() {
         <Route index element={<P perm="dashboard.ver"><DashboardPage /></P>} />
         <Route path="solicitudes" element={<P perm="crm.ver"><LeadsPage /></P>} />
         <Route path="clientes" element={<P perm="crm.ver"><ClientsPage /></P>} />
+        <Route path="clientes/:id" element={<P perm="crm.ver"><ClientDetailPage /></P>} />
+        <Route path="embudo" element={<P perm="crm.ver"><PipelinePage /></P>} />
+        <Route path="seguimientos" element={<P perm="crm.ver"><FollowUpsPage /></P>} />
         <Route path="proyectos" element={<P perm="proyectos.ver"><ProjectsPage /></P>} />
         <Route path="proyectos/:id" element={<P perm="proyectos.ver"><ProjectDetailPage /></P>} />
         <Route path="cotizaciones" element={<P perm="cotizaciones.ver"><QuotationsPage /></P>} />
