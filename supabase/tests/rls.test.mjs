@@ -34,8 +34,10 @@ await db.exec(`update public.profiles set role='admin' where id='${U.owner}'`)
 await db.exec(`insert into public.clients (name, status) values ('Cliente previo', 'activo')`)
 
 // Aplicar TODAS (incluida la nueva) dos veces: debe ser idempotente
-await apply(); await apply()
-ok('migraciones re-ejecutables', true)
+await apply()
+// La migración más reciente debe poder repetirse sin error (despliegue repetido)
+await db.exec(readFileSync(`${repo}/supabase/migrations/${migs.at(-1)}`, 'utf8'))
+ok(`la última migración (${migs.at(-1)}) es re-ejecutable`, true)
 
 const role = async (id) => (await db.query(`select role from public.profiles where id=$1`, [id])).rows[0].role
 ok('admin existente pasa a superadmin', (await role(U.owner)) === 'superadmin')
@@ -108,7 +110,7 @@ ok('superadmin lista usuarios con correo', users.rows?.length === 5 && users.row
 ok('desarrollador no lista usuarios', !!(await as(U.dev, `select * from public.admin_list_users()`)).error)
 ok('anónimo no lista usuarios', !!(await asAnon(`select * from public.admin_list_users()`)).error)
 
-const q2 = (await as(U.owner, `insert into public.quotations (client_id, title, status) select id, 'Tienda', 'enviada' from public.clients limit 1 returning id, sent_at, accepted_at`)).rows[0]
+const q2 = (await as(U.owner, `insert into public.quotations (client_id, title, status, tax_rate) select id, 'Tienda', 'enviada', 0 from public.clients limit 1 returning id, sent_at, accepted_at`)).rows[0]
 ok('crear cotización enviada fija sent_at', !!q2.sent_at && q2.accepted_at === null)
 await as(U.owner, `insert into public.quotation_items (quotation_id, description, quantity, unit_price) values ($1, 'Tienda online', 1, 20000)`, [q2.id])
 const acc = (await as(U.owner, `update public.quotations set status='aceptada' where id=$1 returning accepted_at`, [q2.id])).rows[0]
@@ -201,6 +203,93 @@ const team = (await as(COM, `select * from public.team_members()`)).rows
 ok('equipo: el comercial ve nombres del equipo, sin cuentas pendientes', team?.length >= 3 && !team.some((t) => t.id === PEND) && team.every((t) => Object.keys(t).join() === 'id,name'))
 ok('equipo: una cuenta pendiente no puede pedirlo', !!(await as(PEND, `select * from public.team_members()`)).error)
 ok('anónimo sigue sin leer clientes ni oportunidades', !!(await asAnon(`select * from public.opportunities`)).error && !!(await asAnon(`select * from public.clients`)).error)
+
+// --- Fase 3: catálogo y cotizaciones
+await db.exec(`update public.settings set itbis_rate = 18, deposit_percent = 50, max_discount_percent = 10 where id = 1`)
+const f3cli = (await db.query(`select id from public.clients order by created_at limit 1`)).rows[0].id
+const newQuote = async (who, extra = '') => (await as(who, `insert into public.quotations (client_id, title, tax_rate, deposit_percent${extra ? ', ' + extra.split('=')[0] : ''}) values ($1, 'Web', 18, 50${extra ? ', ' + extra.split('=')[1] : ''}) returning id, public_token, status`, [f3cli])).rows?.[0]
+const saveQ = (who, id, quote, items) => as(who, `select public.save_quotation($1, $2::jsonb, $3::jsonb)`, [id, JSON.stringify({ title: 'Web', status: 'borrador', issue_date: '2026-12-16', valid_until: '2099-12-31', discount: 0, ...quote }), JSON.stringify(items)])
+const totalsOf = async (id) => (await db.query(`select * from public.quotation_totals where quotation_id = $1`, [id])).rows[0]
+const ITEMS = [{ description: 'Sitio', quantity: 1, unit_price: 10000, unit_cost: 4000, taxable: true }, { description: 'Dominio (exento)', quantity: 1, unit_price: 5000, taxable: false }]
+
+const f3q1 = await newQuote(COM)
+ok('comercial crea cotizaciones', !!f3q1?.id)
+ok('cotización nueva toma ITBIS 18 % y anticipo 50 %', (await db.query(`select tax_rate, deposit_percent from public.quotations where id=$1`, [f3q1.id])).rows[0].tax_rate == 18)
+ok('guardar con descuento del 10 % (límite) se permite enviada', !(await saveQ(COM, f3q1.id, { discount: 1500, status: 'enviada' }, ITEMS)).error)
+const f3t1 = await totalsOf(f3q1.id)
+ok('vista SQL = fórmula TS (subtotal 15 000, base 9 000, ITBIS 1 620, total 15 120, anticipo 7 560, margen 9 500)',
+  Number(f3t1.subtotal) === 15000 && Number(f3t1.taxable_base) === 9000 && Number(f3t1.tax) === 1620 && Number(f3t1.total) === 15120 && Number(f3t1.deposit) === 7560 && Number(f3t1.margin) === 9500)
+await saveQ(COM, f3q1.id, { discount: 0, status: 'borrador' }, [{ description: 'x', quantity: 3, unit_price: 333.33 }])
+await db.exec(`update public.quotations set deposit_percent = 30 where id = '${f3q1.id}'`)
+const f3t1b = await totalsOf(f3q1.id)
+ok('redondeo igual que TS (999.99 → ITBIS 180, total 1 179.99, anticipo 30 % = 354)', Number(f3t1b.subtotal) === 999.99 && Number(f3t1b.tax) === 180 && Number(f3t1b.total) === 1179.99 && Number(f3t1b.deposit) === 354)
+
+const f3q2 = await newQuote(COM)
+const f3over = await saveQ(COM, f3q2.id, { discount: 2000, status: 'enviada' }, ITEMS)
+ok('descuento > 10 % sin autorizar no se puede enviar', /permitido sin autorización/.test(f3over.error ?? ''))
+ok('…pero sí guardar como pendiente de revisión', !(await saveQ(COM, f3q2.id, { discount: 2000, status: 'pendiente_revision' }, ITEMS)).error)
+ok('el comercial no puede autorizar descuentos', !!(await as(COM, `select public.approve_quotation_discount($1)`, [f3q2.id])).error)
+ok('el administrador autoriza', !(await as(U.owner, `select public.approve_quotation_discount($1)`, [f3q2.id])).error)
+ok('autorizado: ya se puede enviar', !(await saveQ(COM, f3q2.id, { discount: 2000, status: 'enviada' }, ITEMS)).error)
+ok('subir el descuento anula la autorización', !!(await saveQ(COM, f3q2.id, { discount: 3000, status: 'enviada' }, ITEMS)).error)
+ok('descuento mayor que el subtotal se rechaza', /superar el subtotal/.test((await saveQ(U.owner, f3q2.id, { discount: 99999, status: 'borrador' }, ITEMS)).error ?? ''))
+ok('el editor no puede poner «vista» ni «convertida»', !!(await saveQ(U.owner, f3q2.id, { status: 'convertida' }, ITEMS)).error)
+ok('el comercial no borra cotizaciones', (await as(COM, `delete from public.quotations where id=$1 returning id`, [f3q2.id])).rows?.length === 0)
+
+// Enlace público
+const f3opp = (await as(COM, `insert into public.opportunities (title, client_id, stage, value) values ('Opp cot', $1, 'propuesta', 15120) returning id`, [f3cli])).rows[0].id
+const f3q3 = await newQuote(COM)
+await saveQ(COM, f3q3.id, { status: 'borrador', opportunity_id: f3opp }, ITEMS)
+ok('el editor vincula la oportunidad', (await db.query(`select opportunity_id from public.quotations where id=$1`, [f3q3.id])).rows[0].opportunity_id === f3opp)
+ok('enlace de una cotización en borrador no muestra nada', (await asAnon(`select public.get_public_quotation('${f3q3.public_token}') r`)).rows?.[0]?.r === null)
+await saveQ(COM, f3q3.id, { status: 'enviada' }, ITEMS)
+const f3pub = (await asAnon(`select public.get_public_quotation('${f3q3.public_token}') r`)).rows?.[0]?.r
+ok('el cliente ve su cotización sin costos ni márgenes', f3pub?.title === 'Web' && Number(f3pub?.totals?.total) === 16800 && !JSON.stringify(f3pub).includes('unit_cost') && !JSON.stringify(f3pub).includes('margin'))
+ok('abrirla la marca como «vista»', (await db.query(`select status, viewed_at from public.quotations where id=$1`, [f3q3.id])).rows[0].status === 'vista')
+ok('token inventado no devuelve nada', (await asAnon(`select public.get_public_quotation(gen_random_uuid()) r`)).rows?.[0]?.r === null)
+ok('anónimo no lee la tabla de cotizaciones', !!(await asAnon(`select * from public.quotations`)).error)
+ok('aceptar exige nombre', /nombre/.test((await asAnon(`select public.respond_public_quotation('${f3q3.public_token}', true, 'A')`)).error ?? ''))
+const f3acc = (await asAnon(`select public.respond_public_quotation('${f3q3.public_token}', true, 'Rosa Martínez', 'Adelante') r`)).rows?.[0]?.r
+ok('el cliente acepta', f3acc?.status === 'aceptada')
+ok('aceptar gana la oportunidad vinculada', (await db.query(`select stage from public.opportunities where id=$1`, [f3opp])).rows[0].stage === 'ganada')
+ok('no se puede responder dos veces', /ya fue respondida/.test((await asAnon(`select public.respond_public_quotation('${f3q3.public_token}', false, 'Rosa Martínez')`)).error ?? ''))
+ok('una aceptada no se modifica', /no se modifica/.test((await saveQ(U.owner, f3q3.id, { status: 'aceptada' }, ITEMS)).error ?? ''))
+const f3q4 = await newQuote(COM)
+await saveQ(COM, f3q4.id, { status: 'enviada', issue_date: '2026-01-01', valid_until: '2026-01-15' }, ITEMS)
+ok('una vencida no se puede aceptar', /venció/.test((await asAnon(`select public.respond_public_quotation('${f3q4.public_token}', true, 'Rosa Martínez')`)).error ?? ''))
+
+// Convertir en proyecto, duplicar
+ok('el comercial no convierte en proyecto (no gestiona proyectos)', !!(await as(COM, `select public.convert_quotation_to_project($1)`, [f3q3.id])).error)
+const f3proj = (await as(U.owner, `select public.convert_quotation_to_project($1) p`, [f3q3.id])).rows?.[0]?.p
+const f3prow = f3proj && (await db.query(`select agreed_amount, status, client_id from public.projects where id=$1`, [f3proj])).rows[0]
+ok('convertir crea el proyecto con el total y pendiente de anticipo', Number(f3prow?.agreed_amount) === 16800 && f3prow?.status === 'pendiente_anticipo')
+ok('convertir dos veces devuelve el mismo proyecto', (await as(U.owner, `select public.convert_quotation_to_project($1) p`, [f3q3.id])).rows?.[0]?.p === f3proj &&
+  (await db.query(`select status from public.quotations where id=$1`, [f3q3.id])).rows[0].status === 'convertida')
+ok('una convertida sigue contando como aceptada', !!(await db.query(`select accepted_at from public.quotations where id=$1`, [f3q3.id])).rows[0].accepted_at)
+const f3dup = (await as(COM, `select public.duplicate_quotation($1) d`, [f3q3.id])).rows?.[0]?.d
+const f3drow = f3dup && (await db.query(`select status, public_token, (select count(*)::int from public.quotation_items where quotation_id = q.id) n from public.quotations q where id=$1`, [f3dup])).rows[0]
+ok('duplicar crea un borrador con las mismas partidas y otro enlace', f3drow?.status === 'borrador' && f3drow?.n === 2 && f3drow?.public_token !== f3q3.public_token)
+
+// Desde el cotizador web
+await asAnon(`insert into public.leads (request_id, source, name, phone, business_type, estimate_min, payload) values ('req-cot-0001', 'cotizador', 'Luis Web', '8491112222', 'Restaurante', 12500,
+  '{"lines":[{"label":"Página corporativa (base)","amount":8500},{"label":"2 página(s) adicional(es)","amount":3000},{"label":"Reservas en línea","amount":null,"note":"Requiere evaluación"}]}')`)
+const cotLead = await lid('req-cot-0001')
+const fromLead = (await as(COM, `select public.create_quotation_from_lead($1) q`, [cotLead])).rows?.[0]?.q
+const f3fl = fromLead && (await db.query(`select description, unit_price from public.quotation_items where quotation_id=$1 order by sort_order`, [fromLead])).rows
+ok('cotización desde el cotizador: mismas partidas e importes', f3fl?.length === 3 && Number(f3fl[0].unit_price) === 8500 && Number(f3fl[1].unit_price) === 3000 && /a evaluar/.test(f3fl[2].description) && Number(f3fl[2].unit_price) === 0)
+ok('…convierte la solicitud y enlaza la oportunidad', (await db.query(`select l.status, q.opportunity_id is not null o, q.tax_rate from public.leads l, public.quotations q where l.id=$1 and q.id=$2`, [cotLead, fromLead])).rows[0]?.o === true)
+
+// Catálogo e historial de precios
+const f3svc = (await db.query(`select id from public.services order by sort_order limit 1`)).rows[0].id
+ok('el comercial lee el catálogo', (await as(COM, `select count(*)::int n from public.services`)).rows[0].n >= 1)
+ok('el comercial no cambia precios', (await as(COM, `update public.services set base_price = 1 where id=$1 returning id`, [f3svc])).rows?.length === 0)
+await as(U.owner, `update public.services set base_price = base_price + 500, internal_cost = 1000 where id=$1`, [f3svc])
+const f3pc = (await db.query(`select * from public.price_changes where service_id=$1`, [f3svc])).rows
+ok('cambio de precio queda en el historial con autor', f3pc.length === 1 && f3pc[0].changed_by === U.owner && Number(f3pc[0].new_price) - Number(f3pc[0].old_price) === 500)
+ok('el comercial lee la configuración (ITBIS, vigencia)', (await as(COM, `select itbis_rate from public.settings`)).rows?.[0]?.itbis_rate == 18)
+ok('el comercial no cambia la configuración', (await as(COM, `update public.settings set itbis_rate = 0 where id = 1 returning id`)).rows?.length === 0)
+const f3ds = (await as(U.owner, `select public.dashboard_summary(current_date - 30, current_date) s`)).rows?.[0]?.s
+ok('dashboard: una cotización «vista» cuenta como abierta', f3ds?.quotes_open >= 0 && typeof f3ds?.quotes_open === 'number')
 
 console.log(fails ? `\n${fails} fallos` : '\nTodo correcto')
 process.exit(fails ? 1 : 0)

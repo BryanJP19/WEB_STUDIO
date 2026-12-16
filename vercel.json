@@ -8,7 +8,8 @@
   "rewrites": [
     { "source": "/admin", "destination": "/app" },
     { "source": "/admin/:path*", "destination": "/app" },
-    { "source": "/plantillas/:id", "destination": "/app" }
+    { "source": "/plantillas/:id", "destination": "/app" },
+    { "source": "/cotizacion/:token", "destination": "/app" }
   ],
   "headers": [
     {
@@ -40,6 +41,13 @@
     {
       "source": "/demo/(.*)",
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
+      "source": "/cotizacion/:path*",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
+        { "key": "Referrer-Policy", "value": "no-referrer" }
+      ]
     }
   ]
 }

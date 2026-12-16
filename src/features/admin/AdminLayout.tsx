@@ -17,7 +17,7 @@ const nav = [
   { to: '/admin/cotizaciones', label: 'Cotizaciones', icon: FileText, perm: 'cotizaciones.ver' },
   { to: '/admin/finanzas', label: 'Finanzas', icon: Banknote, perm: 'finanzas.ver' },
   { to: '/admin/mantenimiento', label: 'Mantenimiento', icon: ShieldCheck, perm: 'suscripciones.ver' },
-  { to: '/admin/servicios', label: 'Servicios', icon: Wrench, perm: 'configuracion.ver' },
+  { to: '/admin/servicios', label: 'Catálogo', icon: Wrench, perm: 'configuracion.ver' },
   { to: '/admin/plantillas', label: 'Plantillas', icon: LayoutTemplate, perm: 'configuracion.ver' },
   { to: '/admin/usuarios', label: 'Usuarios', icon: UserCog, perm: 'usuarios.ver' },
   { to: '/admin/actividad', label: 'Actividad', icon: History, perm: 'auditoria.ver' },

@@ -33,7 +33,7 @@ const PANEL_ROLES: readonly string[] = ['superadmin', 'admin', 'comercial']
  * Módulos cuyas políticas RLS ya usan has_permission() y funcionan para cualquier
  * rol con el permiso. Los demás siguen siendo solo de administradores hasta su fase.
  */
-export const READY_MODULES: ReadonlySet<string> = new Set(['dashboard', 'crm', 'usuarios', 'auditoria'])
+export const READY_MODULES: ReadonlySet<string> = new Set(['dashboard', 'crm', 'cotizaciones', 'usuarios', 'auditoria'])
 
 export const canEnterPanel = (role: string | null | undefined): boolean =>
   role != null && PANEL_ROLES.includes(role)

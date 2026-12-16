@@ -35,6 +35,7 @@ export function LeadsPage() {
   const [open, setOpen] = useState<Lead | null>(null)
   const [discarding, setDiscarding] = useState<Lead | null>(null)
   const [converting, setConverting] = useState(false)
+  const [quoting, setQuoting] = useState(false)
   const [withOpp, setWithOpp] = useState(true)
   const leads = useQuery<Lead[]>((sb) => sb.from('leads').select('*').order('created_at', { ascending: false }).limit(1000), [])
   const rows = (leads.data ?? []).filter((l) => (!status || l.status === status) && (!owner || (owner === 'mias' ? l.assigned_to === me : owner === 'sin' ? !l.assigned_to : l.assigned_to === owner)))
@@ -60,6 +61,16 @@ export function LeadsPage() {
       setOpen(null); leads.reload()
       navigate(`/admin/clientes/${r.client_id}`)
     } catch (e) { toast.show((e as Error).message, 'error') } finally { setConverting(false) }
+  }
+
+  // Partidas exactas del cotizador web (payload.lines): mismo motor de precios, mismos importes
+  const quoteFromLead = async (l: Lead) => {
+    setQuoting(true)
+    try {
+      const qid = await mutate<string>((sb) => sb.rpc('create_quotation_from_lead', { p_lead: l.id }))
+      toast.show('Cotización en borrador creada con las partidas del cotizador', 'success')
+      if (qid) navigate(`/admin/cotizaciones/${qid}`)
+    } catch (e) { toast.show((e as Error).message, 'error') } finally { setQuoting(false) }
   }
 
   return (
@@ -97,7 +108,8 @@ export function LeadsPage() {
           <Button href={waLink(`Hola ${open.name}, te escribo de ${site.shortName} por tu solicitud.`, toWhatsApp(open.phone))} external variant="whatsapp">Responder por WhatsApp</Button>
           {open.status === 'convertido' && open.client_id && <Button variant="outline" to={`/admin/clientes/${open.client_id}`}>Ver cliente</Button>}
           {canEdit && open.status !== 'convertido' && open.status !== 'descartado' && <Button variant="ghost" onClick={() => setDiscarding(open)}>Descartar</Button>}
-          {canEdit && can('crm.crear') && open.status !== 'convertido' && <Button loading={converting} onClick={() => void convert(open)}>Convertir en cliente</Button>}
+          {canEdit && can('crm.crear') && open.status !== 'convertido' && <Button variant={open.source === 'cotizador' && can('cotizaciones.crear') ? 'outline' : 'primary'} loading={converting} onClick={() => void convert(open)}>Convertir en cliente</Button>}
+          {open.source === 'cotizador' && open.status !== 'descartado' && can('cotizaciones.crear') && can('crm.crear') && <Button loading={quoting} onClick={() => void quoteFromLead(open)}>Crear cotización</Button>}
         </>}>
         {open && (
           <div className="adm-detail">

@@ -61,9 +61,10 @@ describe('isPendingRole', () => {
 
 describe('canUse', () => {
   const com = new Set(['crm.ver', 'crm.crear', 'cotizaciones.ver', 'dashboard.ver'])
-  it('comercial usa el CRM pero no cotizaciones (módulo aún solo de administradores)', () => {
+  it('comercial usa CRM y cotizaciones, pero no proyectos (módulo aún solo de administradores)', () => {
     expect(canUse('comercial', com, 'crm.ver')).toBe(true)
-    expect(canUse('comercial', com, 'cotizaciones.ver')).toBe(false)
+    expect(canUse('comercial', com, 'cotizaciones.ver')).toBe(true)
+    expect(canUse('comercial', new Set(['proyectos.ver']), 'proyectos.ver')).toBe(false)
     expect(canUse('comercial', com, 'crm.eliminar')).toBe(false)
   })
   it('administradores usan cualquier módulo con permiso', () => {

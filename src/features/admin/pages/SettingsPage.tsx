@@ -14,6 +14,9 @@ const fields: FieldDef[] = [
   { name: 'address', label: 'Dirección o ciudad', full: true },
   { name: 'quote_validity_days', label: 'Vigencia de cotizaciones (días)', type: 'number', min: 1, max: 120, required: true },
   { name: 'currency', label: 'Moneda', type: 'select', options: ['DOP'], required: true },
+  { name: 'itbis_rate', label: 'ITBIS por defecto (%)', type: 'number', min: 0, max: 100, required: true, hint: 'Se copia en cada cotización nueva' },
+  { name: 'deposit_percent', label: 'Anticipo por defecto (%)', type: 'number', min: 0, max: 100, required: true },
+  { name: 'max_discount_percent', label: 'Descuento máximo sin autorización (%)', type: 'number', min: 0, max: 100, required: true, hint: 'Por encima, la cotización necesita que la autorice alguien con permiso de aprobar' },
   { name: 'quote_terms', label: 'Términos por defecto de las cotizaciones', type: 'textarea' },
   { name: 'payment_info', label: 'Datos de pago (aparecen en el PDF)', type: 'textarea', hint: 'Banco, tipo y número de cuenta, titular. No pongas contraseñas.' },
 ]
@@ -39,18 +42,19 @@ export function SettingsPage() {
 
   const save = async (v: Record<string, string | boolean>) => {
     try {
-      await mutate((sb) => sb.from('settings').upsert({ id: 1, ...cleanValues(v, ['quote_validity_days']) }))
+      const saved = await mutate<unknown[]>((sb) => sb.from('settings').upsert({ id: 1, ...cleanValues(v, ['quote_validity_days', 'itbis_rate', 'deposit_percent', 'max_discount_percent']) }).select('id'))
+      if (!saved?.length) throw new Error('No se guardó: tu usuario no tiene permiso para cambiar la configuración.')
       toast.show('Configuración guardada', 'success'); s.reload()
     } catch (e) { toast.show((e as Error).message, 'error') }
   }
 
   return (
-    <AdminPage title="Configuración" description="Datos del negocio usados en cotizaciones y estado de integraciones.">
+    <AdminPage title="Configuración" description="Datos del negocio, impuestos y reglas de las cotizaciones, y estado de integraciones.">
       <div className="adm-grid-2">
         <section className="adm-panel" aria-labelledby="s-negocio">
           <h2 id="s-negocio">Negocio</h2>
           {s.error ? <ErrorState message={s.error} onRetry={s.reload} /> : s.loading && !s.data ? <Skeleton lines={6} /> : (
-            <RecordForm key={String(s.data?.updated_at ?? 'new')} fields={fields} initial={toFormValues(fields, s.data, { currency: 'DOP', quote_validity_days: 15 })} onSubmit={save} onCancel={s.reload} />
+            <RecordForm key={String(s.data?.updated_at ?? 'new')} fields={fields} initial={toFormValues(fields, s.data, { currency: 'DOP', quote_validity_days: 15, itbis_rate: 18, deposit_percent: 50, max_discount_percent: 10 })} onSubmit={save} onCancel={s.reload} />
           )}
         </section>
         <div className="stack">
@@ -68,7 +72,7 @@ export function SettingsPage() {
           <section className="adm-panel" aria-labelledby="s-cuenta">
             <h2 id="s-cuenta">Tu cuenta</h2>
             {state.status === 'signed-in' && <p>{state.session.user.email} · rol <strong>{state.profile?.role}</strong></p>}
-            <p className="adm-muted">Para cambiar la contraseña o añadir usuarios usa Supabase → Authentication. Los registros públicos deben estar desactivados.</p>
+            <p className="adm-muted">Para cambiar la contraseña usa «¿Olvidaste tu contraseña?» en el acceso. Las personas nuevas se registran en «Solicitar acceso» y entran sin permisos hasta que les asignes un rol en Usuarios.</p>
           </section>
         </div>
       </div>

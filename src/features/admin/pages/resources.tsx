@@ -1,12 +1,13 @@
 import { useState } from 'react'
-import { ListChecks } from 'lucide-react'
+import { History, ListChecks } from 'lucide-react'
 import { formatDOP, formatDate, toISODate } from '@/utils/format'
 import { businessTypes } from '@/config/pricing'
 import { ResourcePage, type ResourceConfig, type Row } from '../components/ResourcePage'
 import { StatCard, StatusBadge } from '../components/AdminPage'
 import { ServiceFeaturesModal } from './ServiceFeaturesModal'
 import { clientKinds, normalizeRnc } from '../lib/crm'
-import { activeProjectStatuses, clientStatus, maintenancePlanLabels, maintenanceStatus, projectStatus, toOptions } from '../lib/labels'
+import { activeProjectStatuses, clientStatus, maintenancePlanLabels, maintenanceStatus, projectStatus, serviceKinds, serviceUnits, toOptions } from '../lib/labels'
+import { PriceHistoryModal } from './PriceHistoryModal'
 
 const money = (v: unknown) => formatDOP(Number(v ?? 0))
 const date = (v: unknown) => (v ? formatDate(String(v)) : '—')
@@ -91,34 +92,44 @@ export const projectsConfig: ResourceConfig = {
 }
 
 function ServiceFeaturesAction({ row }: { row: Row }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState<'features' | 'prices' | null>(null)
   return (
     <>
-      <button type="button" className="icon-btn" onClick={() => setOpen(true)} aria-label={`Características de ${String(row.name)}`}><ListChecks size={16} /></button>
-      {open && <ServiceFeaturesModal serviceId={row.id} serviceName={String(row.name)} onClose={() => setOpen(false)} />}
+      <button type="button" className="icon-btn" onClick={() => setOpen('prices')} aria-label={`Historial de precios de ${String(row.name)}`}><History size={16} /></button>
+      <button type="button" className="icon-btn" onClick={() => setOpen('features')} aria-label={`Características de ${String(row.name)}`}><ListChecks size={16} /></button>
+      {open === 'features' && <ServiceFeaturesModal serviceId={row.id} serviceName={String(row.name)} onClose={() => setOpen(null)} />}
+      {open === 'prices' && <PriceHistoryModal serviceId={row.id} serviceName={String(row.name)} onClose={() => setOpen(null)} />}
     </>
   )
 }
 
 export const servicesConfig: ResourceConfig = {
-  table: 'services', title: 'Servicios', singular: 'Servicio',
-  description: 'Catálogo interno y precios base (sugeridos en cotizaciones). Los precios de la web pública están en src/config/pricing.ts: mantenlos alineados.',
+  table: 'services', title: 'Catálogo', singular: 'Servicio',
+  description: 'Servicios, productos, paquetes y adicionales que se añaden a las cotizaciones. Cada cambio de precio o costo queda en el historial. Los precios de la web pública están en src/config/pricing.ts: mantenlos alineados.',
+  perm: 'configuracion',
   order: { column: 'sort_order', ascending: true },
   searchKeys: ['name', 'slug'],
-  defaults: { active: true, price_is_from: true, sort_order: 0, base_price: 0 },
+  filter: { key: 'kind', label: 'Tipo', options: toOptions(serviceKinds) },
+  defaults: { active: true, price_is_from: true, sort_order: 0, base_price: 0, internal_cost: 0, kind: 'servicio', unit: 'proyecto', taxable: true },
   rowActions: (r) => <ServiceFeaturesAction row={r} />,
   columns: [
     { key: 'name', label: 'Servicio' },
-    { key: 'slug', label: 'Slug' },
-    { key: 'base_price', label: 'Precio base', align: 'end', render: (r) => `${r.price_is_from ? 'Desde ' : ''}${money(r.base_price)}` },
+    { key: 'kind', label: 'Tipo', render: (r) => serviceKinds[String(r.kind)] ?? String(r.kind) },
+    { key: 'base_price', label: 'Precio', align: 'end', render: (r) => `${r.price_is_from ? 'Desde ' : ''}${money(r.base_price)}${r.unit && r.unit !== 'proyecto' ? ` / ${serviceUnits[String(r.unit)] ?? r.unit}` : ''}` },
+    { key: 'internal_cost', label: 'Costo', align: 'end', render: (r) => money(r.internal_cost) },
+    { key: 'taxable', label: 'ITBIS', render: (r) => (r.taxable ? 'Sí' : 'Exento') },
     { key: 'active', label: 'Activo', render: (r) => (r.active ? 'Sí' : 'No') },
   ],
   fields: [
     { name: 'name', label: 'Nombre', required: true },
     { name: 'slug', label: 'Slug', required: true, hint: 'minúsculas y guiones: landing-pages' },
-    { name: 'base_price', label: 'Precio base (RD$)', type: 'number', min: 0, required: true },
+    { name: 'kind', label: 'Tipo', type: 'select', options: toOptions(serviceKinds), required: true },
+    { name: 'unit', label: 'Se cobra por', type: 'select', options: toOptions(serviceUnits), required: true },
+    { name: 'base_price', label: 'Precio (RD$)', type: 'number', min: 0, required: true },
+    { name: 'internal_cost', label: 'Costo interno (RD$)', type: 'number', min: 0, hint: 'Lo que te cuesta a ti; no lo ve el cliente' },
     { name: 'sort_order', label: 'Orden', type: 'number' },
     { name: 'price_is_from', label: 'Mostrar como «desde»', type: 'checkbox' },
+    { name: 'taxable', label: 'Lleva ITBIS', type: 'checkbox' },
     { name: 'active', label: 'Activo', type: 'checkbox' },
     { name: 'description', label: 'Descripción', type: 'textarea' },
   ],
