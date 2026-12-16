@@ -7,7 +7,7 @@ Fecha: 16 dic 2026. Continúa `08-AUDITORIA-PLATAFORMA.md`.
 | Pieza | Dónde | Estado |
 |---|---|---|
 | Roles, permisos módulo × acción, protección de cambios de rol y registro de actividad | `supabase/migrations/20261216000000_roles_permisos_auditoria.sql` | Aplicada en la base real (16 dic) |
-| Lista de usuarios con correo (`admin_list_users`), fechas `sent_at`/`accepted_at` en cotizaciones, `dashboard_summary(desde, hasta)` y políticas de `role_permissions` separadas por acción | `supabase/migrations/20261217000000_fase1_usuarios_dashboard.sql` | Ver «Despliegue» |
+| Lista de usuarios con correo (`admin_list_users`), fechas `sent_at`/`accepted_at` en cotizaciones, `dashboard_summary(desde, hasta)` y políticas de `role_permissions` separadas por acción | `supabase/migrations/20261217000000_fase1_usuarios_dashboard.sql` | Aplicada en la base real (16 dic, versión `20261216191525`) |
 | Permisos cargados al iniciar sesión (`my_permissions`) y `can('modulo.accion')` | `features/admin/auth/AuthProvider.tsx`, `auth/roles.ts` | ✅ |
 | Menú y rutas según permisos | `AdminLayout.tsx`, `AdminApp.tsx`, `auth/RequirePermission.tsx` | ✅ |
 | Pantalla **Usuarios** (`/admin/usuarios`): roles con confirmación | `pages/UsersPage.tsx` | ✅ |
@@ -44,6 +44,8 @@ Fecha: 16 dic 2026. Continúa `08-AUDITORIA-PLATAFORMA.md`.
 ## Despliegue
 
 La migración `20261217000000` es aditiva y compatible con el código anterior: **se aplica antes** de desplegar el código de esta fase (el dashboard nuevo la necesita).
+
+**Aplicada el 16 dic 2026.** Comprobado en la base real (transacción revertida): el superadmin lista usuarios y obtiene el resumen del mes y del año; un rango invertido se rechaza; el visitante anónimo no puede llamar a `admin_list_users` ni a `dashboard_summary`; `role_permissions` tiene una política por acción y desapareció el aviso de rendimiento.
 
 ## Siguiente: Fase 2 (CRM)
 
