@@ -18,6 +18,9 @@ import { QuotationsPage } from './pages/QuotationsPage'
 import { QuotationEditorPage } from './pages/QuotationEditorPage'
 import { QuotationPrintPage } from './pages/QuotationPrintPage'
 import { FinancePage } from './pages/FinancePage'
+import { InvoicesPage } from './pages/InvoicesPage'
+import { InvoiceEditorPage } from './pages/InvoiceEditorPage'
+import { InvoicePrintPage } from './pages/InvoicePrintPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { UsersPage } from './pages/UsersPage'
 import { PipelinePage } from './pages/PipelinePage'
@@ -73,6 +76,7 @@ function Gate() {
   return (
     <Routes>
       <Route path="cotizaciones/:id/imprimir" element={<P perm="cotizaciones.ver"><QuotationPrintPage /></P>} />
+      <Route path="facturas/:id/imprimir" element={<P perm="facturacion.ver"><InvoicePrintPage /></P>} />
       <Route element={<AdminLayout />}>
         <Route index element={<P perm="dashboard.ver"><DashboardPage /></P>} />
         <Route path="solicitudes" element={<P perm="crm.ver"><LeadsPage /></P>} />
@@ -84,6 +88,8 @@ function Gate() {
         <Route path="proyectos/:id" element={<P perm="proyectos.ver"><ProjectDetailPage /></P>} />
         <Route path="cotizaciones" element={<P perm="cotizaciones.ver"><QuotationsPage /></P>} />
         <Route path="cotizaciones/:id" element={<P perm="cotizaciones.ver"><QuotationEditorPage /></P>} />
+        <Route path="facturas" element={<P perm="facturacion.ver"><InvoicesPage /></P>} />
+        <Route path="facturas/:id" element={<P perm="facturacion.ver"><InvoiceEditorPage /></P>} />
         <Route path="finanzas" element={<P perm="finanzas.ver"><FinancePage /></P>} />
         <Route path="mantenimiento" element={<P perm="suscripciones.ver"><MaintenancePage /></P>} />
         <Route path="servicios" element={<P perm="configuracion.ver"><ServicesAdminPage /></P>} />

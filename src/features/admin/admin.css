@@ -256,6 +256,21 @@
   .adm-print__bar .btn--ghost { color: #1c1917; }
 }
 
+/* Fase 4: facturación y finanzas */
+@layer components {
+  .adm-note--danger { background: rgb(239 68 68 / 0.08); border-color: rgb(239 68 68 / 0.35); }
+  .adm-table tr.is-muted td { opacity: 0.6; }
+  .adm-table tr.is-voided td { opacity: 0.55; text-decoration: line-through; text-decoration-color: rgb(239 68 68 / 0.6); }
+  .adm-table tr.is-voided td:last-child { text-decoration: none; }
+  .adm-payments li.is-voided strong { text-decoration: line-through; opacity: 0.6; }
+  .adm-pay-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); padding-bottom: var(--space-3); border-bottom: 1px solid var(--color-border); }
+  .adm-pay-form .cluster { grid-column: 1 / -1; }
+  .adm-aging { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-3); }
+  .adm-bar { height: 6px; border-radius: 3px; background: var(--color-border); overflow: hidden; min-width: 60px; }
+  .adm-bar > span { display: block; height: 100%; background: #ea580c; }
+  @media (max-width: 480px) { .adm-pay-form { grid-template-columns: minmax(0, 1fr); } }
+}
+
 @media print {
   .no-print { display: none !important; }
   .adm-print { padding: 0; background: #fff; }

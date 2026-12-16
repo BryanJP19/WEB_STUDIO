@@ -59,7 +59,7 @@ async function asAnon(sql) {
 }
 
 ok('superadmin sigue viendo clientes (is_admin)', (await as(U.owner, `select * from public.clients`)).rows?.length === 1)
-ok('finanzas ve clientes (tiene crm.ver) pero aún no proyectos (módulo sin migrar)', (await as(U.fin, `select * from public.clients`)).rows?.length === 1 && (await as(U.fin, `select * from public.projects`)).rows?.length === 0)
+ok('finanzas ve clientes (tiene crm.ver)', (await as(U.fin, `select * from public.clients`)).rows?.length === 1)
 ok('desarrollador no ve clientes (sin crm.ver)', (await as(U.dev, `select * from public.clients`)).rows?.length === 0)
 ok('has_permission: finanzas.ver para finanzas', (await as(U.fin, `select public.has_permission('finanzas.ver') v`)).rows[0].v === true)
 ok('has_permission: desarrollador NO finanzas.ver', (await as(U.dev, `select public.has_permission('finanzas.ver') v`)).rows[0].v === false)
@@ -131,7 +131,7 @@ ok('dashboard: proyecto atrasado y por cobrar', d && d.late_projects === 1 && Nu
 ok('dashboard: serie mensual de al menos 6 meses', d && d.monthly.length >= 6 && Number(d.monthly.at(-1).income) === 5000)
 ok('dashboard: rango invertido rechazado', !!(await as(U.owner, `select public.dashboard_summary(current_date, current_date - 1)`)).error)
 ok('dashboard: desarrollador sin permiso', !!(await as(U.dev, `select public.dashboard_summary(current_date, current_date)`)).error)
-ok('dashboard: finanzas tiene permiso pero RLS oculta datos (0)', Number((await as(U.fin, `select public.dashboard_summary(current_date - 30, current_date) s`)).rows?.[0]?.s.income) === 0)
+ok('dashboard: finanzas ve los ingresos (módulo listo desde la fase 4)', Number((await as(U.fin, `select public.dashboard_summary(current_date - 30, current_date) s`)).rows?.[0]?.s.income) === 5000)
 
 // --- Registro abierto: una cuenta nueva entra pendiente y sin acceso a datos
 const NEWU = '00000000-0000-0000-0000-000000000009'
@@ -290,6 +290,97 @@ ok('el comercial lee la configuración (ITBIS, vigencia)', (await as(COM, `selec
 ok('el comercial no cambia la configuración', (await as(COM, `update public.settings set itbis_rate = 0 where id = 1 returning id`)).rows?.length === 0)
 const f3ds = (await as(U.owner, `select public.dashboard_summary(current_date - 30, current_date) s`)).rows?.[0]?.s
 ok('dashboard: una cotización «vista» cuenta como abierta', f3ds?.quotes_open >= 0 && typeof f3ds?.quotes_open === 'number')
+
+// --- Fase 4: facturación y finanzas
+const FIN = U.fin
+ok('el usuario de finanzas sigue con rol finanzas', (await role(FIN)) === 'finanzas')
+const f4proj = (await db.query(`insert into public.projects (client_id, name, status, agreed_amount) values ($1, 'Proyecto F4', 'en_desarrollo', 16800) returning id`, [f3cli])).rows[0].id
+const f4q = await newQuote(U.owner)
+await saveQ(U.owner, f4q.id, { status: 'enviada' }, ITEMS)
+await db.exec(`update public.quotations set status = 'aceptada', project_id = '${f4proj}' where id = '${f4q.id}'`)
+const inv = async (id) => (await db.query(`select * from public.invoice_summary where invoice_id = $1`, [id])).rows[0]
+const fromQ = (who, kind) => as(who, `select public.create_invoice_from_quotation($1, $2) id`, [f4q.id, kind])
+const pay = (who, invoice, amount, extra = {}) => as(who, `insert into public.transactions (type, amount, date, category, method, invoice_id) values ('ingreso', $1, current_date, 'proyecto', 'transferencia', $2) returning id, client_id, project_id`, [amount, invoice])
+
+ok('el comercial no ve movimientos', (await as(COM, `select * from public.transactions`)).rows?.length === 0)
+ok('el comercial no crea facturas', !!(await fromQ(COM, 'anticipo')).error)
+ok('el desarrollador no ve facturas ni movimientos', (await as(U.dev, `select * from public.invoices`)).rows?.length === 0 && (await as(U.dev, `select * from public.transactions`)).rows?.length === 0)
+ok('anónimo no lee facturas', !!(await asAnon(`select * from public.invoices`)).error || (await asAnon(`select * from public.invoices`)).rows?.length === 0)
+ok('finanzas ve los proyectos (solo lectura)', (await as(FIN, `select id from public.projects where id = $1`, [f4proj])).rows?.length === 1 &&
+  (await as(FIN, `update public.projects set name = 'x' where id = $1 returning id`, [f4proj])).rows?.length === 0)
+
+const f4a = (await fromQ(FIN, 'anticipo')).rows?.[0]?.id
+const f4as = f4a && await inv(f4a)
+ok('anticipo desde la cotización: borrador con 50 % (5 000 gravado + 2 500 exento + ITBIS 900 = 8 400)',
+  f4as?.status === 'borrador' && f4as.payment_status === 'borrador' && Number(f4as.total) === 8400 && Number(f4as.tax) === 900 && f4as.project_id === f4proj && f4as.client_name === 'Cliente previo')
+ok('no se factura «total» si ya hay facturas', /ya tiene facturas/.test((await fromQ(FIN, 'total')).error ?? ''))
+ok('no se registran pagos de un borrador', /facturas emitidas/.test((await pay(FIN, f4a, 100)).error ?? ''))
+ok('emitir una factura sin partidas falla', /no tiene partidas/.test((await as(FIN, `with i as (insert into public.invoices (client_id, title) values ($1, 'Vacía') returning id) select public.issue_invoice(id) from i`, [f3cli])).error ?? ''))
+ok('finanzas emite', !(await as(FIN, `select public.issue_invoice($1)`, [f4a])).error)
+const f4ai = (await db.query(`select status, issued_at, issued_by from public.invoices where id=$1`, [f4a])).rows[0]
+ok('…queda emitida con fecha y autor', f4ai.status === 'emitida' && !!f4ai.issued_at && f4ai.issued_by === FIN)
+ok('una emitida no cambia de partidas', /emitida no se modifican/.test((await as(U.owner, `update public.invoice_items set unit_price = 1 where invoice_id = $1`, [f4a])).error ?? ''))
+ok('ni de importe o título', /no se modifica/.test((await as(U.owner, `update public.invoices set title = 'Otra' where id = $1`, [f4a])).error ?? ''))
+ok('…pero sí de notas', !(await as(FIN, `update public.invoices set notes = 'Llamar el lunes' where id = $1`, [f4a])).error)
+ok('no vuelve a borrador', !!(await as(U.owner, `update public.invoices set status = 'borrador' where id = $1`, [f4a])).error)
+ok('una emitida no se elimina', /no se elimina/.test((await as(U.owner, `delete from public.invoices where id = $1`, [f4a])).error ?? ''))
+
+const p1 = await pay(FIN, f4a, 3000)
+ok('pago parcial: toma cliente y proyecto de la factura', p1.rows?.[0]?.client_id === f3cli && p1.rows?.[0]?.project_id === f4proj)
+let f4s = await inv(f4a)
+ok('…cobrado 3 000, saldo 5 400, «parcial»', Number(f4s.paid) === 3000 && Number(f4s.balance) === 5400 && f4s.payment_status === 'parcial')
+ok('un pago mayor que el saldo se rechaza', /supera el saldo/.test((await pay(FIN, f4a, 6000)).error ?? ''))
+ok('un gasto no se vincula a una factura', !!(await as(FIN, `insert into public.transactions (type, amount, category, invoice_id) values ('gasto', 10, 'x', $1)`, [f4a])).error)
+const p2 = await pay(FIN, f4a, 5400)
+ok('pago del resto: «pagada»', !p2.error && (await inv(f4a)).payment_status === 'pagada')
+ok('subir un pago por encima del total se rechaza', /supera el saldo/.test((await as(FIN, `update public.transactions set amount = 5401 where id = $1`, [p2.rows[0].id])).error ?? ''))
+ok('una factura con pagos no se anula', /Anula primero esos pagos/.test((await as(FIN, `select public.void_invoice($1, 'Error')`, [f4a])).error ?? ''))
+
+const p1id = p1.rows[0].id
+ok('anular un pago exige motivo', /motivo/.test((await as(FIN, `select public.void_transaction($1, '')`, [p1id])).error ?? ''))
+ok('el comercial no anula movimientos', !!(await as(COM, `select public.void_transaction($1, 'Error de digitación')`, [p1id])).error)
+ok('finanzas anula el pago con motivo', !(await as(FIN, `select public.void_transaction($1, 'Transferencia rebotada')`, [p1id])).error)
+const p1v = (await db.query(`select voided_at, voided_by, void_reason from public.transactions where id=$1`, [p1id])).rows[0]
+ok('…queda con fecha, autor y motivo', !!p1v.voided_at && p1v.voided_by === FIN && p1v.void_reason === 'Transferencia rebotada')
+f4s = await inv(f4a)
+ok('el pago anulado deja de contar (cobrado 5 400, «parcial»)', Number(f4s.paid) === 5400 && f4s.payment_status === 'parcial')
+ok('un movimiento anulado no se modifica', /anulado no se modifica/.test((await as(U.owner, `update public.transactions set amount = 1 where id = $1`, [p1id])).error ?? ''))
+ok('…ni se des-anula', !!(await as(U.owner, `update public.transactions set voided_at = null, void_reason = null where id = $1`, [p1id])).error)
+ok('los movimientos no se eliminan (ni el superadmin)', !!(await as(U.owner, `delete from public.transactions where id = $1`, [p2.rows[0].id])).error)
+ok('…ni desde SQL', await db.query(`delete from public.transactions where id = $1`, [p2.rows[0].id]).then(() => false, () => true))
+
+const f4r = (await fromQ(FIN, 'resto')).rows?.[0]?.id
+ok('resto: lo que falta de la cotización (8 400)', f4r && Number((await inv(f4r)).total) === 8400)
+ok('emitir el resto', !(await as(FIN, `select public.issue_invoice($1)`, [f4r])).error)
+ok('no queda nada por facturar', /facturada completa/.test((await fromQ(FIN, 'resto')).error ?? ''))
+const f4x = (await as(FIN, `insert into public.invoices (client_id, quotation_id, title) values ($1, $2, 'Extra') returning id`, [f3cli, f4q.id])).rows[0].id
+await as(FIN, `select public.save_invoice($1, $2::jsonb, $3::jsonb)`, [f4x, JSON.stringify({ title: 'Extra' }), JSON.stringify([{ description: 'Extra', quantity: 1, unit_price: 100 }])])
+ok('no se factura más que el total de la cotización', /más que el total/.test((await as(FIN, `select public.issue_invoice($1)`, [f4x])).error ?? ''))
+ok('anular exige motivo', /motivo/.test((await as(FIN, `select public.void_invoice($1, '')`, [f4r])).error ?? ''))
+ok('finanzas anula el resto (sin pagos)', !(await as(FIN, `select public.void_invoice($1, 'Cliente pidió dividirla')`, [f4r])).error)
+ok('…queda «anulada» con autor', (await inv(f4r)).payment_status === 'anulada' && (await db.query(`select voided_by from public.invoices where id=$1`, [f4r])).rows[0].voided_by === FIN)
+ok('una anulada no se modifica', /anulada no se modifica/.test((await as(U.owner, `update public.invoices set notes = 'x' where id = $1`, [f4r])).error ?? ''))
+ok('anulada: se puede volver a facturar el resto', !(await fromQ(FIN, 'resto')).error)
+
+// Factura manual, descuento y vencimiento
+const f4m = (await as(FIN, `insert into public.invoices (client_id, title, issue_date, due_date) values ($1, 'Hosting', '2026-01-01', '2026-01-15') returning id`, [f3cli])).rows[0].id
+ok('descuento mayor que el subtotal se rechaza', /superar el subtotal/.test((await as(FIN, `select public.save_invoice($1, $2::jsonb, $3::jsonb)`, [f4m, JSON.stringify({ title: 'Hosting', discount: 999 }), JSON.stringify([{ description: 'Hosting', quantity: 1, unit_price: 100 }])])).error ?? ''))
+await as(FIN, `select public.save_invoice($1, $2::jsonb, $3::jsonb)`, [f4m, JSON.stringify({ title: 'Hosting', discount: 0, issue_date: '2026-01-01', due_date: '2026-01-15' }), JSON.stringify([{ description: 'Hosting anual', quantity: 1, unit_price: 2000, taxable: true }])])
+await as(FIN, `select public.issue_invoice($1)`, [f4m])
+f4s = await inv(f4m)
+ok('factura manual vencida: «vencida» y días de atraso', Number(f4s.total) === 2360 && f4s.payment_status === 'vencida' && f4s.days_overdue > 0)
+ok('finanzas no elimina borradores (no tiene facturacion.eliminar)', (await as(FIN, `delete from public.invoices where id = $1 returning id`, [f4x])).rows?.length === 0)
+ok('el administrador elimina un borrador', (await as(U.owner, `delete from public.invoices where id = $1 returning id`, [f4x])).rows?.length === 1)
+
+// Saldos de proyecto y dashboard
+const g1 = (await as(FIN, `insert into public.transactions (type, amount, category, project_id, supplier) values ('gasto', 1000, 'hosting', $1, 'Hostinger') returning id`, [f4proj])).rows[0].id
+await as(FIN, `insert into public.transactions (type, amount, category, project_id) values ('gasto', 500, 'herramientas', $1)`, [f4proj])
+await as(FIN, `select public.void_transaction($1, 'Duplicado')`, [g1])
+const f4b = (await as(FIN, `select * from public.project_balances where project_id = $1`, [f4proj])).rows[0]
+ok('saldo de proyecto sin anulados (cobrado 5 400, gastos 500, facturado 8 400)', Number(f4b.paid) === 5400 && Number(f4b.expenses) === 500 && Number(f4b.invoiced) === 8400 && Number(f4b.pending) === 11400)
+const f4d = (await as(FIN, `select public.dashboard_summary(current_date - 30, current_date) s`)).rows?.[0]?.s
+ok('dashboard: facturado por cobrar (3 000 + 2 360) y vencidas (1)', Number(f4d?.invoices_open) === 5360 && f4d?.invoices_overdue === 1 && Number(f4d?.invoices_overdue_amount) === 2360)
+ok('dashboard: los ingresos no cuentan pagos ni gastos anulados (5 000 + 5 400; 1 200 + 500)', Number(f4d?.income) === 10400 && Number(f4d?.expenses) === 1700)
 
 console.log(fails ? `\n${fails} fallos` : '\nTodo correcto')
 process.exit(fails ? 1 : 0)

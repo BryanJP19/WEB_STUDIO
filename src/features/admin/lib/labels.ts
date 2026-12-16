@@ -58,6 +58,20 @@ export const maintenanceStatus: LabelMap = {
 
 export const maintenancePlanLabels: Record<string, string> = { esencial: 'Esencial', negocio: 'Negocio', premium: 'Premium' }
 export const transactionMethods: Record<string, string> = { efectivo: 'Efectivo', transferencia: 'Transferencia', tarjeta: 'Tarjeta', otro: 'Otro' }
+
+/** Estado de pago de una factura (lo calcula la vista invoice_summary) */
+export const invoicePaymentStatus: LabelMap = {
+  borrador: { label: 'Borrador', tone: 'neutral' },
+  pendiente: { label: 'Pendiente de pago', tone: 'info' },
+  parcial: { label: 'Pago parcial', tone: 'warning' },
+  pagada: { label: 'Pagada', tone: 'success' },
+  vencida: { label: 'Vencida', tone: 'danger' },
+  anulada: { label: 'Anulada', tone: 'neutral' },
+}
+export const invoiceKinds: Record<string, string> = { manual: 'Manual', total: 'Total de la cotización', anticipo: 'Anticipo', resto: 'Saldo de la cotización' }
+/** Sugerencias (la categoría es texto libre) */
+export const expenseCategories = ['hosting', 'dominios', 'herramientas', 'publicidad', 'subcontratación', 'equipo', 'transporte', 'impuestos', 'otros']
+export const incomeCategories = ['proyecto', 'mantenimiento', 'hosting', 'otros']
 export const leadSources: Record<string, string> = { contacto: 'Formulario de contacto', cotizador: 'Cotizador', plantilla: 'Plantilla' }
 
 export const toOptions = (map: LabelMap | Record<string, string>) =>
