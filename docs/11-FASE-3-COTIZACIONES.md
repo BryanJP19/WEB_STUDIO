@@ -65,6 +65,8 @@ Fecha: 16 dic 2026. Continúa `10-FASE-2-CRM.md`.
 
 ## Despliegue
 
+**Estado: aplicada en `web-studio` el 16 dic 2026** (versión `20261216201650`), igual al archivo del repo. Prueba en producción dentro de una transacción revertida: el borrador existente conserva ITBIS 0 %; 10 000 + ITBIS 18 % = 11 800, anticipo 5 900, margen 6 000; descuento sin autorizar bloqueado; anónimo sin acceso a tablas; enlace público marca «vista», no muestra costos y no expone borradores; aceptación única; conversión idempotente; dashboard correcto.
+
 1. Aplicar `20261219000000_fase3_cotizaciones.sql` en Supabase **antes** de desplegar este código. Es aditiva, y el código actual sigue funcionando con ella. Mientras se despliega, una cotización creada con el editor anterior tomaría ITBIS 18 % sin mostrarlo, así que conviene mergear justo después.
 2. Mergear este PR.
 3. Revisar en Configuración el ITBIS, el anticipo y el descuento máximo, y en Catálogo los costos internos (hoy todos en 0).

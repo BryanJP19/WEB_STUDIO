@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { useFieldArray, useForm, useWatch } from 'react-hook-form'
-import { ArrowLeft, BadgeCheck, Copy, FolderPlus, Link2, Mail, MessageCircle, Plus, Printer, Trash2 } from 'lucide-react'
+import { ArrowLeft, BadgeCheck, Copy, FolderPlus, Link2, Mail, MessageCircle, Plus, Printer, Receipt, Trash2 } from 'lucide-react'
 import { Badge, Button, ErrorState, Input, Select, Skeleton, Textarea, useToast } from '@/components/ui'
 import { formatDOP, formatDate } from '@/utils/format'
 import { waLink } from '@/services/whatsapp'
@@ -122,6 +122,10 @@ export function QuotationEditorPage() {
     const projectId = await mutate<string>((sb) => sb.rpc('convert_quotation_to_project', { p_id: id }))
     toast.show('Proyecto creado a partir de la cotización', 'success'); if (projectId) navigate(`/admin/proyectos/${projectId}`)
   })
+  const invoiceFrom = (kind: 'anticipo' | 'total' | 'resto') => run(`inv-${kind}`, async () => {
+    const invId = await mutate<string>((sb) => sb.rpc('create_invoice_from_quotation', { p_quotation: id, p_kind: kind }))
+    toast.show('Factura creada en borrador: revísala y emítela', 'success'); if (invId) navigate(`/admin/facturas/${invId}`)
+  })
   const copyLink = () => run('copy', async () => {
     await navigator.clipboard.writeText(publicUrl)
     toast.show('Enlace copiado', 'success')
@@ -151,6 +155,15 @@ export function QuotationEditorPage() {
             {d.status === 'aceptada' && can('proyectos.crear') && <Button iconLeft={<FolderPlus size={18} />} loading={busy === 'convert'} onClick={() => void convert()}>Convertir en proyecto</Button>}
             {d.project_id && can('proyectos.ver') && <Button variant="outline" to={`/admin/proyectos/${d.project_id}`}>Ver proyecto</Button>}
           </div>
+          {can('facturacion.crear') && (
+            <div className="cluster">
+              <span className="adm-muted"><Receipt size={16} aria-hidden="true" /> Facturar:</span>
+              {Number(d.deposit_percent) > 0 && <Button size="sm" variant="outline" loading={busy === 'inv-anticipo'} onClick={() => void invoiceFrom('anticipo')}>Anticipo ({Number(d.deposit_percent)} %)</Button>}
+              <Button size="sm" variant="outline" loading={busy === 'inv-total'} onClick={() => void invoiceFrom('total')}>Total</Button>
+              <Button size="sm" variant="outline" loading={busy === 'inv-resto'} onClick={() => void invoiceFrom('resto')}>Saldo pendiente</Button>
+              {can('facturacion.ver') && <Button size="sm" variant="ghost" to={`/admin/facturas?cliente=${d.client_id}`}>Ver facturas</Button>}
+            </div>
+          )}
         </aside>
       )}
 

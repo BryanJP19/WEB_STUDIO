@@ -14,10 +14,12 @@ const fields: FieldDef[] = [
   { name: 'address', label: 'Dirección o ciudad', full: true },
   { name: 'quote_validity_days', label: 'Vigencia de cotizaciones (días)', type: 'number', min: 1, max: 120, required: true },
   { name: 'currency', label: 'Moneda', type: 'select', options: ['DOP'], required: true },
-  { name: 'itbis_rate', label: 'ITBIS por defecto (%)', type: 'number', min: 0, max: 100, required: true, hint: 'Se copia en cada cotización nueva' },
+  { name: 'itbis_rate', label: 'ITBIS por defecto (%)', type: 'number', min: 0, max: 100, required: true, hint: 'Se copia en cada cotización y factura nueva' },
   { name: 'deposit_percent', label: 'Anticipo por defecto (%)', type: 'number', min: 0, max: 100, required: true },
   { name: 'max_discount_percent', label: 'Descuento máximo sin autorización (%)', type: 'number', min: 0, max: 100, required: true, hint: 'Por encima, la cotización necesita que la autorice alguien con permiso de aprobar' },
+  { name: 'invoice_due_days', label: 'Plazo de pago de facturas (días)', type: 'number', min: 0, max: 120, required: true, hint: 'Fecha de vencimiento = fecha de la factura + este plazo' },
   { name: 'quote_terms', label: 'Términos por defecto de las cotizaciones', type: 'textarea' },
+  { name: 'invoice_terms', label: 'Términos por defecto de las facturas', type: 'textarea', hint: 'Si lo dejas vacío, se usan los de las cotizaciones' },
   { name: 'payment_info', label: 'Datos de pago (aparecen en el PDF)', type: 'textarea', hint: 'Banco, tipo y número de cuenta, titular. No pongas contraseñas.' },
 ]
 
@@ -42,7 +44,7 @@ export function SettingsPage() {
 
   const save = async (v: Record<string, string | boolean>) => {
     try {
-      const saved = await mutate<unknown[]>((sb) => sb.from('settings').upsert({ id: 1, ...cleanValues(v, ['quote_validity_days', 'itbis_rate', 'deposit_percent', 'max_discount_percent']) }).select('id'))
+      const saved = await mutate<unknown[]>((sb) => sb.from('settings').upsert({ id: 1, ...cleanValues(v, ['quote_validity_days', 'itbis_rate', 'deposit_percent', 'max_discount_percent', 'invoice_due_days']) }).select('id'))
       if (!saved?.length) throw new Error('No se guardó: tu usuario no tiene permiso para cambiar la configuración.')
       toast.show('Configuración guardada', 'success'); s.reload()
     } catch (e) { toast.show((e as Error).message, 'error') }
@@ -54,7 +56,7 @@ export function SettingsPage() {
         <section className="adm-panel" aria-labelledby="s-negocio">
           <h2 id="s-negocio">Negocio</h2>
           {s.error ? <ErrorState message={s.error} onRetry={s.reload} /> : s.loading && !s.data ? <Skeleton lines={6} /> : (
-            <RecordForm key={String(s.data?.updated_at ?? 'new')} fields={fields} initial={toFormValues(fields, s.data, { currency: 'DOP', quote_validity_days: 15, itbis_rate: 18, deposit_percent: 50, max_discount_percent: 10 })} onSubmit={save} onCancel={s.reload} />
+            <RecordForm key={String(s.data?.updated_at ?? 'new')} fields={fields} initial={toFormValues(fields, s.data, { currency: 'DOP', quote_validity_days: 15, itbis_rate: 18, deposit_percent: 50, max_discount_percent: 10, invoice_due_days: 15 })} onSubmit={save} onCancel={s.reload} />
           )}
         </section>
         <div className="stack">

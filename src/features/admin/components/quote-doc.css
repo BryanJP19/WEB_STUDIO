@@ -1,4 +1,4 @@
-/* Documento de cotización: PDF del panel y página pública del cliente */
+/* Documentos de cotización y factura: PDF del panel y página pública del cliente */
 @layer components {
   .adm-doc { max-width: 820px; margin: 0 auto; padding: 48px; background: #fff; color: #1c1917; border-radius: 6px; box-shadow: 0 10px 30px rgb(0 0 0 / 0.12); display: grid; gap: 28px; font-size: 14px; line-height: 1.5; }
   .adm-doc__head { display: flex; justify-content: space-between; gap: 24px; padding-bottom: 20px; border-bottom: 3px solid #0284c7; }
@@ -19,12 +19,17 @@
   .adm-doc__foot { font-size: 12px; color: #78716c; border-top: 1px solid #e7e5e4; padding-top: 12px; }
   .adm-doc .adm-prewrap { white-space: pre-wrap; overflow-wrap: anywhere; }
   .adm-doc small { color: #78716c; }
+  /* Sello de borrador / anulada: no se confunde con una factura vigente */
+  .adm-doc { position: relative; }
+  .adm-doc__stamp { position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%) rotate(-18deg); font-size: 72px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.12em; color: rgb(185 28 28 / 0.16); border: 6px solid rgb(185 28 28 / 0.16); padding: 4px 24px; pointer-events: none; white-space: nowrap; }
+  .adm-doc.is-voided .adm-doc__table, .adm-doc.is-voided .adm-doc__totals { text-decoration: line-through; text-decoration-color: rgb(185 28 28 / 0.5); }
   @media (max-width: 640px) {
     .adm-doc { padding: 24px 18px; gap: 20px; }
     .adm-doc__head { flex-direction: column; }
     .adm-doc__meta { text-align: left; }
     .adm-doc__totals { min-width: 0; justify-self: stretch; }
     .adm-doc__table th:nth-child(3), .adm-doc__table td:nth-child(3) { display: none; }
+    .adm-doc__stamp { font-size: 40px; border-width: 4px; }
   }
 }
 

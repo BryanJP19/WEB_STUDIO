@@ -6,22 +6,28 @@ import { formatDOP, formatDate, toISODate } from '@/utils/format'
 import { AdminPage, StatCard, StatusBadge } from '../components/AdminPage'
 import { mutate, useQuery } from '../lib/data'
 import { marginOf, pendingOf } from '../lib/finance'
-import { projectStatus, toOptions, transactionMethods } from '../lib/labels'
+import { invoicePaymentStatus, projectStatus, toOptions, transactionMethods } from '../lib/labels'
+import { invoiceCode } from '../lib/invoices'
+import { useAuth } from '../auth/AuthProvider'
 
 interface Project { id: string; name: string; status: string; agreed_amount: number; client_id: string; start_date: string | null; due_date: string | null; site_url: string | null; notes: string | null; clients: { name: string; phone: string | null } | null }
 interface Balance { agreed_amount: number; paid: number; expenses: number; pending: number; profit: number }
 interface Task { id: string; title: string; done: boolean }
 interface Activity { id: string; kind: string; description: string; created_at: string }
-interface Tx { id: string; type: 'ingreso' | 'gasto'; amount: number; date: string; description: string | null; method: string | null }
+interface Tx { id: string; type: 'ingreso' | 'gasto'; amount: number; date: string; description: string | null; method: string | null; voided_at: string | null; void_reason: string | null; invoice_id: string | null }
+interface Inv { invoice_id: string; number: number; title: string; status: string; payment_status: string; total: number; balance: number }
 
 export function ProjectDetailPage() {
   const { id = '' } = useParams()
   const toast = useToast()
+  const { can } = useAuth()
   const project = useQuery<Project>((sb) => sb.from('projects').select('*, clients(name, phone)').eq('id', id).single(), [id])
   const balance = useQuery<Balance>((sb) => sb.from('project_balances').select('*').eq('project_id', id).single(), [id])
   const tasks = useQuery<Task[]>((sb) => sb.from('project_tasks').select('id, title, done').eq('project_id', id).order('sort_order').order('created_at'), [id])
   const acts = useQuery<Activity[]>((sb) => sb.from('project_activities').select('id, kind, description, created_at').eq('project_id', id).order('created_at', { ascending: false }).limit(100), [id])
-  const txs = useQuery<Tx[]>((sb) => sb.from('transactions').select('id, type, amount, date, description, method').eq('project_id', id).order('date', { ascending: false }), [id])
+  const txs = useQuery<Tx[]>((sb) => sb.from('transactions').select('id, type, amount, date, description, method, voided_at, void_reason, invoice_id').eq('project_id', id).order('date', { ascending: false }), [id])
+
+  const invoices = useQuery<Inv[]>((sb) => sb.from('invoice_summary').select('invoice_id, number, title, status, payment_status, total, balance').eq('project_id', id).order('number', { ascending: false }), [id])
 
   const [task, setTask] = useState('')
   const [note, setNote] = useState('')
@@ -96,16 +102,34 @@ export function ProjectDetailPage() {
             <Input label="Concepto" className="adm-form__full" value={pay.description} maxLength={200} onChange={(e) => setPay({ ...pay, description: e.target.value })} />
             <div className="adm-form__full"><Button type="submit">Registrar</Button></div>
           </form>
-          <ul className="adm-list">
+          <p className="adm-muted">Para corregir un movimiento, anúlalo en <Link to="/admin/finanzas">Finanzas</Link>. Si el cliente paga una factura, regístralo en la factura.</p>
+          <ul className="adm-list adm-payments">
             {(txs.data ?? []).map((t) => (
-              <li key={t.id}>
-                <span>{formatDate(t.date)} · {t.description ?? (t.type === 'ingreso' ? 'Pago' : 'Gasto')}{t.method ? ` · ${transactionMethods[t.method]}` : ''}</span>
+              <li key={t.id} className={t.voided_at ? 'is-voided' : undefined}>
+                <span>{formatDate(t.date)} · {t.description ?? (t.type === 'ingreso' ? 'Pago' : 'Gasto')}{t.method ? ` · ${transactionMethods[t.method]}` : ''}
+                  {t.invoice_id && <> · <Link to={`/admin/facturas/${t.invoice_id}`}>factura</Link></>}
+                  {t.voided_at && <small className="adm-muted"><br />Anulado: {t.void_reason}</small>}</span>
                 <strong className={t.type === 'ingreso' ? 'adm-pos' : 'adm-neg'}>{t.type === 'ingreso' ? '+' : '−'}{formatDOP(Number(t.amount))}</strong>
               </li>
             ))}
             {txs.data?.length === 0 && <li className="adm-muted">Sin movimientos.</li>}
           </ul>
         </section>
+
+        {can('facturacion.ver') && (
+          <section className="adm-panel" aria-labelledby="p-facturas">
+            <h2 id="p-facturas">Facturas</h2>
+            <ul className="adm-list">
+              {(invoices.data ?? []).map((f) => (
+                <li key={f.invoice_id}>
+                  <span><Link to={`/admin/facturas/${f.invoice_id}`}>{f.status === 'borrador' ? 'Borrador' : invoiceCode(f.number)}</Link> {f.title} <StatusBadge map={invoicePaymentStatus} value={f.payment_status} /></span>
+                  <strong>{formatDOP(Number(f.total))}</strong>
+                </li>
+              ))}
+              {invoices.data?.length === 0 && <li className="adm-muted">Sin facturas. Factura la cotización aceptada (anticipo, total o saldo) o crea una en Facturas.</li>}
+            </ul>
+          </section>
+        )}
 
         <section className="adm-panel" aria-labelledby="p-bitacora">
           <h2 id="p-bitacora">Bitácora</h2>

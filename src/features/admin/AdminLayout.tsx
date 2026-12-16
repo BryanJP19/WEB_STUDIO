@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
-import { Banknote, BellRing, BriefcaseBusiness, FileText, Filter, History, Inbox, LayoutDashboard, LayoutTemplate, LogOut, Menu, Settings, ShieldCheck, UserCog, Users, Wrench, X } from 'lucide-react'
+import { Banknote, BellRing, BriefcaseBusiness, FileText, Filter, History, Inbox, LayoutDashboard, LayoutTemplate, LogOut, Menu, Receipt, Settings, ShieldCheck, UserCog, Users, Wrench, X } from 'lucide-react'
 import { Logo } from '@/components/layout'
 import { site } from '@/config/site'
 import { useAuth } from './auth/AuthProvider'
@@ -15,6 +15,7 @@ const nav = [
   { to: '/admin/seguimientos', label: 'Seguimientos', icon: BellRing, perm: 'crm.ver' },
   { to: '/admin/proyectos', label: 'Proyectos', icon: BriefcaseBusiness, perm: 'proyectos.ver' },
   { to: '/admin/cotizaciones', label: 'Cotizaciones', icon: FileText, perm: 'cotizaciones.ver' },
+  { to: '/admin/facturas', label: 'Facturas', icon: Receipt, perm: 'facturacion.ver' },
   { to: '/admin/finanzas', label: 'Finanzas', icon: Banknote, perm: 'finanzas.ver' },
   { to: '/admin/mantenimiento', label: 'Mantenimiento', icon: ShieldCheck, perm: 'suscripciones.ver' },
   { to: '/admin/servicios', label: 'Catálogo', icon: Wrench, perm: 'configuracion.ver' },

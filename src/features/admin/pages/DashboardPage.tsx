@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { AlertTriangle, Banknote, FilePlus2, Inbox, Target, UserPlus } from 'lucide-react'
+import { AlertTriangle, Banknote, FilePlus2, Inbox, Receipt, Target, UserPlus } from 'lucide-react'
 import { Button, ErrorState, Input, Select, Skeleton } from '@/components/ui'
 import { formatDOP, formatDate } from '@/utils/format'
 import { AdminPage, StatCard, StatusBadge } from '../components/AdminPage'
@@ -18,6 +18,7 @@ interface Summary {
   quotes_sent: number; quotes_accepted: number; quotes_open: number
   new_clients: number; new_leads: number; leads_pending: number
   receivable: number; active_projects: number; late_projects: number
+  invoiced?: number; invoices_open?: number; invoices_overdue?: number; invoices_overdue_amount?: number
   active_subscriptions: number; mrr: number
   pipeline_open: number; pipeline_weighted: number; pipeline_count: number; opps_won: number; opps_lost: number
   followups_overdue: number; followups_today: number
@@ -68,7 +69,7 @@ export function DashboardPage() {
 
   const summary = useQuery<Summary>((sb) => sb.rpc('dashboard_summary', { p_from: period.from, p_to: period.to }), [period.from, period.to])
   const none = Promise.resolve({ data: [], error: null })
-  const showMoney = can('finanzas.ver'), showQuotes = can('cotizaciones.ver'), showProjects = can('proyectos.ver'), showCrm = can('crm.ver'), showSubs = can('suscripciones.ver')
+  const showMoney = can('finanzas.ver'), showQuotes = can('cotizaciones.ver'), showProjects = can('proyectos.ver'), showCrm = can('crm.ver'), showSubs = can('suscripciones.ver'), showInvoices = can('facturacion.ver')
   const projects = useQuery<Project[]>((sb) => !showProjects ? none : sb.from('projects').select('id, name, status, due_date, clients(name)').in('status', activeProjectStatuses).order('due_date', { ascending: true, nullsFirst: false }).limit(8), [])
   const leads = useQuery<Lead[]>((sb) => !showCrm ? none : sb.from('leads').select('id, name, source, created_at').eq('status', 'nuevo').order('created_at', { ascending: false }).limit(5), [])
   const pendingUsers = useQuery<{ role: string }[]>((sb) => (can('usuarios.ver') ? sb.rpc('admin_list_users') : Promise.resolve({ data: [], error: null })), [])
@@ -88,6 +89,7 @@ export function DashboardPage() {
     pendingCount > 0 && { to: '/admin/usuarios', text: `${pendingCount} ${pendingCount === 1 ? 'cuenta nueva espera tu aprobación' : 'cuentas nuevas esperan tu aprobación'}` },
     showCrm && n(s.followups_overdue) > 0 && { to: '/admin/seguimientos', text: `${s.followups_overdue} ${n(s.followups_overdue) === 1 ? 'seguimiento vencido' : 'seguimientos vencidos'}` },
     showCrm && n(s.followups_today) > 0 && { to: '/admin/seguimientos', text: `${s.followups_today} ${n(s.followups_today) === 1 ? 'seguimiento para hoy' : 'seguimientos para hoy'}` },
+    showInvoices && n(s.invoices_overdue) > 0 && { to: '/admin/facturas?estado=vencida', text: `${s.invoices_overdue} ${n(s.invoices_overdue) === 1 ? 'factura vencida' : 'facturas vencidas'} por ${formatDOP(n(s.invoices_overdue_amount))}` },
     showProjects && n(s.late_projects) > 0 && { to: '/admin/proyectos', text: `${s.late_projects} ${n(s.late_projects) === 1 ? 'proyecto atrasado' : 'proyectos atrasados'}` },
     showCrm && n(s.leads_pending) > 0 && { to: '/admin/solicitudes', text: `${s.leads_pending} ${n(s.leads_pending) === 1 ? 'solicitud sin atender' : 'solicitudes sin atender'}` },
     showQuotes && n(s.quotes_open) > 0 && { to: '/admin/cotizaciones', text: `${s.quotes_open} ${n(s.quotes_open) === 1 ? 'cotización enviada esperando respuesta' : 'cotizaciones enviadas esperando respuesta'}` },
@@ -101,6 +103,7 @@ export function DashboardPage() {
         <div className="adm-quick">
           {can('cotizaciones.crear') && <Button size="sm" variant="outline" to="/admin/cotizaciones" iconLeft={<FilePlus2 size={16} />}>Cotización</Button>}
           {can('crm.crear') && <Button size="sm" variant="outline" to="/admin/embudo" iconLeft={<Target size={16} />}>Oportunidad</Button>}
+          {can('facturacion.crear') && <Button size="sm" variant="outline" to="/admin/facturas" iconLeft={<Receipt size={16} />}>Factura</Button>}
           {can('finanzas.crear') && <Button size="sm" variant="outline" to="/admin/finanzas" iconLeft={<Banknote size={16} />}>Movimiento</Button>}
           {can('crm.crear') && <Button size="sm" variant="outline" to="/admin/clientes" iconLeft={<UserPlus size={16} />}>Cliente</Button>}
           {can('crm.ver') && <Button size="sm" variant="ghost" to="/admin/solicitudes" iconLeft={<Inbox size={16} />}>Solicitudes</Button>}
@@ -124,7 +127,10 @@ export function DashboardPage() {
               <StatCard label="Ingresos cobrados" value={formatDOP(n(s.income))} tone="success" />
               <StatCard label="Gastos" value={formatDOP(n(s.expenses))} tone="danger" />
               <StatCard label="Ganancia estimada" value={<span className={profit < 0 ? 'adm-neg' : undefined}>{formatDOP(profit)}</span>} hint="Cobrado − gastos" />
-              <StatCard label="Por cobrar" value={formatDOP(n(s.receivable))} hint="A hoy. No es ingreso todavía" tone="warning" />
+              {showInvoices && <StatCard label="Facturado" value={formatDOP(n(s.invoiced))} hint="Facturas emitidas en el período" />}
+              {showInvoices
+                ? <StatCard label="Facturas por cobrar" value={formatDOP(n(s.invoices_open))} hint={`A hoy. Pendiente en proyectos: ${formatDOP(n(s.receivable))}`} tone="warning" />
+                : <StatCard label="Por cobrar" value={formatDOP(n(s.receivable))} hint="A hoy. No es ingreso todavía" tone="warning" />}
               {showSubs && <StatCard label="Mantenimiento (MRR)" value={formatDOP(n(s.mrr))} hint={`${s.active_subscriptions} ${n(s.active_subscriptions) === 1 ? 'suscripción activa' : 'suscripciones activas'}`} />}
             </div>
           </section>}

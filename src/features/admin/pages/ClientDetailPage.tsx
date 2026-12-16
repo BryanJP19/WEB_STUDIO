@@ -10,7 +10,8 @@ import { RecordForm, toFormValues } from '../components/RecordForm'
 import { OpportunityForm, type OpportunityRow } from '../components/OpportunityForm'
 import { cleanValues, mutate, useQuery } from '../lib/data'
 import { activityKinds, clientKinds, formatRnc, localToISO, normalizeRnc, stageMap, tagColors } from '../lib/crm'
-import { clientStatus, leadStatus, projectStatus, quotationStatus, toOptions } from '../lib/labels'
+import { clientStatus, invoicePaymentStatus, leadStatus, projectStatus, quotationStatus, toOptions } from '../lib/labels'
+import { invoiceCode } from '../lib/invoices'
 import { computeQuote } from '../lib/quoteMath'
 import { useTeam } from '../lib/team'
 import { useAuth } from '../auth/AuthProvider'
@@ -55,7 +56,10 @@ export function ClientDetailPage() {
   const projects = useQuery<{ id: string; name: string; status: string; due_date: string | null }[]>(
     (sb) => (can('proyectos.ver') ? sb.from('projects').select('id, name, status, due_date').eq('client_id', id).order('created_at', { ascending: false }) : none), [id])
   const payments = useQuery<{ id: string; amount: number; date: string; description: string | null; type: string }[]>(
-    (sb) => (can('finanzas.ver') ? sb.from('transactions').select('id, amount, date, description, type').eq('client_id', id).eq('type', 'ingreso').order('date', { ascending: false }) : none), [id])
+    (sb) => (can('finanzas.ver') ? sb.from('transactions').select('id, amount, date, description, type').eq('client_id', id).eq('type', 'ingreso').is('voided_at', null).order('date', { ascending: false }) : none), [id])
+
+  const invoices = useQuery<{ invoice_id: string; number: number; title: string; status: string; payment_status: string; total: number; balance: number }[]>(
+    (sb) => (can('facturacion.ver') ? sb.from('invoice_summary').select('invoice_id, number, title, status, payment_status, total, balance').eq('client_id', id).order('number', { ascending: false }) : none), [id])
 
   const [editingClient, setEditingClient] = useState(false)
   const [contact, setContact] = useState<Contact | 'new' | null>(null)
@@ -306,6 +310,25 @@ export function ClientDetailPage() {
                 ))}
               </ul>
             )}
+          </section>
+        )}
+        {can('facturacion.ver') && (
+          <section className="adm-panel" aria-labelledby="c-inv">
+            <h2 id="c-inv">Facturas</h2>
+            {!invoices.data ? <Skeleton lines={2} /> : invoices.data.length === 0 ? <p className="adm-muted">Sin facturas.</p> : (
+              <>
+                <ul className="adm-list">
+                  {invoices.data.map((f) => (
+                    <li key={f.invoice_id}>
+                      <span><Link to={`/admin/facturas/${f.invoice_id}`}>{f.status === 'borrador' ? 'Borrador' : invoiceCode(f.number)}</Link> <small className="adm-muted">{f.title}</small> <StatusBadge map={invoicePaymentStatus} value={f.payment_status} /></span>
+                      <strong>{formatDOP(Number(f.total))}</strong>
+                    </li>
+                  ))}
+                </ul>
+                <p className="adm-muted">Saldo pendiente: <strong>{formatDOP(invoices.data.filter((f) => f.status === 'emitida').reduce((s, f) => s + Number(f.balance), 0))}</strong></p>
+              </>
+            )}
+            {can('facturacion.crear') && <Button size="sm" variant="outline" to={`/admin/facturas?cliente=${id}`}>Ver o crear facturas</Button>}
           </section>
         )}
         {can('finanzas.ver') && (

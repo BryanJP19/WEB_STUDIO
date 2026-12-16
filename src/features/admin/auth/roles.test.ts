@@ -2,13 +2,14 @@ import { describe, expect, it } from 'vitest'
 import { canChangeRole, canEnterPanel, canUse, hasPermission, isPendingRole } from './roles'
 
 describe('canEnterPanel', () => {
-  it('admite superadmin, admin y comercial (su módulo CRM ya está abierto)', () => {
+  it('admite superadmin, admin, comercial y finanzas (sus módulos ya están abiertos)', () => {
     expect(canEnterPanel('superadmin')).toBe(true)
     expect(canEnterPanel('admin')).toBe(true)
     expect(canEnterPanel('comercial')).toBe(true)
+    expect(canEnterPanel('finanzas')).toBe(true)
   })
   it('rechaza el resto de roles y la ausencia de perfil', () => {
-    for (const r of ['finanzas', 'desarrollador', 'soporte', 'cliente', 'staff', 'viewer', '', null, undefined]) {
+    for (const r of ['desarrollador', 'soporte', 'cliente', 'staff', 'viewer', '', null, undefined]) {
       expect(canEnterPanel(r)).toBe(false)
     }
   })
@@ -66,6 +67,13 @@ describe('canUse', () => {
     expect(canUse('comercial', com, 'cotizaciones.ver')).toBe(true)
     expect(canUse('comercial', new Set(['proyectos.ver']), 'proyectos.ver')).toBe(false)
     expect(canUse('comercial', com, 'crm.eliminar')).toBe(false)
+  })
+  it('finanzas usa facturación y finanzas, pero no proyectos', () => {
+    const fin = new Set(['facturacion.ver', 'facturacion.crear', 'finanzas.ver', 'proyectos.ver'])
+    expect(canUse('finanzas', fin, 'facturacion.crear')).toBe(true)
+    expect(canUse('finanzas', fin, 'finanzas.ver')).toBe(true)
+    expect(canUse('finanzas', fin, 'proyectos.ver')).toBe(false)
+    expect(canUse('finanzas', fin, 'facturacion.aprobar')).toBe(false)
   })
   it('administradores usan cualquier módulo con permiso', () => {
     expect(canUse('admin', new Set(['cotizaciones.ver']), 'cotizaciones.ver')).toBe(true)

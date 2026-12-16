@@ -16,6 +16,7 @@ export const activityEntities: Record<string, string> = {
   clients: 'Clientes',
   quotations: 'Cotizaciones',
   transactions: 'Finanzas',
+  invoices: 'Facturación',
   maintenance_contracts: 'Mantenimiento',
   services: 'Servicios',
   settings: 'Configuración',
