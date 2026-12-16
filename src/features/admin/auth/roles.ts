@@ -16,7 +16,7 @@ export const roleLabels: Record<RoleCode, string> = {
   soporte: 'Soporte',
   cliente: 'Cliente',
   staff: 'Personal (heredado)',
-  viewer: 'Sin acceso',
+  viewer: 'Pendiente de aprobación',
 }
 
 /** Roles que solo un superadministrador puede asignar o retirar */
@@ -31,6 +31,9 @@ const PANEL_ROLES: readonly string[] = ['superadmin', 'admin']
 
 export const canEnterPanel = (role: string | null | undefined): boolean =>
   role != null && PANEL_ROLES.includes(role)
+
+/** Cuenta registrada que todavía no tiene un rol asignado por el administrador */
+export const isPendingRole = (role: string | null | undefined): boolean => role == null || role === 'viewer'
 
 /** ¿Tiene el permiso? El superadministrador los tiene todos (igual que en la base). */
 export const hasPermission = (role: string | null | undefined, permissions: ReadonlySet<string>, code: string): boolean =>

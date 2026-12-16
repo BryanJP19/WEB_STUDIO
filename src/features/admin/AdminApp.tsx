@@ -1,6 +1,6 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
-import { DatabaseZap, ShieldAlert } from 'lucide-react'
+import { Clock, DatabaseZap, ShieldAlert } from 'lucide-react'
 import { Button, Loader } from '@/components/ui'
 import { isSupabaseConfigured } from '@/config/env'
 import { applyHead } from '@/seo/head'
@@ -8,7 +8,7 @@ import { AuthProvider, useAuth } from './auth/AuthProvider'
 import { LoginPage } from './auth/LoginPage'
 import { ResetPasswordPage } from './auth/ResetPasswordPage'
 import { RequirePermission } from './auth/RequirePermission'
-import { canEnterPanel } from './auth/roles'
+import { canEnterPanel, isPendingRole, roleLabels } from './auth/roles'
 import { AdminLayout } from './AdminLayout'
 import { DashboardPage } from './pages/DashboardPage'
 import { LeadsPage } from './pages/LeadsPage'
@@ -37,20 +37,36 @@ function Notice({ icon: Icon, title, children }: { icon: typeof ShieldAlert; tit
 
 const P = RequirePermission
 
+/** Cuenta creada pero sin rol con acceso al panel: espera la aprobación del administrador */
+function PendingAccess() {
+  const { state, signOut, refresh } = useAuth()
+  const [checking, setChecking] = useState(false)
+  if (state.status !== 'signed-in') return null
+  const role = state.profile?.role
+  const pending = isPendingRole(role)
+  const check = async () => { setChecking(true); await refresh(); setChecking(false) }
+  return (
+    <Notice icon={pending ? Clock : ShieldAlert} title={pending ? 'Tu cuenta está pendiente de aprobación' : 'Tu rol aún no tiene acceso al panel'}>
+      {pending ? (
+        <p className="adm-muted">Ya tienes cuenta ({state.session.user.email}), pero todavía no puedes ver nada. El administrador debe asignarte un rol. Cuando lo haga, pulsa «Comprobar de nuevo».</p>
+      ) : (
+        <p className="adm-muted">Tu rol es <strong>{role ? roleLabels[role] ?? role : 'desconocido'}</strong>. Las secciones de este rol se habilitarán en las próximas versiones del panel; mientras tanto, solo administradores pueden entrar.</p>
+      )}
+      <div className="cluster">
+        <Button onClick={() => void check()} loading={checking}>Comprobar de nuevo</Button>
+        <Button variant="outline" onClick={() => void signOut()}>Cerrar sesión</Button>
+      </div>
+    </Notice>
+  )
+}
+
 function Gate() {
-  const { state, signOut } = useAuth()
+  const { state } = useAuth()
   if (state.status === 'loading') return <Loader fullscreen label="Comprobando sesión…" />
   if (state.status === 'error') return <Notice icon={ShieldAlert} title="No se pudo conectar"><p className="adm-muted">{state.message}</p></Notice>
   if (state.status === 'signed-out') return <LoginPage notice={state.notice} />
   if (state.status === 'recovery') return <ResetPasswordPage email={state.session.user.email} />
-  if (!canEnterPanel(state.profile?.role)) {
-    return (
-      <Notice icon={ShieldAlert} title="Sin permisos de administrador">
-        <p className="adm-muted">Tu usuario ({state.session.user.email}) no tiene un rol con acceso al panel (<code>superadmin</code> o <code>admin</code>). Un superadministrador debe asignarlo desde Supabase (ver README, «Crear el usuario administrador»).</p>
-        <Button variant="outline" onClick={() => void signOut()}>Cerrar sesión</Button>
-      </Notice>
-    )
-  }
+  if (!canEnterPanel(state.profile?.role)) return <PendingAccess />
   return (
     <Routes>
       <Route path="cotizaciones/:id/imprimir" element={<P perm="cotizaciones.ver"><QuotationPrintPage /></P>} />

@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { Button, EmptyState, ErrorState, Modal, Skeleton, useToast } from '@/components/ui'
+import { Badge, Button, EmptyState, ErrorState, Modal, Skeleton, useToast } from '@/components/ui'
 import { formatDate } from '@/utils/format'
 import { AdminPage } from '../components/AdminPage'
 import { mutate, useQuery } from '../lib/data'
 import { useAuth } from '../auth/AuthProvider'
-import { canChangeRole, roleLabels, type RoleCode } from '../auth/roles'
+import { canChangeRole, isPendingRole, roleLabels, type RoleCode } from '../auth/roles'
 
 interface UserRow { id: string; email: string; full_name: string | null; role: RoleCode; created_at: string; last_sign_in_at: string | null }
 interface Role { code: RoleCode; name: string; description: string | null; is_internal: boolean }
@@ -38,13 +38,23 @@ export function UsersPage() {
   }
 
   const roleName = (code: string) => roles.data?.find((r) => r.code === code)?.name ?? roleLabels[code as RoleCode] ?? code
+  // Pendientes primero (los más recientes arriba); el resto por fecha de alta
+  const rows = [...(users.data ?? [])].sort((a, b) =>
+    Number(isPendingRole(b.role)) - Number(isPendingRole(a.role)) || (isPendingRole(a.role) ? b.created_at.localeCompare(a.created_at) : a.created_at.localeCompare(b.created_at)))
+  const pendingCount = rows.filter((u) => isPendingRole(u.role)).length
 
   return (
     <AdminPage title="Usuarios" description="Quién tiene acceso al sistema y con qué rol.">
       <aside className="adm-note">
-        <p><strong>Para añadir a alguien:</strong> Supabase → Authentication → Users → <em>Add user</em> (marca «Auto Confirm User»). Entra como «Sin acceso»; después asígnale aquí su rol.</p>
-        <p className="adm-muted">Por ahora solo <strong>Superadministrador</strong> y <strong>Administrador</strong> pueden entrar al panel. Los demás roles se activarán módulo a módulo en las próximas fases. Solo un superadministrador asigna o retira roles de administración, y nadie puede cambiar su propio rol.</p>
+        <p><strong>Cómo entra alguien nuevo:</strong> se registra en <code>/admin</code> → «Solicitar acceso» (o lo creas tú en Supabase → Authentication → Users). La cuenta queda <strong>pendiente de aprobación</strong> y no ve ningún dato hasta que le asignes un rol aquí.</p>
+        <p className="adm-muted">Por ahora solo <strong>Superadministrador</strong> y <strong>Administrador</strong> pueden entrar al panel; los demás roles se activarán módulo a módulo. Solo un superadministrador asigna o retira roles de administración, y nadie puede cambiar su propio rol.</p>
       </aside>
+
+      {pendingCount > 0 && (
+        <p className="adm-pending" role="status">
+          <strong>{pendingCount}</strong> {pendingCount === 1 ? 'cuenta espera tu aprobación' : 'cuentas esperan tu aprobación'}. Asigna un rol en la columna «Rol» para {pendingCount === 1 ? 'darle' : 'darles'} acceso; si no conoces a la persona, déjala pendiente.
+        </p>
+      )}
 
       {users.error ? <ErrorState message={users.error} onRetry={users.reload} /> : !users.data ? <Skeleton height={44} lines={4} /> : users.data.length === 0 ? (
         <EmptyState title="Sin usuarios" />
@@ -53,13 +63,14 @@ export function UsersPage() {
           <table className="adm-table">
             <thead><tr><th scope="col">Usuario</th><th scope="col">Rol</th><th scope="col">Último acceso</th><th scope="col">Alta</th></tr></thead>
             <tbody>
-              {users.data.map((u) => {
+              {rows.map((u) => {
                 const options = (roles.data ?? []).filter((r) => r.code === u.role || (me && canChangeRole(me, u, r.code)))
                 const editable = options.length > 1
                 return (
-                  <tr key={u.id}>
+                  <tr key={u.id} className={isPendingRole(u.role) ? 'is-pending' : undefined}>
                     <td data-label="Usuario">
                       <strong>{u.email}</strong>{u.id === me?.id && <small className="adm-muted"> (tú)</small>}
+                      {isPendingRole(u.role) && <> <Badge tone="warning">Pendiente</Badge></>}
                       {u.full_name && u.full_name !== u.email && <><br /><small className="adm-muted">{u.full_name}</small></>}
                     </td>
                     <td data-label="Rol">

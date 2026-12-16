@@ -130,5 +130,17 @@ ok('dashboard: rango invertido rechazado', !!(await as(U.owner, `select public.d
 ok('dashboard: desarrollador sin permiso', !!(await as(U.dev, `select public.dashboard_summary(current_date, current_date)`)).error)
 ok('dashboard: finanzas tiene permiso pero RLS oculta datos (0)', Number((await as(U.fin, `select public.dashboard_summary(current_date - 30, current_date) s`)).rows?.[0]?.s.income) === 0)
 
+// --- Registro abierto: una cuenta nueva entra pendiente y sin acceso a datos
+const NEWU = '00000000-0000-0000-0000-000000000009'
+await db.exec(`insert into auth.users (id, email, raw_user_meta_data) values ('${NEWU}', 'nuevo@x.com', '{"full_name":"Persona Nueva"}')`)
+const np = (await db.query(`select role, full_name from public.profiles where id=$1`, [NEWU])).rows[0]
+ok('registro: perfil creado como viewer con su nombre', np?.role === 'viewer' && np?.full_name === 'Persona Nueva')
+ok('registro: no ve clientes, solicitudes, cotizaciones ni finanzas',
+  (await as(NEWU, `select (select count(*) from public.clients) + (select count(*) from public.leads) + (select count(*) from public.quotations) + (select count(*) from public.transactions) n`)).rows[0].n == 0)
+ok('registro: solo ve su propio perfil', (await as(NEWU, `select count(*)::int n from public.profiles`)).rows[0].n === 1)
+ok('registro: no puede darse un rol', !!(await as(NEWU, `update public.profiles set role='admin' where id='${NEWU}'`)).error || (await role(NEWU)) === 'viewer')
+ok('registro: no puede pedir el dashboard ni la lista de usuarios', !!(await as(NEWU, `select public.dashboard_summary(current_date, current_date)`)).error && !!(await as(NEWU, `select * from public.admin_list_users()`)).error)
+ok('registro: superadmin le da acceso', !(await as(U.owner, `update public.profiles set role='comercial' where id='${NEWU}'`)).error && (await role(NEWU)) === 'comercial')
+
 console.log(fails ? `\n${fails} fallos` : '\nTodo correcto')
 process.exit(fails ? 1 : 0)

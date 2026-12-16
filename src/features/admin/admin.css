@@ -128,6 +128,10 @@
   .adm-note { display: grid; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius); background: var(--color-accent-soft); border: 1px solid var(--color-border); font-size: 0.92rem; }
 
   /* ---------- Usuarios ---------- */
+  .adm-pending { padding: var(--space-3) var(--space-4); border-radius: var(--radius); background: rgb(245 158 11 / 0.1); border: 1px solid rgb(245 158 11 / 0.3); color: #fde68a; }
+  .adm-table tr.is-pending td { background: rgb(245 158 11 / 0.05); }
+  .adm-auth__switch { text-align: center; font-size: 0.9rem; }
+  .adm-auth__switch .adm-linkbtn { color: var(--color-accent); }
   .adm-inline-select select { min-height: 38px; padding: 0 var(--space-3); border: 1px solid var(--color-border-strong); border-radius: var(--radius); background: var(--color-surface-2); color: var(--color-text); font: inherit; font-size: 0.9rem; }
   .adm-inline-select select:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
   .adm-deflist { display: grid; gap: var(--space-3); margin: 0; }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { canChangeRole, canEnterPanel, hasPermission } from './roles'
+import { canChangeRole, canEnterPanel, hasPermission, isPendingRole } from './roles'
 
 describe('canEnterPanel', () => {
   it('admite superadmin y admin', () => {
@@ -45,5 +45,15 @@ describe('canChangeRole (igual que el trigger guard_profile_role)', () => {
   })
   it('elegir el mismo rol no es un cambio', () => {
     expect(canChangeRole(superadmin, user, 'viewer')).toBe(false)
+  })
+})
+
+describe('isPendingRole', () => {
+  it('una cuenta nueva (viewer) o sin perfil está pendiente', () => {
+    expect(isPendingRole('viewer')).toBe(true)
+    expect(isPendingRole(null)).toBe(true)
+  })
+  it('con cualquier rol asignado ya no lo está', () => {
+    for (const r of ['superadmin', 'admin', 'comercial', 'cliente', 'staff']) expect(isPendingRole(r)).toBe(false)
   })
 })

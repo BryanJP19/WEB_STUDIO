@@ -20,6 +20,10 @@ interface AuthApi {
   signIn: (email: string, password: string) => Promise<string | null>
   signOut: () => Promise<void>
   requestPasswordReset: (email: string) => Promise<string | null>
+  /** Crea una cuenta sin acceso (rol «Sin acceso»); un administrador debe asignarle un rol */
+  signUp: (fullName: string, email: string, password: string) => Promise<{ error: string | null; needsConfirmation: boolean }>
+  /** Vuelve a leer rol y permisos (p. ej. tras ser aprobado) */
+  refresh: () => Promise<void>
   updatePassword: (password: string) => Promise<string | null>
 }
 
@@ -59,6 +63,8 @@ async function loadAccess(userId: string): Promise<{ profile: Profile | null; pe
 const authMessage = (message: string, status?: number) => {
   if (/invalid login/i.test(message)) return 'Correo o contraseña incorrectos.'
   if (/email not confirmed/i.test(message)) return 'Confirma tu correo antes de entrar.'
+  if (/already registered|already been registered|user already exists/i.test(message)) return 'Ya existe una cuenta con ese correo. Inicia sesión o recupera tu contraseña.'
+  if (/signups? not allowed|signup.*disabled/i.test(message)) return 'El registro de cuentas está desactivado. Pide acceso al administrador.'
   if (/same.*password|different from the old/i.test(message)) return 'La contraseña nueva debe ser distinta de la anterior.'
   if (/weak|pwned|leaked|compromised/i.test(message)) return 'Esa contraseña es débil o aparece en filtraciones conocidas. Elige otra.'
   if (status === 429 || /rate limit/i.test(message)) return 'Demasiados intentos. Espera unos minutos.'
@@ -114,6 +120,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (error && (error.status === 429 || /rate limit/i.test(error.message))) return authMessage(error.message, 429)
       if (error && !error.status) return 'No se pudo enviar el correo. Revisa tu conexión.'
       return null
+    },
+    async signUp(fullName, email, password) {
+      const sb = await getSupabase()
+      const { data, error } = await sb.auth.signUp({
+        email,
+        password,
+        options: { data: { full_name: fullName }, emailRedirectTo: `${window.location.origin}/admin` },
+      })
+      if (error) return { error: authMessage(error.message, error.status), needsConfirmation: false }
+      // Sin sesión = Supabase pide confirmar el correo (o el correo ya existía: no se revela)
+      return { error: null, needsConfirmation: !data.session }
+    },
+    async refresh() {
+      if (state.status !== 'signed-in') return
+      const access = await loadAccess(state.session.user.id).catch(() => null)
+      if (access) setState({ status: 'signed-in', session: state.session, ...access })
     },
     async updatePassword(password) {
       const sb = await getSupabase()

@@ -11,6 +11,7 @@ import { periodPresets, rangeError, readPeriod, type PeriodPreset } from '../lib
 import { activeProjectStatuses, leadSources, projectStatus } from '../lib/labels'
 import { activityActions, activityEntities, type ActivityLog } from '../lib/activity'
 import { useAuth } from '../auth/AuthProvider'
+import { isPendingRole } from '../auth/roles'
 
 interface Summary {
   income: number; expenses: number; sales: number
@@ -66,6 +67,8 @@ export function DashboardPage() {
   const summary = useQuery<Summary>((sb) => sb.rpc('dashboard_summary', { p_from: period.from, p_to: period.to }), [period.from, period.to])
   const projects = useQuery<Project[]>((sb) => sb.from('projects').select('id, name, status, due_date, clients(name)').in('status', activeProjectStatuses).order('due_date', { ascending: true, nullsFirst: false }).limit(8), [])
   const leads = useQuery<Lead[]>((sb) => sb.from('leads').select('id, name, source, created_at').eq('status', 'nuevo').order('created_at', { ascending: false }).limit(5), [])
+  const pendingUsers = useQuery<{ role: string }[]>((sb) => (can('usuarios.ver') ? sb.rpc('admin_list_users') : Promise.resolve({ data: [], error: null })), [])
+  const pendingCount = (pendingUsers.data ?? []).filter((u) => isPendingRole(u.role)).length
   const activity = useQuery<ActivityLog[]>((sb) => (can('auditoria.ver')
     ? sb.from('activity_logs').select('*').order('occurred_at', { ascending: false }).limit(6)
     : Promise.resolve({ data: [], error: null })), [])
@@ -78,6 +81,7 @@ export function DashboardPage() {
   const multiYear = (s?.monthly ?? []).some((m) => m.month.slice(0, 4) !== firstYear)
 
   const alerts = s ? [
+    pendingCount > 0 && { to: '/admin/usuarios', text: `${pendingCount} ${pendingCount === 1 ? 'cuenta nueva espera tu aprobación' : 'cuentas nuevas esperan tu aprobación'}` },
     n(s.late_projects) > 0 && { to: '/admin/proyectos', text: `${s.late_projects} ${n(s.late_projects) === 1 ? 'proyecto atrasado' : 'proyectos atrasados'}` },
     n(s.leads_pending) > 0 && { to: '/admin/solicitudes', text: `${s.leads_pending} ${n(s.leads_pending) === 1 ? 'solicitud sin atender' : 'solicitudes sin atender'}` },
     n(s.quotes_open) > 0 && { to: '/admin/cotizaciones', text: `${s.quotes_open} ${n(s.quotes_open) === 1 ? 'cotización enviada esperando respuesta' : 'cotizaciones enviadas esperando respuesta'}` },
