@@ -116,7 +116,7 @@ Prerender y SEO, rutas públicas, CTAs a WhatsApp (+1 809 405 0662), cotizador p
 | 2 | Alta | Un solo rol con acceso: imposible dar acceso a colaboradores sin darles todo, incluidas finanzas. | **Preparado** en esta fase (migración de roles/permisos). |
 | 3 | Media | Sin auditoría de quién cambió precios, pagos o roles (regla de negocio 6, 9 y 12). | **Preparado** (`activity_logs` con triggers). |
 | 4 | Media | Precios en dos sitios: `pricing.ts` (web y cotizador público) y tabla `services` (panel). Pueden divergir; la IA no debe usar ninguno de los dos sin un motor único. | Fase 3: motor de precios en la base (`price_quote()` RPC) consumido por panel e IA; el sitio público genera `pricing.ts` en el build desde la base o se valida en CI que coinciden. |
-| 5 | Media | Registro público de usuarios en Supabase Auth: el informe del 9 dic lo dejó **pendiente de desactivar**. No da acceso a datos, pero permite crear cuentas. | Desactivar en Authentication → Sign In / Providers (lo hace el propietario). |
+| 5 | Media | Registro público de usuarios en Supabase Auth: el informe del 9 dic lo dejó **pendiente de desactivar**. No da acceso a datos, pero permite crear cuentas. | **Decisión del propietario (16 dic): registro abierto con aprobación.** Las cuentas nuevas quedan pendientes, sin datos, hasta que un administrador les da rol. Requiere «Confirm email» activo. |
 | 6 | Media | Protección de contraseñas filtradas desactivada (aviso del analizador). | Activar en Authentication → Password security. |
 | 7 | Baja | `is_admin()` invocable vía `/rpc/is_admin` (aviso del analizador). Solo revela si el propio usuario es admin; las políticas RLS la necesitan. Intencionado. | Ninguna. Las nuevas `has_permission()`/`my_permissions()` siguen el mismo criterio. |
 | 8 | Baja | Spam de solicitudes con la clave anon (limitado por longitudes y honeypot). | Cuando se exponga el chat de IA público: Cloudflare Turnstile + límite por IP en la Edge Function. |
@@ -190,7 +190,7 @@ Se mantiene el orden del prompt con dos ajustes justificados:
 | Fase | Entrega | Criterio de aceptación verificable |
 |---|---|---|
 | **0** | Esta auditoría | Documento en `docs/` y pruebas en verde ✅ |
-| **1** | Roles/permisos/auditoría (**migración preparada**) · gestión de usuarios en el panel · menú según permisos · recuperación de contraseña · dashboard con filtros de fecha, gráficos y conversión | `npm run test:sql` cubre cada rol; un desarrollador no ve finanzas; cada cambio de precio/pago/rol aparece en la bitácora |
+| **1** | Roles/permisos/auditoría (**aplicada el 16 dic**; resto en `09-FASE-1.md`) · gestión de usuarios en el panel · menú según permisos · recuperación de contraseña · dashboard con filtros de fecha, gráficos y conversión | `npm run test:sql` cubre cada rol; un desarrollador no ve finanzas; cada cambio de precio/pago/rol aparece en la bitácora |
 | **2** | CRM: contactos, oportunidades (Kanban), actividades, etiquetas, conversión lead → cliente (RPC) | Convertir un lead no duplica cliente (prueba SQL); filtros y búsqueda |
 | **3** | Motor de precios único (RPC) + catálogo + cotizaciones con ITBIS, anticipo, aprobación de descuentos, enlace de aceptación del cliente, conversión a proyecto | El cotizador público, el panel y la IA dan el mismo total para la misma entrada |
 | **4** | Facturación interna + pagos + finanzas por documento | Registrar un pago crea exactamente un movimiento; anular no borra |
@@ -211,7 +211,7 @@ Creados en la Fase 0 / preparación de la Fase 1:
 | Archivo | Qué es |
 |---|---|
 | `docs/08-AUDITORIA-PLATAFORMA.md` | Este documento |
-| `supabase/migrations/20261216000000_roles_permisos_auditoria.sql` | Roles (7 + 2 heredados), permisos módulo×acción, matriz inicial, `has_permission`, `my_permissions`, `is_superadmin`, protección de cambios de rol, `activity_logs` con triggers. **No aplicada en la base real.** |
+| `supabase/migrations/20261216000000_roles_permisos_auditoria.sql` | Roles (7 + 2 heredados), permisos módulo×acción, matriz inicial, `has_permission`, `my_permissions`, `is_superadmin`, protección de cambios de rol, `activity_logs` con triggers. **Aplicada en la base real el 16 dic 2026** (versión `20261216181129`), después de desplegar el PR #7. |
 | `supabase/tests/rls.test.mjs` | 30 comprobaciones sobre PGlite: idempotencia, roles, escalada de privilegios, bitácora, anónimo, flujo de cotizaciones existente |
 | `src/features/admin/auth/roles.ts` (+ prueba) | Quién entra al panel (`superadmin`, `admin`) |
 | `src/features/admin/AdminApp.tsx`, `auth/AuthProvider.tsx` | Aceptan `superadmin` (imprescindible: la migración convierte al admin actual en superadmin) |

@@ -15,7 +15,9 @@ En **SQL Editor**, ejecuta en este orden:
 2. `supabase/migrations/20261210000000_guardar_cotizacion.sql` — función que guarda una cotización y sus partidas en una sola transacción (el editor de cotizaciones la necesita).
 3. `supabase/migrations/20261211000000_endurecer_seguridad.sql` — ajustes del analizador de Supabase: `search_path` fijo, funciones internas no invocables desde la API, políticas más eficientes.
 4. `supabase/migrations/20261216000000_roles_permisos_auditoria.sql` — roles y permisos por módulo, protección de cambios de rol y bitácora `activity_logs`. Convierte al `admin` actual en `superadmin`. Despliega antes el código que acepta ese rol.
-5. `supabase/seed.sql` — configuración inicial, catálogo de servicios y plantillas (precios iniciales = `src/config/pricing.ts`).
+5. `supabase/migrations/20261217000000_fase1_usuarios_dashboard.sql` — lista de usuarios para el panel, fechas de envío y aceptación de cotizaciones y resumen del dashboard.
+6. `supabase/migrations/20261218000000_fase2_crm.sql` — CRM: contactos, etiquetas, oportunidades, seguimientos, conversión de solicitudes sin duplicar y permisos del CRM por rol.
+7. `supabase/seed.sql` — configuración inicial, catálogo de servicios y plantillas (precios iniciales = `src/config/pricing.ts`).
 
 Con la CLI (`supabase link` + `supabase db push`) el resultado es el mismo.
 
@@ -24,13 +26,14 @@ Con la CLI (`supabase link` + `supabase db push`) el resultado es el mismo.
 ## 3. Autenticación
 
 1. **Authentication → Providers → Email**: activo.
-2. **Authentication → Sign In / Providers → «Allow new users to sign up»: DESACTIVADO.** El panel no tiene registro; los usuarios los crea el administrador.
-3. **Authentication → URL Configuration**: `Site URL` = URL de producción (p. ej. `https://web-studio-pied-six.vercel.app`).
+2. **Authentication → Sign In / Providers → «Allow new users to sign up»: ACTIVADO**, con **«Confirm email» activado**. Cualquiera puede crear una cuenta desde `/admin` → «Solicitar acceso», pero nace con rol `viewer` (*pendiente de aprobación*): RLS no le deja ver ningún dato y el panel le muestra que espera aprobación. El administrador le asigna un rol en `/admin/usuarios`. La confirmación de correo evita cuentas con correos ajenos. Si aparecen registros basura, activa la CAPTCHA de Supabase (Attack Protection).
+3. **Authentication → URL Configuration**: `Site URL` = URL de producción (p. ej. `https://web-studio-pied-six.vercel.app`) y, en **Redirect URLs**, añade `https://web-studio-pied-six.vercel.app/admin/restablecer` y `https://web-studio-pied-six.vercel.app/admin` (y sus equivalentes en `http://localhost:5173` para desarrollo). Sin esto, los correos de recuperación y de confirmación de cuenta no vuelven al panel.
+4. **Authentication → Password security**: activa la protección contra contraseñas filtradas.
 
 ## 4. Crear el usuario administrador
 
 1. **Authentication → Users → Add user → Create new user** (correo + contraseña fuerte, marca «Auto Confirm User»).
-2. El trigger `on_auth_user_created` le crea un perfil con rol `viewer` (sin acceso).
+2. El trigger `on_auth_user_created` le crea un perfil con rol `viewer` (pendiente de aprobación, sin acceso).
 3. Promuévelo en **SQL Editor** (cambia el correo):
 
 ```sql
@@ -38,7 +41,7 @@ update public.profiles set role = 'superadmin'
 where id = (select id from auth.users where email = 'tu-correo@ejemplo.com');
 ```
 
-Solo un admin puede cambiar roles: un usuario no puede promoverse a sí mismo (lo impide RLS).
+Solo un administrador puede cambiar roles (y solo un superadministrador asigna roles de administración); nadie puede cambiar su propio rol. Lo impiden RLS y el trigger `guard_profile_role`.
 
 ## 5. Variables de entorno
 
