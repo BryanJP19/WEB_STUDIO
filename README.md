@@ -36,6 +36,7 @@ npm run dev
 | `npm run preview` | Sirve `dist/` para revisarlo antes de publicar |
 | `npm run check` | TypeScript + ESLint + pruebas (Vitest) |
 | `npm run typecheck` / `lint` / `test` | Cada verificación por separado |
+| `npm run test:sql` | Migraciones y políticas RLS sobre PostgreSQL en memoria (PGlite) |
 
 Sin variables de entorno el sitio funciona completo: los formularios terminan en WhatsApp y `/admin` muestra «Backend no configurado».
 
@@ -55,12 +56,12 @@ Ver `.env.example`. Todas las `VITE_*` son públicas (van al navegador).
 Resumen (detalle en [`docs/SUPABASE.md`](docs/SUPABASE.md)):
 
 1. Crea un proyecto en Supabase (plan gratuito).
-2. En **SQL Editor** ejecuta, en orden, `supabase/migrations/20261209000000_esquema_inicial.sql`, `supabase/migrations/20261210000000_guardar_cotizacion.sql`, `supabase/migrations/20261211000000_endurecer_seguridad.sql` y después `supabase/seed.sql`.
+2. En **SQL Editor** ejecuta, en orden, `supabase/migrations/20261209000000_esquema_inicial.sql`, `supabase/migrations/20261210000000_guardar_cotizacion.sql`, `supabase/migrations/20261211000000_endurecer_seguridad.sql`, `supabase/migrations/20261216000000_roles_permisos_auditoria.sql` y después `supabase/seed.sql`.
 3. **Authentication**: desactiva el registro público de usuarios.
 4. **Crear el usuario administrador**: Authentication → Users → *Add user*, y luego en SQL Editor:
 
    ```sql
-   update public.profiles set role = 'admin'
+   update public.profiles set role = 'superadmin'
    where id = (select id from auth.users where email = 'tu-correo@ejemplo.com');
    ```
 
@@ -102,6 +103,7 @@ El proyecto ya está preparado (`vercel.json`: framework Vite, URLs limpias, ree
 | [`docs/05-PRUEBAS.md`](docs/05-PRUEBAS.md) | Pruebas automáticas y lista manual |
 | [`docs/06-PENDIENTES.md`](docs/06-PENDIENTES.md) | Pendientes y próximas versiones |
 | [`docs/07-INFORME-CALIDAD.md`](docs/07-INFORME-CALIDAD.md) | Revisión de calidad: problemas, correcciones y pendientes |
+| [`docs/08-AUDITORIA-PLATAFORMA.md`](docs/08-AUDITORIA-PLATAFORMA.md) | Auditoría y plan para la plataforma WEB STUDIO (CRM, ERP, facturación, portal, IA) |
 
 ## Demos para prospectos
 

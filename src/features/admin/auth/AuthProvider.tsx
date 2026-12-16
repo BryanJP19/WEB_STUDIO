@@ -1,8 +1,9 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { getSupabase } from '@/services/supabase'
+import type { RoleCode } from './roles'
 
-export interface Profile { id: string; full_name: string | null; role: 'admin' | 'staff' | 'viewer' }
+export interface Profile { id: string; full_name: string | null; role: RoleCode }
 
 type AuthState =
   | { status: 'loading' }

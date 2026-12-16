@@ -6,6 +6,7 @@ import { isSupabaseConfigured } from '@/config/env'
 import { applyHead } from '@/seo/head'
 import { AuthProvider, useAuth } from './auth/AuthProvider'
 import { LoginPage } from './auth/LoginPage'
+import { canEnterPanel } from './auth/roles'
 import { AdminLayout } from './AdminLayout'
 import { DashboardPage } from './pages/DashboardPage'
 import { LeadsPage } from './pages/LeadsPage'
@@ -35,10 +36,10 @@ function Gate() {
   if (state.status === 'loading') return <Loader fullscreen label="Comprobando sesión…" />
   if (state.status === 'error') return <Notice icon={ShieldAlert} title="No se pudo conectar"><p className="adm-muted">{state.message}</p></Notice>
   if (state.status === 'signed-out') return <LoginPage />
-  if (state.profile?.role !== 'admin') {
+  if (!canEnterPanel(state.profile?.role)) {
     return (
       <Notice icon={ShieldAlert} title="Sin permisos de administrador">
-        <p className="adm-muted">Tu usuario ({state.session.user.email}) no tiene rol <code>admin</code>. Un administrador debe asignarlo desde Supabase (ver README, «Crear el usuario administrador»).</p>
+        <p className="adm-muted">Tu usuario ({state.session.user.email}) no tiene un rol con acceso al panel (<code>superadmin</code> o <code>admin</code>). Un superadministrador debe asignarlo desde Supabase (ver README, «Crear el usuario administrador»).</p>
         <Button variant="outline" onClick={() => void signOut()}>Cerrar sesión</Button>
       </Notice>
     )
