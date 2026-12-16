@@ -38,7 +38,7 @@ Fecha: 16 dic 2026. Continúa `08-AUDITORIA-PLATAFORMA.md`.
 
 ## Acciones del propietario en Supabase (Authentication)
 
-1. **URL Configuration → Redirect URLs**: añadir `https://web-studio-pied-six.vercel.app/admin/restablecer`. Sin esto el correo de recuperación no vuelve al panel.
+1. **URL Configuration → Redirect URLs**: añadir `https://web-studio-pied-six.vercel.app/admin/restablecer` y `https://web-studio-pied-six.vercel.app/admin`. Sin esto, los correos de recuperación y de confirmación de cuenta no vuelven al panel.
 2. **Sign In / Providers**: dejar el registro **activado** y comprobar que **«Confirm email»** está activado.
 3. **Password security**: activar la protección contra contraseñas filtradas.
 

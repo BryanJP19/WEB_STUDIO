@@ -26,7 +26,7 @@ Con la CLI (`supabase link` + `supabase db push`) el resultado es el mismo.
 
 1. **Authentication → Providers → Email**: activo.
 2. **Authentication → Sign In / Providers → «Allow new users to sign up»: ACTIVADO**, con **«Confirm email» activado**. Cualquiera puede crear una cuenta desde `/admin` → «Solicitar acceso», pero nace con rol `viewer` (*pendiente de aprobación*): RLS no le deja ver ningún dato y el panel le muestra que espera aprobación. El administrador le asigna un rol en `/admin/usuarios`. La confirmación de correo evita cuentas con correos ajenos. Si aparecen registros basura, activa la CAPTCHA de Supabase (Attack Protection).
-3. **Authentication → URL Configuration**: `Site URL` = URL de producción (p. ej. `https://web-studio-pied-six.vercel.app`) y, en **Redirect URLs**, añade `https://web-studio-pied-six.vercel.app/admin/restablecer` (y `http://localhost:5173/admin/restablecer` para desarrollo). Sin esto, el enlace de «¿Olvidaste tu contraseña?» no vuelve al panel.
+3. **Authentication → URL Configuration**: `Site URL` = URL de producción (p. ej. `https://web-studio-pied-six.vercel.app`) y, en **Redirect URLs**, añade `https://web-studio-pied-six.vercel.app/admin/restablecer` y `https://web-studio-pied-six.vercel.app/admin` (y sus equivalentes en `http://localhost:5173` para desarrollo). Sin esto, los correos de recuperación y de confirmación de cuenta no vuelven al panel.
 4. **Authentication → Password security**: activa la protección contra contraseñas filtradas.
 
 ## 4. Crear el usuario administrador
