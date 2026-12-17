@@ -19,6 +19,7 @@ import NotFoundPage from '@/pages/NotFoundPage'
 const TemplateDemoPage = lazy(() => import('@/pages/templates/TemplateDemoPage'))
 const AdminApp = lazy(() => import('@/features/admin/AdminApp'))
 const PublicQuotePage = lazy(() => import('@/pages/quote/PublicQuotePage'))
+const PortalApp = lazy(() => import('@/features/portal/PortalApp'))
 
 export function AppRoutes() {
   return (
@@ -39,6 +40,7 @@ export function AppRoutes() {
       </Route>
       <Route path="plantillas/:id" element={<Suspense fallback={<Loader fullscreen />}><TemplateDemoPage /></Suspense>} />
       <Route path="cotizacion/:token" element={<Suspense fallback={<Loader fullscreen label="Cargando cotización…" />}><PublicQuotePage /></Suspense>} />
+      <Route path="portal/*" element={<Suspense fallback={<Loader fullscreen label="Cargando portal…" />}><PortalApp /></Suspense>} />
       <Route path="admin/*" element={<Suspense fallback={<Loader fullscreen label="Cargando panel…" />}><AdminApp /></Suspense>} />
     </Routes>
   )

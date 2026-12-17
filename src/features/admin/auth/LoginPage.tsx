@@ -23,7 +23,25 @@ type LoginValues = z.infer<typeof loginSchema>
 type ResetValues = z.infer<typeof resetSchema>
 type SignUpValues = z.infer<typeof signUpSchema>
 
-function LoginForm({ notice, onForgot, onSignUp }: { notice?: string; onForgot: () => void; onSignUp: () => void }) {
+/** El mismo acceso sirve al panel del equipo y al portal de clientes; cambian textos y destino */
+export type AuthArea = 'panel' | 'portal'
+const areaText = {
+  panel: {
+    accent: '| Panel', home: '/admin', title: 'Panel privado', subtitle: 'Acceso solo para el equipo de Web Studio.',
+    signupPrompt: '¿Trabajas con nosotros y no tienes cuenta?', signupLink: 'Solicitar acceso', signupTitle: 'Solicitar acceso',
+    signupHelp: 'Crea tu cuenta. No podrás ver nada hasta que el administrador te asigne un rol.',
+    signupDone: 'Después de confirmarla, el administrador debe aprobar tu acceso; te avisará cuando esté listo.',
+  },
+  portal: {
+    accent: '| Clientes', home: '/portal', title: 'Portal de clientes', subtitle: 'Consulta tus proyectos, cotizaciones y facturas.',
+    signupPrompt: '¿Primera vez aquí?', signupLink: 'Crear mi cuenta', signupTitle: 'Crear cuenta de cliente',
+    signupHelp: 'Usa el mismo correo con el que trabajamos contigo. Activaremos tu acceso y te avisaremos.',
+    signupDone: 'Después de confirmarla, activaremos tu acceso a tu información y te avisaremos.',
+  },
+} as const
+
+function LoginForm({ area, notice, onForgot, onSignUp }: { area: AuthArea; notice?: string; onForgot: () => void; onSignUp: () => void }) {
+  const t = areaText[area]
   const { signIn } = useAuth()
   const [error, setError] = useState<string | null>(null)
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<LoginValues>({ resolver: zodResolver(loginSchema), defaultValues: { email: '', password: '' } })
@@ -36,22 +54,23 @@ function LoginForm({ notice, onForgot, onSignUp }: { notice?: string; onForgot: 
 
   return (
     <form className="adm-auth__card" onSubmit={handleSubmit(onSubmit)} noValidate>
-      <Logo name={site.owner} accent="| Panel" to="/admin" />
+      <Logo name={site.owner} accent={t.accent} to={t.home} />
       <div>
-        <h1><LockKeyhole size={20} aria-hidden="true" /> Panel privado</h1>
-        <p className="adm-muted">Acceso solo para el equipo de Web Studio.</p>
+        <h1><LockKeyhole size={20} aria-hidden="true" /> {t.title}</h1>
+        <p className="adm-muted">{t.subtitle}</p>
       </div>
       {(error ?? notice) && <p className="adm-alert" role="alert">{error ?? notice}</p>}
       <Input label="Correo" type="email" autoComplete="username" required error={errors.email?.message} {...register('email')} />
       <Input label="Contraseña" type="password" autoComplete="current-password" required error={errors.password?.message} {...register('password')} />
       <Button type="submit" block loading={isSubmitting}>Entrar</Button>
       <button type="button" className="adm-linkbtn adm-auth__alt" onClick={onForgot}>¿Olvidaste tu contraseña?</button>
-      <p className="adm-auth__switch adm-muted">¿Trabajas con nosotros y no tienes cuenta? <button type="button" className="adm-linkbtn" onClick={onSignUp}>Solicitar acceso</button></p>
+      <p className="adm-auth__switch adm-muted">{t.signupPrompt} <button type="button" className="adm-linkbtn" onClick={onSignUp}>{t.signupLink}</button></p>
     </form>
   )
 }
 
-function SignUpForm({ onBack }: { onBack: () => void }) {
+function SignUpForm({ area, onBack }: { area: AuthArea; onBack: () => void }) {
+  const t = areaText[area]
   const { signUp } = useAuth()
   const [error, setError] = useState<string | null>(null)
   const [sentTo, setSentTo] = useState<string | null>(null)
@@ -59,7 +78,7 @@ function SignUpForm({ onBack }: { onBack: () => void }) {
 
   const onSubmit = async (v: SignUpValues) => {
     setError(null)
-    const r = await signUp(v.fullName, v.email, v.password)
+    const r = await signUp(v.fullName, v.email, v.password, t.home)
     if (r.error) setError(r.error)
     else if (r.needsConfirmation) setSentTo(v.email)
     // Si no hace falta confirmar, la sesión se abre sola y se muestra «pendiente de aprobación»
@@ -67,15 +86,15 @@ function SignUpForm({ onBack }: { onBack: () => void }) {
 
   return (
     <form className="adm-auth__card" onSubmit={handleSubmit(onSubmit)} noValidate>
-      <Logo name={site.owner} accent="| Panel" to="/admin" />
+      <Logo name={site.owner} accent={t.accent} to={t.home} />
       <div>
-        <h1><UserPlus size={20} aria-hidden="true" /> Solicitar acceso</h1>
-        <p className="adm-muted">Crea tu cuenta. No podrás ver nada hasta que el administrador te asigne un rol.</p>
+        <h1><UserPlus size={20} aria-hidden="true" /> {t.signupTitle}</h1>
+        <p className="adm-muted">{t.signupHelp}</p>
       </div>
       {error && <p className="adm-alert" role="alert">{error}</p>}
       {sentTo ? (
         <p className="adm-note" role="status">
-          Te enviamos un correo a <strong>{sentTo}</strong> para confirmar la cuenta. Después de confirmarla, el administrador debe aprobar tu acceso; te avisará cuando esté listo.
+          Te enviamos un correo a <strong>{sentTo}</strong> para confirmar la cuenta. {t.signupDone}
         </p>
       ) : (
         <>
@@ -91,7 +110,8 @@ function SignUpForm({ onBack }: { onBack: () => void }) {
   )
 }
 
-function ForgotForm({ onBack }: { onBack: () => void }) {
+function ForgotForm({ area, onBack }: { area: AuthArea; onBack: () => void }) {
+  const t = areaText[area]
   const { requestPasswordReset } = useAuth()
   const [error, setError] = useState<string | null>(null)
   const [sentTo, setSentTo] = useState<string | null>(null)
@@ -106,7 +126,7 @@ function ForgotForm({ onBack }: { onBack: () => void }) {
 
   return (
     <form className="adm-auth__card" onSubmit={handleSubmit(onSubmit)} noValidate>
-      <Logo name={site.owner} accent="| Panel" to="/admin" />
+      <Logo name={site.owner} accent={t.accent} to={t.home} />
       <div>
         <h1><KeyRound size={20} aria-hidden="true" /> Recuperar contraseña</h1>
         <p className="adm-muted">Te enviaremos un enlace para crear una contraseña nueva.</p>
@@ -127,13 +147,13 @@ function ForgotForm({ onBack }: { onBack: () => void }) {
   )
 }
 
-export function LoginPage({ notice }: { notice?: string }) {
+export function LoginPage({ notice, area = 'panel' }: { notice?: string; area?: AuthArea }) {
   const [mode, setMode] = useState<'login' | 'forgot' | 'signup'>('login')
   return (
     <main className="adm-auth">
-      {mode === 'login' && <LoginForm notice={notice} onForgot={() => setMode('forgot')} onSignUp={() => setMode('signup')} />}
-      {mode === 'forgot' && <ForgotForm onBack={() => setMode('login')} />}
-      {mode === 'signup' && <SignUpForm onBack={() => setMode('login')} />}
+      {mode === 'login' && <LoginForm area={area} notice={notice} onForgot={() => setMode('forgot')} onSignUp={() => setMode('signup')} />}
+      {mode === 'forgot' && <ForgotForm area={area} onBack={() => setMode('login')} />}
+      {mode === 'signup' && <SignUpForm area={area} onBack={() => setMode('login')} />}
     </main>
   )
 }

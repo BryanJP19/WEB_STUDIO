@@ -45,7 +45,7 @@ const urls = prerenderPaths
   .map((p) => `  <url><loc>${site.url}${p === '/' ? '/' : p}</loc><lastmod>${today}</lastmod><priority>${p === '/' ? '1.0' : p.split('/').length > 2 ? '0.7' : '0.8'}</priority></url>`)
   .join('\n')
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`)
-write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /demo/\nDisallow: /cotizacion/\nDisallow: /plantillas/\nAllow: /plantillas$\n\nSitemap: ${site.url}/sitemap.xml\n`)
+write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /portal\nDisallow: /demo/\nDisallow: /cotizacion/\nDisallow: /plantillas/\nAllow: /plantillas$\n\nSitemap: ${site.url}/sitemap.xml\n`)
 
 rmSync(ssrDir, { recursive: true, force: true })
 console.log(`✓ ${prerenderPaths.length} rutas prerenderizadas + 404.html + app.html + sitemap.xml`)

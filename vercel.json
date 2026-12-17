@@ -8,6 +8,8 @@
   "rewrites": [
     { "source": "/admin", "destination": "/app" },
     { "source": "/admin/:path*", "destination": "/app" },
+    { "source": "/portal", "destination": "/app" },
+    { "source": "/portal/:path*", "destination": "/app" },
     { "source": "/plantillas/:id", "destination": "/app" },
     { "source": "/cotizacion/:token", "destination": "/app" }
   ],
@@ -32,6 +34,14 @@
     },
     {
       "source": "/admin/:path*",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
+      "source": "/portal",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
+      "source": "/portal/:path*",
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
     },
     {

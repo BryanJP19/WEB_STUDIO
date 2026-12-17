@@ -63,6 +63,17 @@ La prueba SQL fija la zona horaria de República Dominicana. Así las fechas «v
 
 ## Despliegue
 
+**Estado: aplicada en `web-studio` el 16 dic 2026** (versión `20261217004126`), igual al archivo del repo. El PR #12 se mergeó unos dos minutos antes de aplicarla; desde la aplicación código y base coinciden.
+
+Prueba en producción dentro de una transacción revertida, con un desarrollador temporal:
+- `projects.agreed_amount` ya no existe; el administrador crea un proyecto con 50 000 en `project_financials`.
+- El desarrollador ve 1 de 2 proyectos (el suyo), 0 montos (saldo 0 en `project_balances`) y 0 movimientos.
+- No crea tareas en proyectos ajenos, no gestiona el equipo y no elimina tareas.
+- Completar una tarea marca `done` y escribe la bitácora; el cambio de estado también queda registrado.
+- Su dashboard muestra ingresos 0 y por cobrar 0; el avance del proyecto es 100 %.
+
+Avisos de Supabase: sin nada nuevo que corregir. Las funciones SECURITY DEFINER nuevas validan permisos dentro, y ya no hay dos políticas de lectura en `projects`.
+
 1. Aplicar `20261221000000_fase5_proyectos.sql` y **mergear el PR justo después**.
    - La migración copia los montos a `project_financials` y elimina `projects.agreed_amount`.
    - Entre ambos pasos, el formulario de proyectos del código anterior no podría guardar.

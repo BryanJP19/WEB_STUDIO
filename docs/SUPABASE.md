@@ -20,7 +20,8 @@ En **SQL Editor**, ejecuta en este orden:
 7. `supabase/migrations/20261219000000_fase3_cotizaciones.sql` — catálogo con costos e ITBIS, historial de precios, cotizaciones con ITBIS, anticipo, autorización de descuentos, enlace público para que el cliente acepte y conversión en proyecto.
 8. `supabase/migrations/20261220000000_fase4_facturacion.sql` — facturas (borrador, emitida, anulada) con pagos vinculados a `transactions`, saldo y vencimiento calculados, anulación de movimientos en vez de borrado, permisos de finanzas y facturación.
 9. `supabase/migrations/20261221000000_fase5_proyectos.sql` — equipo por proyecto, monto acordado en `project_financials` (solo quien ve dinero), tareas con estado, prioridad, responsable y vencimiento, avance por proyecto, acceso del desarrollador solo a sus proyectos.
-10. `supabase/seed.sql` — configuración inicial, catálogo de servicios y plantillas (precios iniciales = `src/config/pricing.ts`).
+10. `supabase/migrations/20261222000000_fase6_portal.sql` — portal del cliente: vínculo cuenta → cliente (`profiles.client_id`), solo administradores lo cambian; funciones `portal_*` que devuelven al cliente únicamente lo suyo, sin acceso a tablas.
+11. `supabase/seed.sql` — configuración inicial, catálogo de servicios y plantillas (precios iniciales = `src/config/pricing.ts`).
 
 Con la CLI (`supabase link` + `supabase db push`) el resultado es el mismo.
 
@@ -30,7 +31,7 @@ Con la CLI (`supabase link` + `supabase db push`) el resultado es el mismo.
 
 1. **Authentication → Providers → Email**: activo.
 2. **Authentication → Sign In / Providers → «Allow new users to sign up»: ACTIVADO**, con **«Confirm email» activado**. Cualquiera puede crear una cuenta desde `/admin` → «Solicitar acceso», pero nace con rol `viewer` (*pendiente de aprobación*): RLS no le deja ver ningún dato y el panel le muestra que espera aprobación. El administrador le asigna un rol en `/admin/usuarios`. La confirmación de correo evita cuentas con correos ajenos. Si aparecen registros basura, activa la CAPTCHA de Supabase (Attack Protection).
-3. **Authentication → URL Configuration**: `Site URL` = URL de producción (p. ej. `https://web-studio-pied-six.vercel.app`) y, en **Redirect URLs**, añade `https://web-studio-pied-six.vercel.app/admin/restablecer` y `https://web-studio-pied-six.vercel.app/admin` (y sus equivalentes en `http://localhost:5173` para desarrollo). Sin esto, los correos de recuperación y de confirmación de cuenta no vuelven al panel.
+3. **Authentication → URL Configuration**: `Site URL` = URL de producción (p. ej. `https://web-studio-pied-six.vercel.app`) y, en **Redirect URLs**, añade `https://web-studio-pied-six.vercel.app/admin/restablecer` `https://web-studio-pied-six.vercel.app/admin` y `https://web-studio-pied-six.vercel.app/portal` (y sus equivalentes en `http://localhost:5173` para desarrollo). Sin esto, los correos de recuperación y de confirmación de cuenta no vuelven al panel ni al portal de clientes.
 4. **Authentication → Password security**: activa la protección contra contraseñas filtradas.
 
 ## 4. Crear el usuario administrador
