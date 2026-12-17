@@ -96,7 +96,15 @@ export const invoiceKinds: Record<string, string> = { manual: 'Manual', total: '
 /** Sugerencias (la categoría es texto libre) */
 export const expenseCategories = ['hosting', 'dominios', 'herramientas', 'publicidad', 'subcontratación', 'equipo', 'transporte', 'impuestos', 'otros']
 export const incomeCategories = ['proyecto', 'mantenimiento', 'hosting', 'otros']
-export const leadSources: Record<string, string> = { contacto: 'Formulario de contacto', cotizador: 'Cotizador', plantilla: 'Plantilla' }
+export const leadSources: Record<string, string> = { contacto: 'Formulario de contacto', cotizador: 'Cotizador', plantilla: 'Plantilla', whatsapp: 'WhatsApp' }
 
 export const toOptions = (map: LabelMap | Record<string, string>) =>
   Object.entries(map).map(([value, v]) => ({ value, label: typeof v === 'string' ? v : v.label }))
+
+// WhatsApp (fase 8)
+export const waConversationStatus: LabelMap = { abierta: { label: 'Abierta', tone: 'accent' }, cerrada: { label: 'Cerrada', tone: 'neutral' } }
+export const waMessageStatus: Record<string, string> = { recibido: 'Recibido', pendiente: 'Enviando…', enviado: 'Enviado', entregado: 'Entregado', leido: 'Leído', fallido: 'No se envió' }
+export const waKinds: Record<string, string> = {
+  texto: 'Texto', imagen: 'Imagen', audio: 'Audio', video: 'Video', documento: 'Documento', sticker: 'Sticker',
+  ubicacion: 'Ubicación', contacto: 'Contacto', reaccion: 'Reacción', boton: 'Botón', plantilla: 'Plantilla', otro: 'Mensaje',
+}
