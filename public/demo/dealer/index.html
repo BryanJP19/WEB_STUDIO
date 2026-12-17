@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Dealer de vehículos | Demo</title>
+<meta name="description" content="Demo de sitio web para dealer de vehículos, por Bryan Jiménez Web Studio." />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><text y='52' font-size='52'>🚗</text></svg>" />
+<!--
+  DEMO PERSONALIZABLE POR ENLACE
+  Parámetros (todos opcionales):
+    nombre  = Nombre del dealer           (ej. Auto Import Los Prados)
+    tel     = WhatsApp del dealer         (solo números, con código de país: 18095551234)
+    ciudad  = Ciudad o sector             (ej. Santo Domingo Este)
+    dir     = Dirección (para el mapa)    (ej. Av. Charles de Gaulle 10, Santo Domingo Este)
+    color   = Color principal sin #       (ej. dc2626)
+  Ejemplo: /demo/dealer?nombre=Auto%20Import%20Los%20Prados&tel=18095551234&ciudad=Santo%20Domingo%20Este
+  Para crear enlaces fácilmente usa /demo/crear (tipo: Dealer de vehículos)
+-->
+<style>
+  :root { --c: #d62828; --c-dark: #9b1c1c; --ink: #0f172a; --muted: #5b6b7f; --bg: #f5f6f8; --card: #fff; --line: #e4e7ec; --r: 16px; }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+  body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  button, input, select { font: inherit; }
+  .wrap { width: min(1160px, 100% - 2rem); margin-inline: auto; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 48px; padding: .7rem 1.3rem; border-radius: 12px; font-weight: 700; border: 2px solid transparent; cursor: pointer; transition: transform .2s, box-shadow .2s; }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(15, 23, 42, .14); }
+  .btn--main { background: var(--c); color: #fff; }
+  .btn--soft { background: #fff; border-color: var(--line); color: var(--ink); }
+  .btn--ghost { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .35); color: #fff; }
+  .btn svg { width: 20px; height: 20px; flex: none; }
+
+  /* Barra de demo (la ve el dueño del dealer) */
+  .demo-bar { position: relative; z-index: 60; background: #000; color: #e2e8f0; font-size: .9rem; }
+  .demo-bar .wrap { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center; justify-content: center; padding: .55rem 0; text-align: center; }
+  .demo-bar a { color: #fcd34d; font-weight: 700; text-decoration: underline; }
+
+  header { position: sticky; top: 0; z-index: 50; background: rgba(15, 23, 42, .96); backdrop-filter: blur(10px); color: #fff; }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 1rem; }
+  .logo { display: flex; align-items: center; gap: .6rem; font-weight: 800; letter-spacing: -.01em; min-width: 0; }
+  .logo__mark { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 10px; background: var(--c); color: #fff; font-size: .95rem; }
+  .logo__name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  nav { display: none; gap: 1.5rem; color: #cbd5e1; font-weight: 600; font-size: .95rem; }
+  nav a:hover { color: #fff; }
+  header .btn { min-height: 42px; padding: .5rem 1rem; flex: none; }
+  @media (min-width: 900px) { nav { display: flex; } }
+
+  .hero { position: relative; overflow: hidden; padding: 4.5rem 0 4rem; color: #fff; background: radial-gradient(800px 420px at 90% 10%, color-mix(in srgb, var(--c) 45%, transparent), transparent 70%), linear-gradient(160deg, #0f172a, #1e293b 70%); }
+  .hero .wrap { display: grid; gap: 2.5rem; align-items: center; }
+  .eyebrow { display: inline-block; padding: .3rem .9rem; border-radius: 999px; background: color-mix(in srgb, var(--c) 14%, #fff); color: var(--c-dark); font-weight: 700; font-size: .85rem; }
+  .hero .eyebrow { background: rgba(255, 255, 255, .12); color: #fff; }
+  .hero h1 { margin: 1rem 0; font-size: clamp(2.1rem, 6vw, 3.5rem); line-height: 1.06; letter-spacing: -.03em; }
+  .hero h1 span { color: color-mix(in srgb, var(--c) 70%, #fff); }
+  .hero p { color: #cbd5e1; font-size: 1.1rem; max-width: 54ch; }
+  .hero__cta { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.8rem; }
+  .trust { display: flex; flex-wrap: wrap; gap: .6rem 1.4rem; margin-top: 1.8rem; color: #cbd5e1; font-size: .92rem; font-weight: 600; }
+  .trust span::before { content: '✓'; margin-right: .4rem; color: color-mix(in srgb, var(--c) 70%, #fff); font-weight: 800; }
+  .hero__art { position: relative; padding: 1.5rem; border-radius: 28px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); }
+  .hero__art svg { width: 100%; height: auto; display: block; }
+  .hero__stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; margin-top: 1rem; }
+  .hero__stats div { padding: .7rem; border-radius: 12px; background: rgba(255, 255, 255, .08); text-align: center; }
+  .hero__stats b { display: block; font-size: 1.3rem; }
+  .hero__stats span { font-size: .8rem; color: #cbd5e1; }
+  @media (min-width: 900px) { .hero .wrap { grid-template-columns: 1.15fr 1fr; } }
+
+  section { padding: 4.5rem 0; }
+  .head { max-width: 660px; margin-bottom: 2rem; }
+  .head h2 { font-size: clamp(1.7rem, 4.5vw, 2.4rem); line-height: 1.15; letter-spacing: -.02em; margin-top: .6rem; }
+  .head p { color: var(--muted); margin-top: .6rem; }
+  .note { display: inline-block; margin-top: 1rem; padding: .5rem .9rem; border-radius: 10px; background: #fff7ed; color: #9a3412; font-size: .9rem; }
+
+  .filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.5rem; }
+  .chip { min-height: 42px; padding: .4rem 1rem; border-radius: 999px; border: 1px solid var(--line); background: #fff; font-weight: 700; color: var(--muted); cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .grid { display: grid; gap: 1.2rem; }
+  @media (min-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 980px) { .grid--3 { grid-template-columns: repeat(3, 1fr); } }
+  .car { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; transition: transform .25s, box-shadow .25s; }
+  .car:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(15, 23, 42, .1); }
+  .car[hidden] { display: none; }
+  .car__img { position: relative; aspect-ratio: 16 / 9; display: grid; place-items: center; background: linear-gradient(180deg, #eef1f5, #dde2e9); }
+  .car__img svg { width: 78%; height: auto; }
+  .car__tag { position: absolute; top: .7rem; left: .7rem; padding: .2rem .65rem; border-radius: 999px; background: var(--c); color: #fff; font-size: .78rem; font-weight: 800; }
+  .car__body { display: flex; flex-direction: column; gap: .5rem; padding: 1.2rem 1.3rem 1.4rem; flex: 1; }
+  .car h3 { font-size: 1.12rem; }
+  .car__specs { display: flex; flex-wrap: wrap; gap: .35rem; }
+  .car__specs span { padding: .15rem .55rem; border-radius: 8px; background: var(--bg); color: var(--muted); font-size: .82rem; font-weight: 600; }
+  .car__price { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; margin-top: .3rem; }
+  .car__price b { font-size: 1.35rem; letter-spacing: -.01em; }
+  .car__price small { color: var(--muted); }
+  .car__actions { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: auto; padding-top: .6rem; }
+  .car__actions .btn { min-height: 44px; padding: .5rem .7rem; font-size: .92rem; }
+
+  .why { background: #fff; border-block: 1px solid var(--line); }
+  .feat { display: flex; flex-direction: column; gap: .5rem; padding: 1.5rem; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg); }
+  .feat__icon { width: 50px; height: 50px; display: grid; place-items: center; border-radius: 14px; background: color-mix(in srgb, var(--c) 12%, #fff); color: var(--c-dark); }
+  .feat__icon svg { width: 26px; height: 26px; }
+  .feat p { color: var(--muted); }
+  @media (min-width: 980px) { .grid--4 { grid-template-columns: repeat(4, 1fr); } }
+
+  .finance .wrap { display: grid; gap: 2rem; align-items: start; }
+  .calc { display: grid; gap: 1rem; padding: 1.6rem; border-radius: 20px; background: #fff; border: 1px solid var(--line); box-shadow: 0 20px 50px rgba(15, 23, 42, .06); }
+  .calc label { display: grid; gap: .35rem; font-size: .92rem; font-weight: 600; color: var(--muted); }
+  .calc label b { color: var(--ink); }
+  .calc input[type=range] { accent-color: var(--c); width: 100%; }
+  .calc select, .calc input[type=number] { min-height: 48px; padding: 0 .9rem; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); }
+  .result { padding: 1.2rem; border-radius: 14px; background: var(--ink); color: #fff; display: grid; gap: .2rem; }
+  .result span { color: #cbd5e1; font-size: .9rem; }
+  .result b { font-size: 2rem; letter-spacing: -.02em; }
+  .result small { color: #94a3b8; }
+  .finance ul { list-style: none; padding: 0; display: grid; gap: .7rem; margin-top: 1.2rem; }
+  .finance li { display: flex; gap: .7rem; color: var(--muted); }
+  .finance li::before { content: ''; flex: none; width: 22px; height: 22px; margin-top: 2px; border-radius: 50%; background: var(--c) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center / 14px no-repeat; }
+  @media (min-width: 900px) { .finance .wrap { grid-template-columns: 1fr 1fr; gap: 4rem; } }
+
+  .reviews { background: #fff; border-block: 1px solid var(--line); }
+  .review { display: flex; flex-direction: column; gap: .5rem; padding: 1.5rem; border: 1px dashed var(--line); border-radius: var(--r); }
+  .review p { color: var(--muted); flex: 1; }
+  .stars { color: #f59e0b; letter-spacing: 2px; }
+
+  .contact { background: linear-gradient(150deg, var(--c), var(--c-dark)); color: #fff; }
+  .contact .wrap { display: grid; gap: 2rem; align-items: center; }
+  .contact .head p { color: rgba(255, 255, 255, .88); }
+  .contact form { display: grid; gap: .9rem; padding: 1.6rem; border-radius: 20px; background: #fff; color: var(--ink); box-shadow: 0 30px 60px rgba(0, 0, 0, .2); }
+  .contact label { display: grid; gap: .3rem; font-size: .9rem; font-weight: 600; color: var(--muted); }
+  .contact input, .contact select { min-height: 48px; padding: 0 .9rem; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); }
+  @media (min-width: 900px) { .contact .wrap { grid-template-columns: 1fr 1fr; gap: 4rem; } }
+
+  .visit .wrap { display: grid; gap: 1.5rem; }
+  .visit iframe { width: 100%; height: 340px; border: 0; border-radius: var(--r); background: #e2e8f0; }
+  .hours { list-style: none; padding: 0; display: grid; gap: .4rem; margin-top: 1rem; }
+  .hours li { display: flex; justify-content: space-between; padding: .55rem 0; border-bottom: 1px solid var(--line); }
+  @media (min-width: 900px) { .visit .wrap { grid-template-columns: 1fr 1.4fr; align-items: start; } }
+
+  footer { padding: 2.5rem 0 6rem; background: #0f172a; color: #94a3b8; font-size: .92rem; }
+  footer .wrap { display: grid; gap: .6rem; }
+  footer strong { color: #fff; }
+  footer a { color: #fcd34d; }
+
+  .wa { position: fixed; right: 1rem; bottom: 1rem; z-index: 70; width: 60px; height: 60px; display: grid; place-items: center; border-radius: 50%; background: #25d366; box-shadow: 0 8px 24px rgba(0, 0, 0, .25); }
+  .wa svg { width: 32px; height: 32px; }
+  :focus-visible { outline: 3px solid var(--c); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+
+<div class="demo-bar">
+  <div class="wrap">
+    <span>👋 Esta es una <b>demo gratuita</b> creada para <b data-f="nombre"></b>.</span>
+    <a id="studio-link" target="_blank" rel="noopener">¿Te gusta? Tenla lista en pocos días →</a>
+  </div>
+</div>
+
+<header>
+  <div class="wrap">
+    <a href="#inicio" class="logo"><span class="logo__mark" data-f="iniciales"></span><span class="logo__name" data-f="nombre"></span></a>
+    <nav aria-label="Principal"><a href="#inventario">Inventario</a><a href="#financiamiento">Financiamiento</a><a href="#contacto">Contacto</a><a href="#ubicacion">Ubicación</a></nav>
+    <a class="btn btn--main" data-wa="Hola, quisiera información sobre los vehículos disponibles." target="_blank" rel="noopener">Escríbenos</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="inicio">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">Dealer de vehículos en <span data-f="ciudad"></span></span>
+        <h1>Tu próximo vehículo, <span>listo para salir hoy</span>.</h1>
+        <p>En <b data-f="nombre"></b> tenemos carros, jeepetas y camionetas revisados, con financiamiento a tu medida y la opción de dejar tu vehículo como parte del pago. Escríbenos por WhatsApp y te respondemos en minutos.</p>
+        <div class="hero__cta">
+          <a class="btn btn--main" href="#inventario">Ver inventario</a>
+          <a class="btn btn--ghost" data-wa="Hola, quisiera saber si califico para financiamiento." target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.3-.5 0-1 .2-3.3-.7a11.2 11.2 0 0 1-4.6-4.1c-.4-.5-1.1-1.6-1.1-3s.7-2.1 1-2.4c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .6l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.2 1.4 2.5 1.6.3.1.5.1.7-.1l.9-1.1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.6.3.1.2.1.8-.1 1.3z"/></svg>
+            Precalifícate por WhatsApp
+          </a>
+        </div>
+        <div class="trust"><span>Vehículos revisados</span><span>Financiamiento disponible</span><span>Recibimos tu vehículo</span></div>
+      </div>
+      <aside class="hero__art" aria-label="Resumen">
+        <svg viewBox="0 0 400 180" aria-hidden="true">
+          <ellipse cx="200" cy="160" rx="170" ry="10" fill="rgba(0,0,0,.35)"/>
+          <path d="M40 130c0-18 8-28 26-32l52-10 44-30c10-7 22-10 34-10h70c14 0 26 5 36 14l30 28 24 6c14 4 22 14 22 28v6c0 6-4 10-10 10H50c-6 0-10-4-10-10z" fill="var(--c)"/>
+          <path d="M150 88l34-24c6-4 13-6 20-6h28v30zM246 58h20c9 0 17 3 24 9l22 21h-66z" fill="#cbd5e1" opacity=".9"/>
+          <circle cx="110" cy="140" r="24" fill="#0f172a"/><circle cx="110" cy="140" r="11" fill="#94a3b8"/>
+          <circle cx="300" cy="140" r="24" fill="#0f172a"/><circle cx="300" cy="140" r="11" fill="#94a3b8"/>
+          <rect x="354" y="104" width="16" height="8" rx="3" fill="#fde68a"/>
+        </svg>
+        <div class="hero__stats">
+          <div><b>6+</b><span>vehículos de ejemplo</span></div>
+          <div><b>48 m</b><span>plazo de ejemplo</span></div>
+          <div><b>1 min</b><span>para escribirnos</span></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="inventario">
+    <div class="wrap">
+      <div class="head"><span class="eyebrow">Inventario</span><h2>Vehículos disponibles</h2><p>Toca cualquier vehículo para preguntar por él o calcular tu cuota.</p>
+        <span class="note">Vehículos y precios de ejemplo. En tu sitio real mostraremos tu inventario con fotos, y podrás cambiarlo tú mismo.</span></div>
+      <div class="filters" role="group" aria-label="Filtrar por tipo" id="filters">
+        <button class="chip" type="button" data-type="todos" aria-pressed="true">Todos</button>
+        <button class="chip" type="button" data-type="Carro" aria-pressed="false">Carros</button>
+        <button class="chip" type="button" data-type="Jeepeta" aria-pressed="false">Jeepetas</button>
+        <button class="chip" type="button" data-type="Camioneta" aria-pressed="false">Camionetas</button>
+      </div>
+      <div class="grid grid--3" id="cars"></div>
+    </div>
+  </section>
+
+  <section class="why">
+    <div class="wrap">
+      <div class="head"><span class="eyebrow">Por qué elegirnos</span><h2>Comprar tu vehículo, sin complicaciones</h2></div>
+      <div class="grid grid--4">
+        <article class="feat"><span class="feat__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></span><h3>Vehículos revisados</h3><p>Cada unidad pasa por una revisión mecánica antes de salir a la venta.</p></article>
+        <article class="feat"><span class="feat__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/></svg></span><h3>Financiamiento</h3><p>Te ayudamos con el préstamo con bancos y financieras, con inicial cómoda.</p></article>
+        <article class="feat"><span class="feat__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg></span><h3>Recibimos tu vehículo</h3><p>Deja tu vehículo actual como parte del pago y te lo evaluamos el mismo día.</p></article>
+        <article class="feat"><span class="feat__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/><path d="M9 13h6M9 17h4"/></svg></span><h3>Papeles al día</h3><p>Matrícula, traspaso y seguro: te guiamos en cada trámite hasta que salgas manejando.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="finance" id="financiamiento">
+    <div class="wrap">
+      <div>
+        <div class="head" style="margin-bottom:0"><span class="eyebrow">Financiamiento</span><h2>Calcula tu cuota en segundos</h2>
+          <p>Elige el vehículo, el inicial y el plazo. Te enviamos la propuesta real por WhatsApp.</p></div>
+        <ul>
+          <li>Inicial desde el 20 %, según el vehículo y tu perfil</li>
+          <li>Plazos de 12 a 60 meses</li>
+          <li>Trabajamos con varios bancos y financieras</li>
+          <li>Tu vehículo actual puede servir como inicial</li>
+        </ul>
+      </div>
+      <form class="calc" id="calc">
+        <label>Vehículo<select id="calc-car"></select></label>
+        <label>Precio (RD$)<input type="number" id="calc-price" min="100000" step="10000" inputmode="numeric" /></label>
+        <label>Inicial: <b id="calc-down-out"></b><input type="range" id="calc-down" min="20" max="70" step="5" value="30" /></label>
+        <label>Plazo: <b id="calc-term-out"></b><input type="range" id="calc-term" min="12" max="60" step="6" value="48" /></label>
+        <div class="result" aria-live="polite"><span>Cuota mensual estimada</span><b id="calc-out">RD$0</b><small>Ejemplo con tasa anual de 14 %. La cuota real depende de la financiera.</small></div>
+        <button class="btn btn--main" type="submit">Pedir esta propuesta por WhatsApp</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="reviews">
+    <div class="wrap">
+      <div class="head"><span class="eyebrow">Opiniones</span><h2>Lo que dicen nuestros clientes</h2>
+        <span class="note">En tu sitio real mostraremos aquí tus reseñas de Google.</span></div>
+      <div class="grid grid--3">
+        <article class="review"><span class="stars" aria-label="5 estrellas">★★★★★</span><p>Reseña de un cliente sobre la compra de su vehículo.</p><b>Nombre del cliente</b></article>
+        <article class="review"><span class="stars" aria-label="5 estrellas">★★★★★</span><p>Reseña de un cliente sobre el financiamiento.</p><b>Nombre del cliente</b></article>
+        <article class="review"><span class="stars" aria-label="5 estrellas">★★★★★</span><p>Reseña de un cliente sobre el trato y la entrega.</p><b>Nombre del cliente</b></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact" id="contacto">
+    <div class="wrap">
+      <div class="head"><span class="eyebrow" style="background:rgba(255,255,255,.18);color:#fff">Contacto</span>
+        <h2>Cuéntanos qué buscas</h2>
+        <p>Completa tus datos y te llevamos a WhatsApp con el mensaje listo. Te respondemos con las opciones disponibles.</p></div>
+      <form id="lead">
+        <label>Nombre completo<input name="n" required autocomplete="name" maxlength="60" /></label>
+        <label>¿Qué buscas?<select name="t" required><option value="">Selecciona…</option><option>Carro</option><option>Jeepeta</option><option>Camioneta</option><option>Todavía no sé</option></select></label>
+        <label>Presupuesto aproximado<select name="p" required><option value="">Selecciona…</option><option>Menos de RD$800,000</option><option>RD$800,000 a RD$1,500,000</option><option>RD$1,500,000 a RD$2,500,000</option><option>Más de RD$2,500,000</option></select></label>
+        <label>¿Necesitas financiamiento?<select name="f" required><option value="">Selecciona…</option><option>Sí</option><option>No, pago al contado</option><option>Quiero dejar mi vehículo como parte del pago</option></select></label>
+        <button class="btn btn--main" type="submit">Enviar por WhatsApp</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="visit" id="ubicacion">
+    <div class="wrap">
+      <div>
+        <div class="head" style="margin-bottom:0"><span class="eyebrow">Ubicación</span><h2>Ven a verlos en persona</h2><p data-f="dir"></p></div>
+        <ul class="hours"><li><span>Lunes a viernes</span><b>8:00 a. m. – 6:00 p. m.</b></li><li><span>Sábados</span><b>8:00 a. m. – 2:00 p. m.</b></li><li><span>Domingos</span><b>Cerrado</b></li></ul>
+        <div class="hero__cta"><a class="btn btn--main" data-wa="Hola, ¿cómo llego al dealer?" target="_blank" rel="noopener">Pedir indicaciones</a><a class="btn btn--soft" id="call">Llamar</a></div>
+      </div>
+      <iframe id="map" title="Mapa de ubicación" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <strong data-f="nombre"></strong>
+    <span data-f="dir"></span>
+    <span>Sitio de demostración creado por <a id="studio-link-2" target="_blank" rel="noopener">Bryan Jiménez | Web Studio</a></span>
+  </div>
+</footer>
+
+<a class="wa" data-wa="Hola, quisiera información sobre un vehículo." target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">
+  <svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.3-.5 0-1 .2-3.3-.7a11.2 11.2 0 0 1-4.6-4.1c-.4-.5-1.1-1.6-1.1-3s.7-2.1 1-2.4c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .6l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.2 1.4 2.5 1.6.3.1.5.1.7-.1l.9-1.1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.6.3.1.2.1.8-.1 1.3z"/></svg>
+</a>
+
+<script src="/demo/dealer/demo.js"></script>
+</body>
+</html>
