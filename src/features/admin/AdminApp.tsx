@@ -74,6 +74,8 @@ function Gate() {
   if (state.status === 'error') return <Notice icon={ShieldAlert} title="No se pudo conectar"><p className="adm-muted">{state.message}</p></Notice>
   if (state.status === 'signed-out') return <LoginPage notice={state.notice} />
   if (state.status === 'recovery') return <ResetPasswordPage email={state.session.user.email} />
+  // Las cuentas de cliente usan su portal, no el panel del equipo
+  if (state.profile?.role === 'cliente') return <Navigate to="/portal" replace />
   if (!canEnterPanel(state.profile?.role)) return <PendingAccess />
   return (
     <Routes>

@@ -460,5 +460,61 @@ ok('tras reasignar, se le quita del equipo y deja de ver el proyecto', !(await a
   && (await as(DEV, `select id from public.projects where id = $1`, [f5p1])).rows?.length === 0)
 ok('el comercial no edita proyectos (sin proyectos.editar)', (await as(COM, `update public.projects set name = 'x' where id = $1 returning id`, [f5p1])).rows?.length === 0)
 
+// --- Fase 6: portal del cliente
+const CLA = '00000000-0000-0000-0000-000000000030', CLB = '00000000-0000-0000-0000-000000000031'
+await db.exec(`insert into auth.users (id, email, raw_user_meta_data) values ('${CLA}', 'rosa@cliente.com', '{"full_name":"Rosa"}'), ('${CLB}', 'luis@otro.com', '{"full_name":"Luis"}')`)
+const f6cliB = (await db.query(`insert into public.clients (name, status) values ('Ferretería Luis', 'activo') returning id`)).rows[0].id
+// Datos del cliente B: proyecto, nota interna, entrega, cotización enviada y en borrador, factura emitida con un pago y uno anulado
+const f6pB = (await as(U.owner, `select public.create_project($1::jsonb) id`, [JSON.stringify({ name: 'Web Ferretería', client_id: f6cliB, status: 'en_desarrollo', agreed_amount: 30000 })])).rows[0].id
+await as(U.owner, `update public.projects set notes = 'NOTA INTERNA: cliente difícil', repo_url = 'https://github.com/x/secreto' where id = $1`, [f6pB])
+await as(U.owner, `insert into public.project_activities (project_id, kind, description) values ($1, 'nota', 'NOTA INTERNA de bitácora'), ($1, 'entrega', 'Entregamos el diseño')`, [f6pB])
+await as(U.owner, `insert into public.project_tasks (project_id, title, status) values ($1, 'Tarea secreta', 'completada'), ($1, 'Otra', 'pendiente')`, [f6pB])
+const f6qB = (await as(U.owner, `insert into public.quotations (client_id, title, tax_rate) values ($1, 'Web', 18) returning id`, [f6cliB])).rows[0].id
+await saveQ(U.owner, f6qB, { status: 'enviada' }, [{ description: 'Sitio', quantity: 1, unit_price: 10000, unit_cost: 7000, taxable: true }])
+await as(U.owner, `insert into public.quotations (client_id, title) values ($1, 'Borrador interno')`, [f6cliB])
+const f6iB = (await as(U.owner, `insert into public.invoices (client_id, project_id, title) values ($1, $2, 'Anticipo') returning id`, [f6cliB, f6pB])).rows[0].id
+await as(U.owner, `select public.save_invoice($1, $2::jsonb, $3::jsonb)`, [f6iB, JSON.stringify({ title: 'Anticipo' }), JSON.stringify([{ description: 'Anticipo', quantity: 1, unit_price: 5000 }])])
+await as(U.owner, `select public.issue_invoice($1)`, [f6iB])
+await as(U.owner, `insert into public.transactions (type, amount, category, invoice_id) values ('ingreso', 2000, 'proyecto', $1)`, [f6iB])
+const f6vB = (await as(U.owner, `insert into public.transactions (type, amount, category, invoice_id) values ('ingreso', 1000, 'proyecto', $1) returning id`, [f6iB])).rows[0].id
+await as(U.owner, `select public.void_transaction($1, 'Rebotó')`, [f6vB])
+
+ok('cuenta pendiente: el portal pide vincularla', /vinculada/.test((await as(CLA, `select public.portal_overview()`)).error ?? ''))
+ok('anónimo no usa el portal', !!(await asAnon(`select public.portal_overview()`)).error)
+ok('el comercial no da acceso al portal', !!(await as(COM, `select public.link_client_user($1, $2)`, [CLA, f3cli])).error)
+ok('no se convierte en cliente a alguien del equipo', /equipo/.test((await as(U.owner, `select public.link_client_user($1, $2)`, [DEV2, f3cli])).error ?? ''))
+ok('el administrador vincula a Rosa con su cliente y a Luis con el suyo', !(await as(U.owner, `select public.link_client_user($1, $2)`, [CLA, f3cli])).error
+  && !(await as(U.owner, `select public.link_client_user($1, $2)`, [CLB, f6cliB])).error)
+ok('…queda con rol cliente y el vínculo', (await db.query(`select role, client_id from public.profiles where id=$1`, [CLB])).rows[0].client_id === f6cliB && (await role(CLB)) === 'cliente')
+ok('las cuentas del portal se listan en la ficha (con usuarios.ver)', (await as(U.owner, `select * from public.client_portal_users($1)`, [f6cliB])).rows?.[0]?.email === 'luis@otro.com'
+  && !!(await as(COM, `select * from public.client_portal_users($1)`, [f6cliB])).error)
+
+for (const [t, label] of [['clients', 'clientes'], ['projects', 'proyectos'], ['quotations', 'cotizaciones'], ['invoices', 'facturas'], ['transactions', 'movimientos'], ['project_tasks', 'tareas'], ['project_financials', 'montos'], ['settings', 'configuración'], ['leads', 'solicitudes']]) {
+  ok(`el cliente no lee tablas: ${label}`, ((await as(CLB, `select * from public.${t}`)).rows ?? []).length === 0)
+}
+ok('el cliente no se cambia de empresa', (await as(CLB, `update public.profiles set client_id = $1 where id = $2 returning id`, [f3cli, CLB])).rows?.length === 0
+  && (await db.query(`select client_id from public.profiles where id=$1`, [CLB])).rows[0].client_id === f6cliB)
+
+const f6ov = (await as(CLB, `select public.portal_overview() o`)).rows[0].o
+ok('resumen: su nombre y solo su proyecto', f6ov.client.name === 'Ferretería Luis' && f6ov.projects.length === 1 && f6ov.projects[0].name === 'Web Ferretería' && f6ov.projects[0].percent === 50)
+ok('resumen: cotización enviada con enlace, sin borradores', f6ov.quotations.length === 1 && f6ov.quotations[0].token && Number(f6ov.quotations[0].total) === 11800)
+ok('resumen: factura con saldo (5 900 − 2 000 = 3 900; el pago anulado no cuenta)', f6ov.invoices.length === 1 && Number(f6ov.invoices[0].balance) === 3900 && Number(f6ov.balance) === 3900)
+ok('resumen: nada interno (notas, repositorio, costos, montos acordados)', !/NOTA INTERNA|secreto|unit_cost|7000|30000|Tarea secreta/.test(JSON.stringify(f6ov)))
+const f6ovA = (await as(CLA, `select public.portal_overview() o`)).rows[0].o
+ok('Rosa no ve nada de Luis', !JSON.stringify(f6ovA).includes('Ferretería') && !f6ovA.invoices.some((i) => i.title === 'Anticipo' && Number(i.balance) === 3900))
+const f6pj = (await as(CLB, `select public.portal_project($1) p`, [f6pB])).rows[0].p
+ok('proyecto: avance e hitos (entrega), sin notas internas', f6pj.progress.percent === 50 && f6pj.timeline.some((t) => t.kind === 'entrega') && !JSON.stringify(f6pj).includes('NOTA INTERNA'))
+ok('Rosa no abre el proyecto de Luis', /no encontrado/.test((await as(CLA, `select public.portal_project($1)`, [f6pB])).error ?? ''))
+const f6inv = (await as(CLB, `select public.portal_invoice($1) i`, [f6iB])).rows[0].i
+ok('factura: partidas, saldo y solo pagos válidos', f6inv.invoice_items.length === 1 && Number(f6inv.summary.balance) === 3900 && f6inv.payments.length === 1 && Number(f6inv.payments[0].amount) === 2000)
+ok('Rosa no abre la factura de Luis', /no encontrada/.test((await as(CLA, `select public.portal_invoice($1)`, [f6iB])).error ?? ''))
+ok('con el enlace de la cotización la ve (página pública)', !!(await as(CLB, `select public.get_public_quotation($1) q`, [f6ov.quotations[0].token])).rows[0].q)
+
+await as(U.owner, `update public.profiles set role = 'soporte' where id = $1`, [CLA])
+ok('al cambiarle el rol a otro, pierde el vínculo', (await db.query(`select client_id from public.profiles where id=$1`, [CLA])).rows[0].client_id === null)
+await as(U.owner, `update public.profiles set role = 'viewer' where id = $1`, [CLA])
+ok('quitar acceso: vuelve a pendiente y el portal se cierra', !(await as(U.owner, `select public.unlink_client_user($1)`, [CLB])).error
+  && (await role(CLB)) === 'viewer' && /vinculada/.test((await as(CLB, `select public.portal_overview()`)).error ?? ''))
+
 console.log(fails ? `\n${fails} fallos` : '\nTodo correcto')
 process.exit(fails ? 1 : 0)

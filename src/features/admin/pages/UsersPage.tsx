@@ -47,7 +47,7 @@ export function UsersPage() {
     <AdminPage title="Usuarios" description="Quién tiene acceso al sistema y con qué rol.">
       <aside className="adm-note">
         <p><strong>Cómo entra alguien nuevo:</strong> se registra en <code>/admin</code> → «Solicitar acceso» (o lo creas tú en Supabase → Authentication → Users). La cuenta queda <strong>pendiente de aprobación</strong> y no ve ningún dato hasta que le asignes un rol aquí.</p>
-        <p className="adm-muted">Por ahora solo <strong>Superadministrador</strong> y <strong>Administrador</strong> pueden entrar al panel; los demás roles se activarán módulo a módulo. Solo un superadministrador asigna o retira roles de administración, y nadie puede cambiar su propio rol.</p>
+        <p className="adm-muted">Entran al panel <strong>Superadministrador</strong>, <strong>Administrador</strong>, <strong>Comercial</strong>, <strong>Finanzas</strong> y <strong>Desarrollador</strong>; soporte se activará con su módulo. Las cuentas de <strong>clientes</strong> se activan desde la ficha del cliente («Portal del cliente») y entran a <code>/portal</code>. Solo un superadministrador asigna o retira roles de administración, y nadie puede cambiar su propio rol.</p>
       </aside>
 
       {pendingCount > 0 && (
@@ -64,7 +64,8 @@ export function UsersPage() {
             <thead><tr><th scope="col">Usuario</th><th scope="col">Rol</th><th scope="col">Último acceso</th><th scope="col">Alta</th></tr></thead>
             <tbody>
               {rows.map((u) => {
-                const options = (roles.data ?? []).filter((r) => r.code === u.role || (me && canChangeRole(me, u, r.code)))
+                // «Cliente» se asigna desde la ficha del cliente (vincula la cuenta a su empresa)
+                const options = (roles.data ?? []).filter((r) => r.code === u.role || (r.code !== 'cliente' && me && canChangeRole(me, u, r.code)))
                 const editable = options.length > 1
                 return (
                   <tr key={u.id} className={isPendingRole(u.role) ? 'is-pending' : undefined}>

@@ -16,6 +16,7 @@ import { computeQuote } from '../lib/quoteMath'
 import { useTeam } from '../lib/team'
 import { useAuth } from '../auth/AuthProvider'
 import { clientFields } from './resources'
+import { PortalAccess } from '../components/PortalAccess'
 
 interface Client {
   id: string; name: string; kind: string; business_name: string | null; business_type: string | null; rnc: string | null
@@ -312,6 +313,7 @@ export function ClientDetailPage() {
             )}
           </section>
         )}
+        {can('usuarios.ver') && <PortalAccess clientId={id} clientName={c.name} phone={c.phone} email={c.email} />}
         {can('facturacion.ver') && (
           <section className="adm-panel" aria-labelledby="c-inv">
             <h2 id="c-inv">Facturas</h2>

@@ -21,7 +21,7 @@ interface AuthApi {
   signOut: () => Promise<void>
   requestPasswordReset: (email: string) => Promise<string | null>
   /** Crea una cuenta sin acceso (rol «Sin acceso»); un administrador debe asignarle un rol */
-  signUp: (fullName: string, email: string, password: string) => Promise<{ error: string | null; needsConfirmation: boolean }>
+  signUp: (fullName: string, email: string, password: string, redirectPath?: string) => Promise<{ error: string | null; needsConfirmation: boolean }>
   /** Vuelve a leer rol y permisos (p. ej. tras ser aprobado) */
   refresh: () => Promise<void>
   updatePassword: (password: string) => Promise<string | null>
@@ -121,12 +121,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (error && !error.status) return 'No se pudo enviar el correo. Revisa tu conexión.'
       return null
     },
-    async signUp(fullName, email, password) {
+    async signUp(fullName, email, password, redirectPath = '/admin') {
       const sb = await getSupabase()
       const { data, error } = await sb.auth.signUp({
         email,
         password,
-        options: { data: { full_name: fullName }, emailRedirectTo: `${window.location.origin}/admin` },
+        options: { data: { full_name: fullName }, emailRedirectTo: `${window.location.origin}${redirectPath}` },
       })
       if (error) return { error: authMessage(error.message, error.status), needsConfirmation: false }
       // Sin sesión = Supabase pide confirmar el correo (o el correo ya existía: no se revela)
