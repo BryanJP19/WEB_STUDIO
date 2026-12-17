@@ -59,6 +59,26 @@ Fecha: 16 dic 2026. Continúa `14-FASE-6-PORTAL.md`.
 1. Aplicar `20261223000000_fase7_soporte.sql` y mergear. La migración es aditiva: el código actual sigue funcionando con ella.
 2. Al principio de cada mes: Mantenimiento → «Facturar el mes». El dashboard avisa si quedan contratos por facturar.
 
+## Estado: aplicada en producción (16-dic-2026)
+
+Migración `fase7_soporte` (versión `20261217022739`) aplicada en el proyecto Supabase `web-studio`; el contenido guardado coincide con el archivo del repo (md5 sin comentarios ni espacios).
+
+Prueba en producción dentro de una transacción revertida (no quedó ningún dato):
+
+| Comprobación | Resultado |
+|---|---|
+| Facturar el mes: primera vez / segunda vez | 1 factura / 0 (no duplica) |
+| Facturar más allá del mes siguiente | Bloqueado |
+| Solicitud del portal tipo «error» | Prioridad alta, plazo 24 h, canal portal, contrato enlazado |
+| Nota interna como primera respuesta | No cuenta; la respuesta pública sí |
+| Cliente A ve su solicitud | 2 mensajes, sin la nota interna |
+| Cliente A responde estando «esperando cliente» | Vuelve a «abierto» |
+| Cliente B: abrir, responder o leer tablas de la solicitud de A | Bloqueado (0 filas) |
+| Borrar mensajes, incluso admin | Bloqueado |
+| Visitante sin sesión | Sin acceso |
+
+Avisos de Supabase: solo los esperados (funciones `portal_*` que validan dentro, protección de contraseñas filtradas desactivada, índices aún sin uso).
+
 ## Pendiente para fases siguientes
 
 - Avisos automáticos (al cliente cuando le responden; al equipo cuando entra un ticket) por WhatsApp o correo (fase 9).
