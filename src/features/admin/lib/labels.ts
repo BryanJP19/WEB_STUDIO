@@ -14,6 +14,20 @@ export const projectStatus: LabelMap = {
   entregado: { label: 'Entregado', tone: 'success' },
   cancelado: { label: 'Cancelado', tone: 'danger' },
 }
+/** Estados de una tarea, en el orden del tablero */
+export const taskStatus: LabelMap = {
+  pendiente: { label: 'Pendiente', tone: 'neutral' },
+  en_progreso: { label: 'En progreso', tone: 'accent' },
+  en_revision: { label: 'En revisión', tone: 'info' },
+  bloqueada: { label: 'Bloqueada', tone: 'danger' },
+  completada: { label: 'Completada', tone: 'success' },
+}
+export const taskPriority: LabelMap = {
+  baja: { label: 'Baja', tone: 'neutral' },
+  media: { label: 'Media', tone: 'info' },
+  alta: { label: 'Alta', tone: 'warning' },
+  urgente: { label: 'Urgente', tone: 'danger' },
+}
 /** Estados que cuentan como proyecto en curso */
 export const activeProjectStatuses = ['pendiente_anticipo', 'en_diseno', 'en_desarrollo', 'en_revision', 'en_pruebas']
 

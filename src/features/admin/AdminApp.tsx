@@ -12,7 +12,9 @@ import { canEnterPanel, isPendingRole, roleLabels } from './auth/roles'
 import { AdminLayout } from './AdminLayout'
 import { DashboardPage } from './pages/DashboardPage'
 import { LeadsPage } from './pages/LeadsPage'
-import { ClientsPage, MaintenancePage, ProjectsPage, ServicesAdminPage, TemplatesAdminPage } from './pages/resources'
+import { ClientsPage, MaintenancePage, ServicesAdminPage, TemplatesAdminPage } from './pages/resources'
+import { ProjectsPage } from './pages/ProjectsPage'
+import { TasksPage } from './pages/TasksPage'
 import { ProjectDetailPage } from './pages/ProjectDetailPage'
 import { QuotationsPage } from './pages/QuotationsPage'
 import { QuotationEditorPage } from './pages/QuotationEditorPage'
@@ -85,6 +87,7 @@ function Gate() {
         <Route path="embudo" element={<P perm="crm.ver"><PipelinePage /></P>} />
         <Route path="seguimientos" element={<P perm="crm.ver"><FollowUpsPage /></P>} />
         <Route path="proyectos" element={<P perm="proyectos.ver"><ProjectsPage /></P>} />
+        <Route path="tareas" element={<P perm="tareas.ver"><TasksPage /></P>} />
         <Route path="proyectos/:id" element={<P perm="proyectos.ver"><ProjectDetailPage /></P>} />
         <Route path="cotizaciones" element={<P perm="cotizaciones.ver"><QuotationsPage /></P>} />
         <Route path="cotizaciones/:id" element={<P perm="cotizaciones.ver"><QuotationEditorPage /></P>} />
