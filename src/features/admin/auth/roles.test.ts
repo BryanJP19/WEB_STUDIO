@@ -1,15 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { canChangeRole, canEnterPanel, canUse, hasPermission, isPendingRole } from './roles'
+import { canChangeRole, canEnterPanel, canSeeMoney, canUse, hasPermission, isPendingRole } from './roles'
 
 describe('canEnterPanel', () => {
-  it('admite superadmin, admin, comercial y finanzas (sus módulos ya están abiertos)', () => {
+  it('admite superadmin, admin, comercial, finanzas y desarrollador (sus módulos ya están abiertos)', () => {
+    expect(canEnterPanel('desarrollador')).toBe(true)
     expect(canEnterPanel('superadmin')).toBe(true)
     expect(canEnterPanel('admin')).toBe(true)
     expect(canEnterPanel('comercial')).toBe(true)
     expect(canEnterPanel('finanzas')).toBe(true)
   })
   it('rechaza el resto de roles y la ausencia de perfil', () => {
-    for (const r of ['desarrollador', 'soporte', 'cliente', 'staff', 'viewer', '', null, undefined]) {
+    for (const r of ['soporte', 'cliente', 'staff', 'viewer', '', null, undefined]) {
       expect(canEnterPanel(r)).toBe(false)
     }
   })
@@ -62,18 +63,25 @@ describe('isPendingRole', () => {
 
 describe('canUse', () => {
   const com = new Set(['crm.ver', 'crm.crear', 'cotizaciones.ver', 'dashboard.ver'])
-  it('comercial usa CRM y cotizaciones, pero no proyectos (módulo aún solo de administradores)', () => {
+  it('comercial usa CRM y cotizaciones', () => {
     expect(canUse('comercial', com, 'crm.ver')).toBe(true)
     expect(canUse('comercial', com, 'cotizaciones.ver')).toBe(true)
-    expect(canUse('comercial', new Set(['proyectos.ver']), 'proyectos.ver')).toBe(false)
     expect(canUse('comercial', com, 'crm.eliminar')).toBe(false)
   })
-  it('finanzas usa facturación y finanzas, pero no proyectos', () => {
-    const fin = new Set(['facturacion.ver', 'facturacion.crear', 'finanzas.ver', 'proyectos.ver'])
+  it('finanzas usa facturación y finanzas', () => {
+    const fin = new Set(['facturacion.ver', 'facturacion.crear', 'finanzas.ver'])
     expect(canUse('finanzas', fin, 'facturacion.crear')).toBe(true)
     expect(canUse('finanzas', fin, 'finanzas.ver')).toBe(true)
-    expect(canUse('finanzas', fin, 'proyectos.ver')).toBe(false)
     expect(canUse('finanzas', fin, 'facturacion.aprobar')).toBe(false)
+  })
+  it('desarrollador usa proyectos y tareas, nunca dinero', () => {
+    const dev = new Set(['dashboard.ver', 'proyectos.ver', 'proyectos.editar', 'tareas.ver', 'tareas.crear', 'tareas.editar'])
+    const can = (c: string) => canUse('desarrollador', dev, c)
+    expect(can('tareas.crear')).toBe(true)
+    expect(can('proyectos.editar')).toBe(true)
+    expect(can('tareas.eliminar')).toBe(false)
+    expect(canSeeMoney(can)).toBe(false)
+    expect(canSeeMoney((c) => canUse('comercial', new Set(['cotizaciones.ver']), c))).toBe(true)
   })
   it('administradores usan cualquier módulo con permiso', () => {
     expect(canUse('admin', new Set(['cotizaciones.ver']), 'cotizaciones.ver')).toBe(true)

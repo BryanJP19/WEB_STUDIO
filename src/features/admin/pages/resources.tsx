@@ -6,7 +6,7 @@ import { ResourcePage, type ResourceConfig, type Row } from '../components/Resou
 import { StatCard, StatusBadge } from '../components/AdminPage'
 import { ServiceFeaturesModal } from './ServiceFeaturesModal'
 import { clientKinds, normalizeRnc } from '../lib/crm'
-import { activeProjectStatuses, clientStatus, maintenancePlanLabels, maintenanceStatus, projectStatus, serviceKinds, serviceUnits, toOptions } from '../lib/labels'
+import { clientStatus, maintenancePlanLabels, maintenanceStatus, serviceKinds, serviceUnits, toOptions } from '../lib/labels'
 import { PriceHistoryModal } from './PriceHistoryModal'
 
 const money = (v: unknown) => formatDOP(Number(v ?? 0))
@@ -51,44 +51,6 @@ export function clientFields() {
     { name: 'source', label: 'Origen', hint: 'Referido, Instagram, web…' },
     { name: 'notes', label: 'Notas', type: 'textarea' as const },
   ]
-}
-
-export const projectsConfig: ResourceConfig = {
-  table: 'projects', title: 'Proyectos', singular: 'Proyecto',
-  description: 'Del prospecto a la entrega. Abre un proyecto para ver tareas, pagos y bitácora.',
-  select: '*, clients(name)',
-  searchKeys: ['name'],
-  filter: { key: 'status', label: 'Estado', options: toOptions(projectStatus) },
-  defaults: { status: 'prospecto', agreed_amount: 0 },
-  rowLink: (r) => `/admin/proyectos/${r.id}`,
-  summary: (rows) => (
-    <div className="adm-stats">
-      <StatCard label="En curso" value={rows.filter((r) => activeProjectStatuses.includes(String(r.status))).length} />
-      <StatCard label="Por iniciar" value={rows.filter((r) => ['prospecto', 'cotizacion'].includes(String(r.status))).length} />
-      <StatCard label="Completados / entregados" value={rows.filter((r) => ['completado', 'entregado'].includes(String(r.status))).length} tone="success" />
-    </div>
-  ),
-  columns: [
-    { key: 'name', label: 'Proyecto' },
-    { key: 'client', label: 'Cliente', render: (r) => rel(r, 'clients') },
-    { key: 'status', label: 'Estado', render: (r) => <StatusBadge map={projectStatus} value={r.status as string} /> },
-    { key: 'agreed_amount', label: 'Acordado', align: 'end', render: (r) => money(r.agreed_amount) },
-    { key: 'due_date', label: 'Entrega', render: (r) => date(r.due_date) },
-  ],
-  fields: [
-    { name: 'name', label: 'Nombre del proyecto', required: true, maxLength: 160 },
-    { name: 'client_id', label: 'Cliente', relation: { table: 'clients', label: 'name' }, required: true },
-    { name: 'status', label: 'Estado', type: 'select', options: toOptions(projectStatus), required: true },
-    { name: 'service_id', label: 'Servicio', relation: { table: 'services', label: 'name' } },
-    { name: 'template_id', label: 'Plantilla base', relation: { table: 'templates', label: 'name' } },
-    { name: 'agreed_amount', label: 'Monto acordado (RD$)', type: 'number', min: 0, required: true },
-    { name: 'start_date', label: 'Inicio', type: 'date' },
-    { name: 'due_date', label: 'Entrega estimada', type: 'date' },
-    { name: 'delivered_at', label: 'Entregado el', type: 'date' },
-    { name: 'site_url', label: 'URL del sitio', type: 'url' },
-    { name: 'repo_url', label: 'Repositorio', type: 'url' },
-    { name: 'notes', label: 'Notas', type: 'textarea' },
-  ],
 }
 
 function ServiceFeaturesAction({ row }: { row: Row }) {
@@ -197,7 +159,6 @@ export const maintenanceConfig: ResourceConfig = {
 }
 
 export const ClientsPage = () => <ResourcePage config={clientsConfig} />
-export const ProjectsPage = () => <ResourcePage config={projectsConfig} />
 export const ServicesAdminPage = () => <ResourcePage config={servicesConfig} />
 export const TemplatesAdminPage = () => <ResourcePage config={templatesConfig} />
 export const MaintenancePage = () => <ResourcePage config={maintenanceConfig} />

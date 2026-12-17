@@ -8,7 +8,8 @@ import { BarChart } from '../components/BarChart'
 import { useQuery } from '../lib/data'
 import { compactDOP, monthLabel, ratio } from '../lib/chart'
 import { periodPresets, rangeError, readPeriod, type PeriodPreset } from '../lib/periods'
-import { activeProjectStatuses, leadSources, projectStatus } from '../lib/labels'
+import { activeProjectStatuses, leadSources, projectStatus, taskPriority } from '../lib/labels'
+import { isOverdue, sortTasks } from '../lib/tasks'
 import { activityActions, activityEntities, type ActivityLog } from '../lib/activity'
 import { useAuth } from '../auth/AuthProvider'
 import { isPendingRole } from '../auth/roles'
@@ -19,12 +20,14 @@ interface Summary {
   new_clients: number; new_leads: number; leads_pending: number
   receivable: number; active_projects: number; late_projects: number
   invoiced?: number; invoices_open?: number; invoices_overdue?: number; invoices_overdue_amount?: number
+  tasks_open?: number; tasks_overdue?: number; my_tasks_open?: number; my_tasks_overdue?: number
   active_subscriptions: number; mrr: number
   pipeline_open: number; pipeline_weighted: number; pipeline_count: number; opps_won: number; opps_lost: number
   followups_overdue: number; followups_today: number
   monthly: { month: string; income: number; expenses: number }[]
 }
 interface Project { id: string; name: string; status: string; due_date: string | null; clients: { name: string } | null }
+interface MyTask { id: string; title: string; priority: string; status: string; due_date: string | null; project_id: string; projects: { name: string } | null }
 interface Lead { id: string; name: string; source: string; created_at: string }
 
 const n = (v: unknown) => Number(v ?? 0) || 0
@@ -61,7 +64,8 @@ function PeriodPicker() {
 }
 
 export function DashboardPage() {
-  const { can } = useAuth()
+  const { can, state } = useAuth()
+  const me = state.status === 'signed-in' ? state.session.user.id : ''
   const [params] = useSearchParams()
   const period = readPeriod(params)
   const today = new Date()
@@ -71,6 +75,8 @@ export function DashboardPage() {
   const none = Promise.resolve({ data: [], error: null })
   const showMoney = can('finanzas.ver'), showQuotes = can('cotizaciones.ver'), showProjects = can('proyectos.ver'), showCrm = can('crm.ver'), showSubs = can('suscripciones.ver'), showInvoices = can('facturacion.ver')
   const projects = useQuery<Project[]>((sb) => !showProjects ? none : sb.from('projects').select('id, name, status, due_date, clients(name)').in('status', activeProjectStatuses).order('due_date', { ascending: true, nullsFirst: false }).limit(8), [])
+  const showTasks = can('tareas.ver')
+  const myTasks = useQuery<MyTask[]>((sb) => !showTasks || !me ? none : sb.from('project_tasks').select('id, title, priority, status, due_date, project_id, projects(name)').eq('assignee_id', me).neq('status', 'completada').limit(50), [me])
   const leads = useQuery<Lead[]>((sb) => !showCrm ? none : sb.from('leads').select('id, name, source, created_at').eq('status', 'nuevo').order('created_at', { ascending: false }).limit(5), [])
   const pendingUsers = useQuery<{ role: string }[]>((sb) => (can('usuarios.ver') ? sb.rpc('admin_list_users') : Promise.resolve({ data: [], error: null })), [])
   const pendingCount = (pendingUsers.data ?? []).filter((u) => isPendingRole(u.role)).length
@@ -90,6 +96,8 @@ export function DashboardPage() {
     showCrm && n(s.followups_overdue) > 0 && { to: '/admin/seguimientos', text: `${s.followups_overdue} ${n(s.followups_overdue) === 1 ? 'seguimiento vencido' : 'seguimientos vencidos'}` },
     showCrm && n(s.followups_today) > 0 && { to: '/admin/seguimientos', text: `${s.followups_today} ${n(s.followups_today) === 1 ? 'seguimiento para hoy' : 'seguimientos para hoy'}` },
     showInvoices && n(s.invoices_overdue) > 0 && { to: '/admin/facturas?estado=vencida', text: `${s.invoices_overdue} ${n(s.invoices_overdue) === 1 ? 'factura vencida' : 'facturas vencidas'} por ${formatDOP(n(s.invoices_overdue_amount))}` },
+    showTasks && n(s.my_tasks_overdue) > 0 && { to: '/admin/tareas?de=yo', text: `${s.my_tasks_overdue} ${n(s.my_tasks_overdue) === 1 ? 'tarea tuya vencida' : 'tareas tuyas vencidas'}` },
+    showTasks && can('proyectos.administrar') && n(s.tasks_overdue) > n(s.my_tasks_overdue) && { to: '/admin/tareas?de=', text: `${s.tasks_overdue} ${n(s.tasks_overdue) === 1 ? 'tarea vencida' : 'tareas vencidas'} en el equipo` },
     showProjects && n(s.late_projects) > 0 && { to: '/admin/proyectos', text: `${s.late_projects} ${n(s.late_projects) === 1 ? 'proyecto atrasado' : 'proyectos atrasados'}` },
     showCrm && n(s.leads_pending) > 0 && { to: '/admin/solicitudes', text: `${s.leads_pending} ${n(s.leads_pending) === 1 ? 'solicitud sin atender' : 'solicitudes sin atender'}` },
     showQuotes && n(s.quotes_open) > 0 && { to: '/admin/cotizaciones', text: `${s.quotes_open} ${n(s.quotes_open) === 1 ? 'cotización enviada esperando respuesta' : 'cotizaciones enviadas esperando respuesta'}` },
@@ -179,13 +187,30 @@ export function DashboardPage() {
       )}
 
       <div className="adm-grid-2">
+        {showTasks && <section className="adm-panel" aria-labelledby="d-tasks">
+          <h2 id="d-tasks">Mis tareas</h2>
+          {myTasks.error ? <p className="adm-alert">{myTasks.error}</p> : !myTasks.data ? <Skeleton lines={4} /> : myTasks.data.length === 0 ? <p className="adm-muted">No tienes tareas abiertas.</p> : (
+            <ul className="adm-list">
+              {sortTasks(myTasks.data, todayISO).slice(0, 8).map((t) => (
+                <li key={t.id} className={isOverdue(t, todayISO) ? 'is-overdue' : undefined}>
+                  <span><Link to={`/admin/proyectos/${t.project_id}`}>{t.title}</Link> <small className="adm-muted">· {t.projects?.name}</small></span>
+                  <span className="cluster">
+                    {t.due_date && <small className={isOverdue(t, todayISO) ? 'adm-neg' : 'adm-muted'}>{isOverdue(t, todayISO) ? 'Vencida · ' : ''}{formatDate(t.due_date)}</small>}
+                    {['alta', 'urgente'].includes(t.priority) && <StatusBadge map={taskPriority} value={t.priority} />}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p><Link to="/admin/tareas?de=yo">Ver mi tablero</Link></p>
+        </section>}
         {showProjects && <section className="adm-panel" aria-labelledby="d-proy">
           <h2 id="d-proy">Proyectos en curso</h2>
           {projects.error ? <p className="adm-alert">{projects.error}</p> : !projects.data ? <Skeleton lines={4} /> : projects.data.length === 0 ? <p className="adm-muted">No hay proyectos en curso.</p> : (
             <ul className="adm-list">
               {projects.data.map((p) => (
                 <li key={p.id}>
-                  <span><Link to={`/admin/proyectos/${p.id}`}>{p.name}</Link> <small className="adm-muted">· {p.clients?.name}</small></span>
+                  <span><Link to={`/admin/proyectos/${p.id}`}>{p.name}</Link>{p.clients?.name && <small className="adm-muted"> · {p.clients.name}</small>}</span>
                   <span className="cluster">
                     {p.due_date && <small className={p.due_date < todayISO ? 'adm-neg' : 'adm-muted'}>{p.due_date < todayISO ? 'Atrasado · ' : ''}{formatDate(p.due_date)}</small>}
                     <StatusBadge map={projectStatus} value={p.status} />

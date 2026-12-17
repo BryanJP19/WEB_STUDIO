@@ -27,13 +27,13 @@ export const ADMIN_ROLES: readonly string[] = ['superadmin', 'admin']
  * de sus módulos tiene políticas RLS con has_permission() (ver READY_MODULES);
  * dejarlo entrar antes solo le mostraría errores de permiso.
  */
-const PANEL_ROLES: readonly string[] = ['superadmin', 'admin', 'comercial', 'finanzas']
+const PANEL_ROLES: readonly string[] = ['superadmin', 'admin', 'comercial', 'finanzas', 'desarrollador']
 
 /**
  * Módulos cuyas políticas RLS ya usan has_permission() y funcionan para cualquier
  * rol con el permiso. Los demás siguen siendo solo de administradores hasta su fase.
  */
-export const READY_MODULES: ReadonlySet<string> = new Set(['dashboard', 'crm', 'cotizaciones', 'facturacion', 'finanzas', 'usuarios', 'auditoria'])
+export const READY_MODULES: ReadonlySet<string> = new Set(['dashboard', 'crm', 'cotizaciones', 'facturacion', 'finanzas', 'proyectos', 'tareas', 'usuarios', 'auditoria'])
 
 export const canEnterPanel = (role: string | null | undefined): boolean =>
   role != null && PANEL_ROLES.includes(role)
@@ -66,3 +66,10 @@ export function canChangeRole(
   if ((ADMIN_ROLES.includes(target.role) || ADMIN_ROLES.includes(next)) && actor.role !== 'superadmin') return false
   return true
 }
+
+/**
+ * ¿Puede ver importes de proyectos? Misma regla que can_see_money() en la base.
+ * Un desarrollador o soporte nunca ve montos (ni la base se los devuelve).
+ */
+export const canSeeMoney = (can: (code: string) => boolean): boolean =>
+  can('finanzas.ver') || can('facturacion.ver') || can('cotizaciones.ver')

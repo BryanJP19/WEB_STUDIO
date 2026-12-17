@@ -5,6 +5,9 @@ import { readFileSync, readdirSync } from 'node:fs'
 
 const repo = new URL('../..', import.meta.url).pathname
 const db = new PGlite()
+// «Hoy» igual que el negocio: las vistas usan la hora de República Dominicana; sin esto,
+// de 8 p. m. a medianoche (ya mañana en UTC) las fechas «de ayer» no saldrían vencidas.
+await db.exec(`set timezone to 'America/Santo_Domingo'`)
 let fails = 0
 const ok = (name, cond) => { console.log(`${cond ? 'OK  ' : 'FAIL'} ${name}`); if (!cond) fails++ }
 
@@ -120,7 +123,8 @@ ok('revertir aceptación borra accepted_at y conserva sent_at', rev.accepted_at 
 await as(U.owner, `update public.quotations set status='aceptada' where id=$1`, [q2.id])
 
 await as(U.owner, `insert into public.transactions (type, amount, date) values ('ingreso', 5000, current_date), ('gasto', 1200, current_date), ('ingreso', 999, current_date - 400)`)
-await as(U.owner, `insert into public.projects (client_id, name, status, agreed_amount, start_date, due_date) select id, 'Atrasado', 'en_desarrollo', 10000, current_date - 30, current_date - 1 from public.clients limit 1`)
+await as(U.owner, `with p as (insert into public.projects (client_id, name, status, start_date, due_date) select id, 'Atrasado', 'en_desarrollo', current_date - 30, current_date - 1 from public.clients limit 1 returning id)
+  insert into public.project_financials (project_id, agreed_amount) select id, 10000 from p`)
 const today = new Date().toISOString().slice(0, 10)
 const first = today.slice(0, 8) + '01'
 const sum = await as(U.owner, `select public.dashboard_summary($1::date, $2::date) s`, [first, today])
@@ -130,7 +134,9 @@ ok('dashboard: ventas = total de cotizaciones aceptadas', d && Number(d.sales) =
 ok('dashboard: proyecto atrasado y por cobrar', d && d.late_projects === 1 && Number(d.receivable) === 10000)
 ok('dashboard: serie mensual de al menos 6 meses', d && d.monthly.length >= 6 && Number(d.monthly.at(-1).income) === 5000)
 ok('dashboard: rango invertido rechazado', !!(await as(U.owner, `select public.dashboard_summary(current_date, current_date - 1)`)).error)
-ok('dashboard: desarrollador sin permiso', !!(await as(U.dev, `select public.dashboard_summary(current_date, current_date)`)).error)
+const devDash = (await as(U.dev, `select public.dashboard_summary(current_date - 30, current_date) s`)).rows?.[0]?.s
+ok('dashboard: el desarrollador lo ve (fase 5) pero sin dinero ni proyectos ajenos', devDash && Number(devDash.income) === 0 && Number(devDash.sales) === 0 && Number(devDash.receivable) === 0 && devDash.late_projects === 0)
+ok('dashboard: soporte lo ve sin ingresos ni gastos', Number((await as(U.other, `select public.dashboard_summary(current_date - 30, current_date) s`)).rows?.[0]?.s.income) === 0)
 ok('dashboard: finanzas ve los ingresos (módulo listo desde la fase 4)', Number((await as(U.fin, `select public.dashboard_summary(current_date - 30, current_date) s`)).rows?.[0]?.s.income) === 5000)
 
 // --- Registro abierto: una cuenta nueva entra pendiente y sin acceso a datos
@@ -195,7 +201,7 @@ ok('actividad queda a nombre de quien la crea', act?.owner_id === COM && act?.cr
 ok('actividad sin cliente, solicitud ni oportunidad se rechaza', !!(await as(COM, `insert into public.activities (subject) values ('suelta')`)).error)
 const ds = (await as(COM, `select public.dashboard_summary(current_date - 30, current_date) s`)).rows?.[0]?.s
 ok('dashboard: seguimientos vencidos y embudo', ds?.followups_overdue === 1 && ds?.opps_won === 1)
-ok('dashboard del comercial no ve dinero (RLS)', Number(ds?.income) === 0 && Number(ds?.receivable) === 0)
+ok('dashboard del comercial: sin ingresos ni gastos (RLS); sí lo acordado en proyectos (ya ve precios de cotizaciones)', Number(ds?.income) === 0 && Number(ds?.expenses) === 0 && Number(ds?.receivable) === 10000)
 ok('bitácora registra la oportunidad y la solicitud', (await db.query(`select count(*)::int n from public.activity_logs where entity in ('opportunities','leads')`)).rows[0].n >= 4)
 const PEND = '00000000-0000-0000-0000-000000000011'
 await db.exec(`insert into auth.users (id, email, raw_user_meta_data) values ('${PEND}', 'pendiente@x.com', '{}')`)
@@ -261,7 +267,7 @@ ok('una vencida no se puede aceptar', /venció/.test((await asAnon(`select publi
 // Convertir en proyecto, duplicar
 ok('el comercial no convierte en proyecto (no gestiona proyectos)', !!(await as(COM, `select public.convert_quotation_to_project($1)`, [f3q3.id])).error)
 const f3proj = (await as(U.owner, `select public.convert_quotation_to_project($1) p`, [f3q3.id])).rows?.[0]?.p
-const f3prow = f3proj && (await db.query(`select agreed_amount, status, client_id from public.projects where id=$1`, [f3proj])).rows[0]
+const f3prow = f3proj && (await db.query(`select f.agreed_amount, p.status, p.client_id from public.projects p join public.project_financials f on f.project_id = p.id where p.id=$1`, [f3proj])).rows[0]
 ok('convertir crea el proyecto con el total y pendiente de anticipo', Number(f3prow?.agreed_amount) === 16800 && f3prow?.status === 'pendiente_anticipo')
 ok('convertir dos veces devuelve el mismo proyecto', (await as(U.owner, `select public.convert_quotation_to_project($1) p`, [f3q3.id])).rows?.[0]?.p === f3proj &&
   (await db.query(`select status from public.quotations where id=$1`, [f3q3.id])).rows[0].status === 'convertida')
@@ -294,7 +300,8 @@ ok('dashboard: una cotización «vista» cuenta como abierta', f3ds?.quotes_open
 // --- Fase 4: facturación y finanzas
 const FIN = U.fin
 ok('el usuario de finanzas sigue con rol finanzas', (await role(FIN)) === 'finanzas')
-const f4proj = (await db.query(`insert into public.projects (client_id, name, status, agreed_amount) values ($1, 'Proyecto F4', 'en_desarrollo', 16800) returning id`, [f3cli])).rows[0].id
+const f4proj = (await db.query(`insert into public.projects (client_id, name, status) values ($1, 'Proyecto F4', 'en_desarrollo') returning id`, [f3cli])).rows[0].id
+await db.query(`insert into public.project_financials (project_id, agreed_amount) values ($1, 16800)`, [f4proj])
 const f4q = await newQuote(U.owner)
 await saveQ(U.owner, f4q.id, { status: 'enviada' }, ITEMS)
 await db.exec(`update public.quotations set status = 'aceptada', project_id = '${f4proj}' where id = '${f4q.id}'`)
@@ -381,6 +388,77 @@ ok('saldo de proyecto sin anulados (cobrado 5 400, gastos 500, facturado 8 400)'
 const f4d = (await as(FIN, `select public.dashboard_summary(current_date - 30, current_date) s`)).rows?.[0]?.s
 ok('dashboard: facturado por cobrar (3 000 + 2 360) y vencidas (1)', Number(f4d?.invoices_open) === 5360 && f4d?.invoices_overdue === 1 && Number(f4d?.invoices_overdue_amount) === 2360)
 ok('dashboard: los ingresos no cuentan pagos ni gastos anulados (5 000 + 5 400; 1 200 + 500)', Number(f4d?.income) === 10400 && Number(f4d?.expenses) === 1700)
+
+// --- Fase 5: proyectos y tareas
+const DEV = U.dev, SOP = U.other
+const DEV2 = '00000000-0000-0000-0000-000000000020', PEND5 = '00000000-0000-0000-0000-000000000021'
+await db.exec(`insert into auth.users (id, email, raw_user_meta_data) values ('${DEV2}', 'dev2@x.com', '{}'), ('${PEND5}', 'pend5@x.com', '{}')`)
+await db.exec(`update public.profiles set role='desarrollador' where id='${DEV2}'`)
+ok('roles de la fase 5 listos (desarrollador, soporte)', (await role(DEV)) === 'desarrollador' && (await role(SOP)) === 'soporte')
+
+const f5cp = (who, obj) => as(who, `select public.create_project($1::jsonb) id`, [JSON.stringify(obj)])
+const f5p1 = (await f5cp(U.owner, { name: 'Web Clínica', client_id: f3cli, status: 'en_desarrollo', agreed_amount: 50000, lead_id: DEV, due_date: '2099-01-31' })).rows?.[0]?.id
+const f5p2 = (await f5cp(U.owner, { name: 'Tienda privada', client_id: f3cli, agreed_amount: 90000 })).rows?.[0]?.id
+ok('crear proyecto con monto y responsable', !!f5p1 && Number((await db.query(`select agreed_amount from public.project_financials where project_id=$1`, [f5p1])).rows[0]?.agreed_amount) === 50000
+  && (await db.query(`select is_lead from public.project_members where project_id=$1 and user_id=$2`, [f5p1, DEV])).rows[0]?.is_lead === true)
+ok('el monto ya no está en projects (ni pidiéndolo a la API)', !!(await as(DEV, `select agreed_amount from public.projects`)).error)
+const f5devProjects = (await as(DEV, `select id from public.projects`)).rows?.map((r) => r.id) ?? []
+ok('el desarrollador ve solo sus proyectos', f5devProjects.includes(f5p1) && !f5devProjects.includes(f5p2))
+ok('el desarrollador no ve montos (project_financials vacío)', (await as(DEV, `select * from public.project_financials`)).rows?.length === 0)
+ok('…ni en los saldos de proyecto', Number((await as(DEV, `select agreed_amount, pending from public.project_balances where project_id = $1`, [f5p1])).rows?.[0]?.agreed_amount ?? 0) === 0)
+ok('el desarrollador no crea proyectos ni fija montos', !!(await f5cp(DEV, { name: 'X', client_id: f3cli })).error
+  && !!(await as(DEV, `insert into public.project_financials (project_id, agreed_amount) values ($1, 1)`, [f5p2])).error)
+ok('comercial y soporte ven todos los proyectos', (await as(COM, `select count(*)::int n from public.projects where id in ($1, $2)`, [f5p1, f5p2])).rows[0].n === 2
+  && (await as(SOP, `select count(*)::int n from public.projects where id in ($1, $2)`, [f5p1, f5p2])).rows[0].n === 2)
+ok('comercial ve el monto acordado; soporte no', (await as(COM, `select count(*)::int n from public.project_financials where project_id = $1`, [f5p1])).rows[0].n === 1
+  && (await as(SOP, `select count(*)::int n from public.project_financials`)).rows[0].n === 0)
+ok('finanzas ve proyectos y montos, pero no tareas', (await as(FIN, `select count(*)::int n from public.project_financials where project_id = $1`, [f5p1])).rows[0].n === 1)
+
+// Tareas
+const f5t1 = (await as(DEV, `insert into public.project_tasks (project_id, title, priority, due_date) values ($1, 'Maquetar inicio', 'alta', current_date - 2) returning id, status`, [f5p1])).rows?.[0]
+ok('el desarrollador crea tareas en su proyecto (pendiente por defecto)', f5t1?.status === 'pendiente')
+ok('…no en proyectos ajenos', !!(await as(DEV, `insert into public.project_tasks (project_id, title) values ($1, 'Intruso')`, [f5p2])).error)
+ok('…ni los lee', (await as(DEV, `select * from public.project_tasks where project_id = $1`, [f5p2])).rows?.length === 0)
+ok('finanzas no ve tareas (sin tareas.ver)', (await as(FIN, `select * from public.project_tasks`)).rows?.length === 0)
+ok('no se asigna a alguien sin rol interno', /equipo/.test((await as(DEV, `update public.project_tasks set assignee_id = $1 where id = $2`, [PEND5, f5t1.id])).error ?? ''))
+await as(DEV, `update public.project_tasks set assignee_id = $1 where id = $2`, [DEV2, f5t1.id])
+ok('asignar una tarea añade a la persona al equipo', (await as(DEV2, `select id from public.projects where id = $1`, [f5p1])).rows?.length === 1)
+await as(DEV2, `update public.project_tasks set status = 'completada' where id = $1`, [f5t1.id])
+let f5t1r = (await db.query(`select done, completed_at, status from public.project_tasks where id=$1`, [f5t1.id])).rows[0]
+ok('completar: done y fecha de finalización', f5t1r.done === true && !!f5t1r.completed_at)
+ok('…y queda en la bitácora del proyecto', (await db.query(`select count(*)::int n from public.project_activities where project_id=$1 and kind='tarea'`, [f5p1])).rows[0].n === 1)
+await as(DEV2, `update public.project_tasks set status = 'en_revision' where id = $1`, [f5t1.id])
+f5t1r = (await db.query(`select done, completed_at from public.project_tasks where id=$1`, [f5t1.id])).rows[0]
+ok('reabrir: sin fecha de finalización', f5t1r.done === false && f5t1r.completed_at === null)
+const f5t2 = (await as(U.owner, `insert into public.project_tasks (project_id, title, assignee_id) values ($1, 'Formulario', $2) returning id`, [f5p1, DEV])).rows[0].id
+await as(U.owner, `update public.project_tasks set done = true where id = $1`, [f5t2])
+ok('compatibilidad: marcar «done» completa la tarea', (await db.query(`select status from public.project_tasks where id=$1`, [f5t2])).rows[0].status === 'completada')
+ok('estado o prioridad no válidos se rechazan', !!(await as(U.owner, `update public.project_tasks set priority = 'altísima' where id = $1`, [f5t2])).error)
+ok('el desarrollador no elimina tareas', (await as(DEV, `delete from public.project_tasks where id = $1 returning id`, [f5t2])).rows?.length === 0)
+ok('soporte lee tareas pero no las crea', (await as(SOP, `select count(*)::int n from public.project_tasks where project_id=$1`, [f5p1])).rows[0].n === 2
+  && !!(await as(SOP, `insert into public.project_tasks (project_id, title) values ($1, 'x')`, [f5p1])).error)
+const f5t3 = (await as(DEV, `insert into public.project_tasks (project_id, title, assignee_id, due_date) values ($1, 'SEO', $2, current_date - 1) returning id`, [f5p1, DEV])).rows[0].id
+const f5prog = (await as(DEV, `select * from public.project_progress where project_id = $1`, [f5p1])).rows[0]
+ok('avance: 1 de 3 hechas (33 %), 2 vencidas', f5prog.tasks_total === 3 && f5prog.tasks_done === 1 && f5prog.percent === 33 && f5prog.tasks_overdue === 2)
+const f5dd = (await as(DEV, `select public.dashboard_summary(current_date - 30, current_date) s`)).rows[0].s
+ok('dashboard del desarrollador: sus tareas abiertas y vencidas', f5dd.my_tasks_open === 1 && f5dd.my_tasks_overdue === 1 && f5dd.tasks_overdue === 2)
+
+// Proyecto y equipo
+ok('el desarrollador cambia el estado de su proyecto', (await as(DEV, `update public.projects set status = 'en_revision' where id = $1 returning id`, [f5p1])).rows?.length === 1)
+ok('…y queda en la bitácora aunque él no pueda escribir estados', (await db.query(`select count(*)::int n from public.project_activities where project_id=$1 and kind='estado'`, [f5p1])).rows[0].n === 1)
+ok('…no modifica proyectos ajenos', (await as(DEV, `update public.projects set status = 'cancelado' where id = $1 returning id`, [f5p2])).rows?.length === 0)
+ok('nota en la bitácora sí; estado escrito a mano no', !(await as(DEV, `insert into public.project_activities (project_id, kind, description) values ($1, 'nota', 'Cliente envió fotos')`, [f5p1])).error
+  && !!(await as(DEV, `insert into public.project_activities (project_id, kind, description) values ($1, 'estado', 'falso')`, [f5p1])).error)
+ok('el desarrollador no gestiona el equipo', !!(await as(DEV, `select public.set_project_member($1, $2, false)`, [f5p1, DEV2])).error)
+ok('el equipo no se toca directamente (ni el admin)', !!(await as(U.owner, `insert into public.project_members (project_id, user_id) values ($1, $2)`, [f5p2, DEV])).error)
+await as(U.owner, `select public.set_project_member($1, $2, true)`, [f5p1, DEV2])
+const f5leads = (await db.query(`select user_id from public.project_members where project_id=$1 and is_lead`, [f5p1])).rows
+ok('un solo responsable por proyecto', f5leads.length === 1 && f5leads[0].user_id === DEV2)
+ok('no se quita a alguien con tareas abiertas', /tareas abiertas/.test((await as(U.owner, `select public.remove_project_member($1, $2)`, [f5p1, DEV])).error ?? ''))
+await as(U.owner, `update public.project_tasks set assignee_id = $1 where id = $2`, [DEV2, f5t3])
+ok('tras reasignar, se le quita del equipo y deja de ver el proyecto', !(await as(U.owner, `select public.remove_project_member($1, $2)`, [f5p1, DEV])).error
+  && (await as(DEV, `select id from public.projects where id = $1`, [f5p1])).rows?.length === 0)
+ok('el comercial no edita proyectos (sin proyectos.editar)', (await as(COM, `update public.projects set name = 'x' where id = $1 returning id`, [f5p1])).rows?.length === 0)
 
 console.log(fails ? `\n${fails} fallos` : '\nTodo correcto')
 process.exit(fails ? 1 : 0)

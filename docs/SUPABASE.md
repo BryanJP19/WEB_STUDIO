@@ -19,7 +19,8 @@ En **SQL Editor**, ejecuta en este orden:
 6. `supabase/migrations/20261218000000_fase2_crm.sql` — CRM: contactos, etiquetas, oportunidades, seguimientos, conversión de solicitudes sin duplicar y permisos del CRM por rol.
 7. `supabase/migrations/20261219000000_fase3_cotizaciones.sql` — catálogo con costos e ITBIS, historial de precios, cotizaciones con ITBIS, anticipo, autorización de descuentos, enlace público para que el cliente acepte y conversión en proyecto.
 8. `supabase/migrations/20261220000000_fase4_facturacion.sql` — facturas (borrador, emitida, anulada) con pagos vinculados a `transactions`, saldo y vencimiento calculados, anulación de movimientos en vez de borrado, permisos de finanzas y facturación.
-9. `supabase/seed.sql` — configuración inicial, catálogo de servicios y plantillas (precios iniciales = `src/config/pricing.ts`).
+9. `supabase/migrations/20261221000000_fase5_proyectos.sql` — equipo por proyecto, monto acordado en `project_financials` (solo quien ve dinero), tareas con estado, prioridad, responsable y vencimiento, avance por proyecto, acceso del desarrollador solo a sus proyectos.
+10. `supabase/seed.sql` — configuración inicial, catálogo de servicios y plantillas (precios iniciales = `src/config/pricing.ts`).
 
 Con la CLI (`supabase link` + `supabase db push`) el resultado es el mismo.
 

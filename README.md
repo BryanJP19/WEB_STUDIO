@@ -56,7 +56,7 @@ Ver `.env.example`. Todas las `VITE_*` son públicas (van al navegador).
 Resumen (detalle en [`docs/SUPABASE.md`](docs/SUPABASE.md)):
 
 1. Crea un proyecto en Supabase (plan gratuito).
-2. En **SQL Editor** ejecuta, en orden, `supabase/migrations/20261209000000_esquema_inicial.sql`, `supabase/migrations/20261210000000_guardar_cotizacion.sql`, `supabase/migrations/20261211000000_endurecer_seguridad.sql`, `supabase/migrations/20261216000000_roles_permisos_auditoria.sql`, `supabase/migrations/20261217000000_fase1_usuarios_dashboard.sql`, `supabase/migrations/20261218000000_fase2_crm.sql`, `supabase/migrations/20261219000000_fase3_cotizaciones.sql`, `supabase/migrations/20261220000000_fase4_facturacion.sql` y después `supabase/seed.sql`.
+2. En **SQL Editor** ejecuta, en orden, `supabase/migrations/20261209000000_esquema_inicial.sql`, `supabase/migrations/20261210000000_guardar_cotizacion.sql`, `supabase/migrations/20261211000000_endurecer_seguridad.sql`, `supabase/migrations/20261216000000_roles_permisos_auditoria.sql`, `supabase/migrations/20261217000000_fase1_usuarios_dashboard.sql`, `supabase/migrations/20261218000000_fase2_crm.sql`, `supabase/migrations/20261219000000_fase3_cotizaciones.sql`, `supabase/migrations/20261220000000_fase4_facturacion.sql`, `supabase/migrations/20261221000000_fase5_proyectos.sql` y después `supabase/seed.sql`.
 3. **Authentication**: desactiva el registro público de usuarios.
 4. **Crear el usuario administrador**: Authentication → Users → *Add user*, y luego en SQL Editor:
 
@@ -108,6 +108,7 @@ El proyecto ya está preparado (`vercel.json`: framework Vite, URLs limpias, ree
 | [`docs/10-FASE-2-CRM.md`](docs/10-FASE-2-CRM.md) | Fase 2: CRM (embudo, ficha de cliente, contactos, etiquetas, seguimientos, conversión de solicitudes) |
 | [`docs/11-FASE-3-COTIZACIONES.md`](docs/11-FASE-3-COTIZACIONES.md) | Fase 3: catálogo, cotizaciones con ITBIS y anticipo, autorización de descuentos, enlace para que el cliente acepte, conversión en proyecto |
 | [`docs/12-FASE-4-FACTURACION.md`](docs/12-FASE-4-FACTURACION.md) | Fase 4: facturas con pagos y saldo, anulación en vez de borrado, cuentas por cobrar, gastos por categoría, exportación CSV, rol Finanzas |
+| [`docs/13-FASE-5-PROYECTOS.md`](docs/13-FASE-5-PROYECTOS.md) | Fase 5: proyectos con equipo y avance, tablero de tareas, rol Desarrollador sin acceso a montos |
 
 ## Demos para prospectos
 
