@@ -25,7 +25,7 @@
   .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: .6rem 1.1rem; border-radius: 10px; border: 1px solid var(--line); background: rgba(255, 255, 255, .05); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; }
   .btn--main { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #04121f; border: 0; }
   .btn--wa { background: #25d366; color: #052e16; border: 0; }
-  .out[hidden] { display: none; }
+  .out[hidden], label[hidden] { display: none; }
   .link { word-break: break-all; padding: .7rem .8rem; background: var(--bg); border-radius: 10px; font-size: .9rem; color: var(--c); }
   .hint { font-size: .85rem; color: var(--muted); }
 </style>
@@ -33,18 +33,24 @@
 <body>
 <main>
   <h1>Crear demo personalizada</h1>
-  <p class="lead">Llena los datos de la clínica (los encuentras en Google Maps o Instagram) y envía la demo al dueño por WhatsApp.</p>
+  <p class="lead">Llena los datos del negocio (los encuentras en Google Maps o Instagram) y envía la demo al dueño por WhatsApp.</p>
 
   <form id="f">
-    <label>Nombre de la clínica *<input name="nombre" required placeholder="Clínica Dental Sonrisa" /></label>
+    <label>Tipo de negocio
+      <select name="tipo" id="tipo">
+        <option value="dental">Clínica dental</option>
+        <option value="dealer">Dealer de vehículos</option>
+      </select>
+    </label>
+    <label><span id="nombre-label">Nombre de la clínica *</span><input name="nombre" required placeholder="Clínica Dental Sonrisa" /></label>
     <div class="row">
-      <label>Doctor/a<input name="doctor" placeholder="Dra. Ana Pérez" /></label>
+      <label id="doctor-field">Doctor/a<input name="doctor" placeholder="Dra. Ana Pérez" /></label>
       <label>Ciudad o sector *<input name="ciudad" required placeholder="Santiago" /></label>
     </div>
-    <label>Dirección <small>(para que el mapa muestre su clínica)</small><input name="dir" placeholder="Calle del Sol 25, Santiago" /></label>
+    <label>Dirección <small>(para que el mapa muestre el negocio)</small><input name="dir" placeholder="Calle del Sol 25, Santiago" /></label>
     <div class="row">
-      <label>WhatsApp de la clínica * <small>(con código de país, solo números)</small><input name="tel" required inputmode="numeric" placeholder="18095551234" /></label>
-      <label>Color de su marca<input name="color" type="color" value="#0f9fb5" /></label>
+      <label>WhatsApp del negocio * <small>(con código de país, solo números)</small><input name="tel" required inputmode="numeric" placeholder="18095551234" /></label>
+      <label>Color de su marca<input name="color" id="color" type="color" value="#0f9fb5" /></label>
     </div>
     <label>Tu nombre para el mensaje<input name="yo" value="Bryan" /></label>
     <button class="btn btn--main" type="submit">Crear demo</button>
@@ -62,7 +68,7 @@
       <a class="btn btn--wa" id="send" target="_blank" rel="noopener">Enviar por WhatsApp</a>
       <button class="btn" type="button" id="copy-msg">Copiar mensaje</button>
     </div>
-    <p class="hint">Revisa la demo antes de enviarla: que el nombre se vea bien y el mapa muestre la clínica.</p>
+    <p class="hint">Revisa la demo antes de enviarla: que el nombre se vea bien y el mapa muestre el negocio.</p>
   </section>
 </main>
 

@@ -114,12 +114,16 @@ El proyecto ya está preparado (`vercel.json`: framework Vite, URLs limpias, ree
 
 ## Demos para prospectos
 
-- **`/demo/crear`**: llena los datos de una clínica y te da el enlace de su demo y el
-  mensaje de WhatsApp listo para enviar.
+- **`/demo/crear`**: elige el tipo de negocio (clínica dental o dealer de vehículos), llena sus datos
+  y te da el enlace de su demo y el mensaje de WhatsApp listo para enviar. `/demo/crear?tipo=dealer`
+  abre el formulario ya en modo dealer.
 - **`/demo/dental`**: demo de clínica dental que se personaliza con el enlace
   (`?nombre=…&doctor=…&ciudad=…&dir=…&tel=…&color=…`). La barra superior lleva al dueño a tu WhatsApp.
-- Ambas están ocultas a Google (`noindex` en meta y cabecera, y `Disallow: /demo/` en `robots.txt`).
-- Su JavaScript va en archivos aparte (`crear.js`, `dental/demo.js`) para cumplir la CSP, que solo permite
+- **`/demo/dealer`**: demo de dealer de vehículos (`?nombre=…&ciudad=…&dir=…&tel=…&color=…`), con
+  inventario de ejemplo filtrable, calculadora de cuota (tasa de ejemplo del 14 %), formulario de contacto
+  y mapa. Todo lleva al WhatsApp del dealer; la barra superior lleva al dueño a tu WhatsApp.
+- Todas están ocultas a Google (`noindex` en meta y cabecera, y `Disallow: /demo/` en `robots.txt`).
+- Su JavaScript va en archivos aparte (`crear.js`, `dental/demo.js`, `dealer/demo.js`) para cumplir la CSP, que solo permite
   scripts del propio sitio. El mapa usa un iframe de Google Maps, permitido en `frame-src`.
 
 ## Seguridad
