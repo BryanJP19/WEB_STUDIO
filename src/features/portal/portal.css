@@ -5,6 +5,7 @@
   .ptl-head__user { max-width: 32ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ptl-main { width: 100%; max-width: 1100px; margin: 0 auto; padding: var(--space-6) clamp(var(--space-4), 4vw, var(--space-8)); min-width: 0; }
   .ptl-stack { --stack-gap: var(--space-5); }
+  .ptl-stack > .btn, .ptl-stack > .cluster { justify-self: start; }
   .ptl-stack h1 { font-size: clamp(1.5rem, 3vw, 2rem); }
   .ptl-foot { display: flex; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; padding: var(--space-4) clamp(var(--space-4), 4vw, var(--space-8)); border-top: 1px solid var(--color-border); font-size: 0.9rem; }
   .ptl-cards { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: var(--space-3); }

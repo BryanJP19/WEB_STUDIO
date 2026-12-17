@@ -28,6 +28,16 @@ export const taskPriority: LabelMap = {
   alta: { label: 'Alta', tone: 'warning' },
   urgente: { label: 'Urgente', tone: 'danger' },
 }
+export const ticketStatus: LabelMap = {
+  abierto: { label: 'Abierto', tone: 'accent' },
+  en_progreso: { label: 'En progreso', tone: 'info' },
+  esperando_cliente: { label: 'Esperando al cliente', tone: 'warning' },
+  resuelto: { label: 'Resuelto', tone: 'success' },
+  cerrado: { label: 'Cerrado', tone: 'neutral' },
+}
+export const openTicketStatuses = ['abierto', 'en_progreso', 'esperando_cliente']
+export const ticketCategories: Record<string, string> = { error: 'Algo no funciona', cambio: 'Cambio o mejora', consulta: 'Consulta', contenido: 'Actualizar contenido', facturacion: 'Facturación', otro: 'Otro' }
+export const ticketChannels: Record<string, string> = { portal: 'Portal', whatsapp: 'WhatsApp', correo: 'Correo', telefono: 'Teléfono', interno: 'Interno' }
 /** Estados que cuentan como proyecto en curso */
 export const activeProjectStatuses = ['pendiente_anticipo', 'en_diseno', 'en_desarrollo', 'en_revision', 'en_pruebas']
 

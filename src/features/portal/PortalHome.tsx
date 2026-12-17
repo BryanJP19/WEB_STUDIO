@@ -1,12 +1,13 @@
 import { Link } from 'react-router'
-import { ExternalLink, FileText, FolderKanban, Receipt, ShieldCheck } from 'lucide-react'
-import { EmptyState, ErrorState, Skeleton } from '@/components/ui'
+import { ExternalLink, FileText, FolderKanban, LifeBuoy, Plus, Receipt, ShieldCheck } from 'lucide-react'
+import { Button, EmptyState, ErrorState, Skeleton } from '@/components/ui'
 import { formatDOP, formatDate } from '@/utils/format'
 import { StatCard, StatusBadge } from '@/features/admin/components/AdminPage'
 import { useQuery } from '@/features/admin/lib/data'
 import { invoiceCode } from '@/features/admin/lib/invoices'
 import { quoteCode } from '@/features/admin/components/QuoteDocument'
-import { invoicePaymentStatus, maintenancePlanLabels, maintenanceStatus, projectStatus, quotationStatus } from '@/features/admin/lib/labels'
+import { invoicePaymentStatus, maintenancePlanLabels, maintenanceStatus, projectStatus, quotationStatus, ticketCategories, ticketStatus } from '@/features/admin/lib/labels'
+import { ticketCode } from '@/features/admin/pages/SupportPage'
 import type { PortalOverview } from './types'
 
 /** Estados de cotización que el cliente todavía puede responder */
@@ -95,6 +96,22 @@ export function PortalHome() {
           )}
         </section>
       </div>
+
+      <section className="adm-panel" aria-labelledby="ptl-sop">
+        <h2 id="ptl-sop"><LifeBuoy size={18} aria-hidden="true" /> Soporte</h2>
+        <p className="adm-muted">¿Algo no funciona o necesitas un cambio? Escríbenos aquí y te respondemos en esta misma página.</p>
+        {(d.tickets ?? []).length > 0 && (
+          <ul className="adm-list">
+            {(d.tickets ?? []).slice(0, 8).map((t) => (
+              <li key={t.id}>
+                <span><Link to={`/portal/soporte/${t.id}`}>{ticketCode(t.number)}</Link> {t.subject}<br /><small className="adm-muted">{ticketCategories[t.category]} · {formatDate(t.updated_at.slice(0, 10))}</small></span>
+                <StatusBadge map={ticketStatus} value={t.status} />
+              </li>
+            ))}
+          </ul>
+        )}
+        <Button to="/portal/soporte/nuevo" iconLeft={<Plus size={16} />}>Nueva solicitud</Button>
+      </section>
 
       {d.subscriptions.length > 0 && (
         <section className="adm-panel" aria-labelledby="ptl-sub">

@@ -10,13 +10,14 @@ import { RecordForm, toFormValues } from '../components/RecordForm'
 import { OpportunityForm, type OpportunityRow } from '../components/OpportunityForm'
 import { cleanValues, mutate, useQuery } from '../lib/data'
 import { activityKinds, clientKinds, formatRnc, localToISO, normalizeRnc, stageMap, tagColors } from '../lib/crm'
-import { clientStatus, invoicePaymentStatus, leadStatus, projectStatus, quotationStatus, toOptions } from '../lib/labels'
+import { ticketStatus, clientStatus, invoicePaymentStatus, leadStatus, projectStatus, quotationStatus, toOptions } from '../lib/labels'
 import { invoiceCode } from '../lib/invoices'
 import { computeQuote } from '../lib/quoteMath'
 import { useTeam } from '../lib/team'
 import { useAuth } from '../auth/AuthProvider'
 import { clientFields } from './resources'
 import { PortalAccess } from '../components/PortalAccess'
+import { ticketCode } from './SupportPage'
 
 interface Client {
   id: string; name: string; kind: string; business_name: string | null; business_type: string | null; rnc: string | null
@@ -61,6 +62,9 @@ export function ClientDetailPage() {
 
   const invoices = useQuery<{ invoice_id: string; number: number; title: string; status: string; payment_status: string; total: number; balance: number }[]>(
     (sb) => (can('facturacion.ver') ? sb.from('invoice_summary').select('invoice_id, number, title, status, payment_status, total, balance').eq('client_id', id).order('number', { ascending: false }) : none), [id])
+
+  const tickets = useQuery<{ id: string; number: number; subject: string; status: string; created_at: string }[]>(
+    (sb) => (can('soporte.ver') ? sb.from('support_tickets').select('id, number, subject, status, created_at').eq('client_id', id).order('updated_at', { ascending: false }).limit(20) : none), [id])
 
   const [editingClient, setEditingClient] = useState(false)
   const [contact, setContact] = useState<Contact | 'new' | null>(null)
@@ -308,6 +312,18 @@ export function ClientDetailPage() {
               <ul className="adm-list">
                 {projects.data.map((p) => (
                   <li key={p.id}><span><Link to={`/admin/proyectos/${p.id}`}>{p.name}</Link></span><StatusBadge map={projectStatus} value={p.status} /></li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
+        {can('soporte.ver') && (
+          <section className="adm-panel" aria-labelledby="c-tk">
+            <h2 id="c-tk">Soporte</h2>
+            {!tickets.data ? <Skeleton lines={2} /> : tickets.data.length === 0 ? <p className="adm-muted">Sin tickets.</p> : (
+              <ul className="adm-list">
+                {tickets.data.map((t) => (
+                  <li key={t.id}><span><Link to={`/admin/soporte/${t.id}`}>{ticketCode(t.number)}</Link> <small className="adm-muted">{t.subject}</small></span><StatusBadge map={ticketStatus} value={t.status} /></li>
                 ))}
               </ul>
             )}

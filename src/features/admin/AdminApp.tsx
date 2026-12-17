@@ -12,7 +12,10 @@ import { canEnterPanel, isPendingRole, roleLabels } from './auth/roles'
 import { AdminLayout } from './AdminLayout'
 import { DashboardPage } from './pages/DashboardPage'
 import { LeadsPage } from './pages/LeadsPage'
-import { ClientsPage, MaintenancePage, ServicesAdminPage, TemplatesAdminPage } from './pages/resources'
+import { ClientsPage, ServicesAdminPage, TemplatesAdminPage } from './pages/resources'
+import { MaintenancePage } from './pages/MaintenancePage'
+import { SupportPage } from './pages/SupportPage'
+import { TicketPage } from './pages/TicketPage'
 import { ProjectsPage } from './pages/ProjectsPage'
 import { TasksPage } from './pages/TasksPage'
 import { ProjectDetailPage } from './pages/ProjectDetailPage'
@@ -96,6 +99,8 @@ function Gate() {
         <Route path="facturas" element={<P perm="facturacion.ver"><InvoicesPage /></P>} />
         <Route path="facturas/:id" element={<P perm="facturacion.ver"><InvoiceEditorPage /></P>} />
         <Route path="finanzas" element={<P perm="finanzas.ver"><FinancePage /></P>} />
+        <Route path="soporte" element={<P perm="soporte.ver"><SupportPage /></P>} />
+        <Route path="soporte/:id" element={<P perm="soporte.ver"><TicketPage /></P>} />
         <Route path="mantenimiento" element={<P perm="suscripciones.ver"><MaintenancePage /></P>} />
         <Route path="servicios" element={<P perm="configuracion.ver"><ServicesAdminPage /></P>} />
         <Route path="plantillas" element={<P perm="configuracion.ver"><TemplatesAdminPage /></P>} />

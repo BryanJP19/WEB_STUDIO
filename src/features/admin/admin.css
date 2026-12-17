@@ -299,6 +299,21 @@
   }
 }
 
+/* Fase 7: soporte */
+@layer components {
+  .adm-chat { list-style: none; padding: 0; display: grid; gap: var(--space-3); }
+  .adm-chat li { padding: var(--space-3); border-radius: var(--radius-lg); border: 1px solid var(--color-border); background: var(--color-surface-2); max-width: 92%; min-width: 0; }
+  .adm-chat li.is-client { justify-self: start; }
+  .adm-chat li.is-team { justify-self: end; background: var(--color-accent-soft); }
+  /* Portal: «yo» es el cliente (derecha) y el equipo va a la izquierda */
+  .adm-chat li.is-mine { justify-self: end; background: var(--color-accent-soft); }
+  .adm-chat li.is-other { justify-self: start; background: var(--color-surface-2); }
+  .adm-chat li.is-internal { justify-self: end; background: rgb(245 158 11 / 0.08); border-style: dashed; border-color: rgb(245 158 11 / 0.5); }
+  .adm-chat__meta { font-size: 0.8rem; color: var(--color-text-subtle); margin-bottom: 4px; }
+  .adm-chat__meta svg { display: inline-block; vertical-align: -1px; }
+  .adm-ticket { align-items: start; }
+}
+
 @media print {
   .no-print { display: none !important; }
   .adm-print { padding: 0; background: #fff; }

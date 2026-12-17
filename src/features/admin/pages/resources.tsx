@@ -123,7 +123,7 @@ export const templatesConfig: ResourceConfig = {
 
 export const maintenanceConfig: ResourceConfig = {
   table: 'maintenance_contracts', title: 'Mantenimiento', singular: 'Contrato',
-  description: 'Planes mensuales. Cada cobro mensual se registra en Finanzas como ingreso.',
+  description: 'Planes mensuales de mantenimiento.',
   select: '*, clients(name), projects(name)',
   searchKeys: ['plan', 'notes'],
   filter: { key: 'status', label: 'Estado', options: toOptions(maintenanceStatus) },
@@ -161,4 +161,3 @@ export const maintenanceConfig: ResourceConfig = {
 export const ClientsPage = () => <ResourcePage config={clientsConfig} />
 export const ServicesAdminPage = () => <ResourcePage config={servicesConfig} />
 export const TemplatesAdminPage = () => <ResourcePage config={templatesConfig} />
-export const MaintenancePage = () => <ResourcePage config={maintenanceConfig} />
