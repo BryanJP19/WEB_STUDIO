@@ -20,6 +20,7 @@ interface Summary {
   new_clients: number; new_leads: number; leads_pending: number
   receivable: number; active_projects: number; late_projects: number
   invoiced?: number; invoices_open?: number; invoices_overdue?: number; invoices_overdue_amount?: number
+  tickets_open?: number; tickets_sla_breached?: number; my_tickets_open?: number; maintenance_to_bill?: number
   tasks_open?: number; tasks_overdue?: number; my_tasks_open?: number; my_tasks_overdue?: number
   active_subscriptions: number; mrr: number
   pipeline_open: number; pipeline_weighted: number; pipeline_count: number; opps_won: number; opps_lost: number
@@ -96,6 +97,8 @@ export function DashboardPage() {
     showCrm && n(s.followups_overdue) > 0 && { to: '/admin/seguimientos', text: `${s.followups_overdue} ${n(s.followups_overdue) === 1 ? 'seguimiento vencido' : 'seguimientos vencidos'}` },
     showCrm && n(s.followups_today) > 0 && { to: '/admin/seguimientos', text: `${s.followups_today} ${n(s.followups_today) === 1 ? 'seguimiento para hoy' : 'seguimientos para hoy'}` },
     showInvoices && n(s.invoices_overdue) > 0 && { to: '/admin/facturas?estado=vencida', text: `${s.invoices_overdue} ${n(s.invoices_overdue) === 1 ? 'factura vencida' : 'facturas vencidas'} por ${formatDOP(n(s.invoices_overdue_amount))}` },
+    can('soporte.ver') && n(s.tickets_sla_breached) > 0 && { to: '/admin/soporte', text: `${s.tickets_sla_breached} ${n(s.tickets_sla_breached) === 1 ? 'ticket de soporte con el plazo vencido' : 'tickets de soporte con el plazo vencido'}` },
+    can('facturacion.crear') && n(s.maintenance_to_bill) > 0 && { to: '/admin/mantenimiento', text: `${s.maintenance_to_bill} ${n(s.maintenance_to_bill) === 1 ? 'contrato de mantenimiento por facturar' : 'contratos de mantenimiento por facturar'} este mes` },
     showTasks && n(s.my_tasks_overdue) > 0 && { to: '/admin/tareas?de=yo', text: `${s.my_tasks_overdue} ${n(s.my_tasks_overdue) === 1 ? 'tarea tuya vencida' : 'tareas tuyas vencidas'}` },
     showTasks && can('proyectos.administrar') && n(s.tasks_overdue) > n(s.my_tasks_overdue) && { to: '/admin/tareas?de=', text: `${s.tasks_overdue} ${n(s.tasks_overdue) === 1 ? 'tarea vencida' : 'tareas vencidas'} en el equipo` },
     showProjects && n(s.late_projects) > 0 && { to: '/admin/proyectos', text: `${s.late_projects} ${n(s.late_projects) === 1 ? 'proyecto atrasado' : 'proyectos atrasados'}` },
@@ -164,6 +167,7 @@ export function DashboardPage() {
               {showQuotes && <StatCard label="Cotizaciones enviadas" value={s.quotes_sent} />}
               {showQuotes && <StatCard label="Cotizaciones aceptadas" value={s.quotes_accepted} />}
               {showQuotes && <StatCard label="Tasa de conversión" value={conversion == null ? '—' : `${conversion} %`} hint={conversion == null ? 'Sin cotizaciones enviadas' : 'Aceptadas ÷ enviadas'} />}
+              {can('soporte.ver') && <StatCard label="Tickets abiertos" value={n(s.tickets_open)} hint={n(s.my_tickets_open) ? `${s.my_tickets_open} asignados a ti` : undefined} tone={n(s.tickets_sla_breached) ? 'danger' : undefined} />}
               {showProjects && <StatCard label="Proyectos activos" value={s.active_projects} hint={n(s.late_projects) > 0 ? `${s.late_projects} ${n(s.late_projects) === 1 ? 'atrasado' : 'atrasados'}` : 'Ninguno atrasado'} tone={n(s.late_projects) > 0 ? 'danger' : undefined} />}
             </div>
           </section>

@@ -516,5 +516,76 @@ await as(U.owner, `update public.profiles set role = 'viewer' where id = $1`, [C
 ok('quitar acceso: vuelve a pendiente y el portal se cierra', !(await as(U.owner, `select public.unlink_client_user($1)`, [CLB])).error
   && (await role(CLB)) === 'viewer' && /vinculada/.test((await as(CLB, `select public.portal_overview()`)).error ?? ''))
 
+// --- Fase 7: mantenimiento y soporte
+const f7month = (await db.query(`select date_trunc('month', current_date)::date::text d, (date_trunc('month', current_date) + interval '1 month')::date::text n`)).rows[0]
+ok('el comercial ve contratos pero no los crea', !!(await as(COM, `insert into public.maintenance_contracts (client_id, plan, monthly_fee) values ($1, 'esencial', 1)`, [f6cliB])).error)
+ok('el desarrollador no ve contratos', (await as(DEV, `select * from public.maintenance_contracts`)).rows?.length === 0)
+const f7c = (await as(U.owner, `insert into public.maintenance_contracts (client_id, project_id, plan, monthly_fee, billing_day, start_date) values ($1, $2, 'negocio', 2500, 5, '2026-01-01') returning id`, [f6cliB, f6pB])).rows[0].id
+await as(U.owner, `insert into public.maintenance_contracts (client_id, plan, monthly_fee, status, start_date) values ($1, 'esencial', 900, 'pausado', '2026-01-01')`, [f6cliB])
+ok('dashboard: 1 contrato por facturar este mes', (await as(U.owner, `select public.dashboard_summary(current_date - 30, current_date) s`)).rows[0].s.maintenance_to_bill === 1)
+ok('el comercial no factura mantenimiento', !!(await as(COM, `select public.bill_maintenance(current_date)`)).error)
+ok('finanzas factura el mes: 1 factura (el pausado no)', (await as(FIN, `select public.bill_maintenance(current_date) n`)).rows?.[0]?.n === 1)
+const f7i = (await db.query(`select *, billing_period::text bp from public.invoices where maintenance_contract_id = $1`, [f7c])).rows
+const f7s = f7i[0] && (await db.query(`select * from public.invoice_summary where invoice_id = $1`, [f7i[0].id])).rows[0]
+ok('factura de mantenimiento: borrador, del mes, 2 500 + ITBIS = 2 950', f7i.length === 1 && f7i[0].kind === 'mantenimiento' && f7i[0].status === 'borrador'
+  && f7i[0].bp === f7month.d)
+ok('…total 2 950 y vinculada a su proyecto', Number(f7s?.total) === 2950 && f7i[0].project_id === f6pB)
+ok('repetir no duplica', (await as(FIN, `select public.bill_maintenance(current_date) n`)).rows[0].n === 0)
+ok('ni a mano (índice único por contrato y mes)', !!(await as(U.owner, `insert into public.invoices (client_id, title, kind, maintenance_contract_id, billing_period) values ($1, 'Dup', 'mantenimiento', $2, $3)`, [f6cliB, f7c, f7month.d])).error)
+await as(FIN, `select public.issue_invoice($1)`, [f7i[0].id])
+await as(FIN, `select public.void_invoice($1, 'Monto equivocado')`, [f7i[0].id])
+ok('anulada, se puede volver a facturar el mes', (await as(FIN, `select public.bill_maintenance(current_date) n`)).rows[0].n === 1)
+ok('facturar y emitir el mes siguiente', (await as(FIN, `select public.bill_maintenance($1::date, true) n`, [f7month.n])).rows[0].n === 1
+  && (await db.query(`select status from public.invoices where maintenance_contract_id = $1 and billing_period = $2`, [f7c, f7month.n])).rows[0].status === 'emitida')
+ok('no se factura más allá del mes siguiente', !!(await as(FIN, `select public.bill_maintenance(current_date + 70)`)).error)
+
+// Tickets desde el panel
+const tk = (await as(SOP, `insert into public.support_tickets (client_id, project_id, subject, channel) values ($1, $2, 'No carga el formulario', 'whatsapp') returning id, created_at, sla_due_at, status`, [f6cliB, f6pB])).rows?.[0]
+ok('soporte crea un ticket; plazo de 3 días para prioridad media', !!tk && (new Date(tk.sla_due_at) - new Date(tk.created_at)) === 3 * 86400000 && tk.status === 'abierto')
+await as(SOP, `update public.support_tickets set priority = 'urgente' where id = $1`, [tk.id])
+const tk2 = (await db.query(`select created_at, sla_due_at from public.support_tickets where id=$1`, [tk.id])).rows[0]
+ok('urgente: plazo de 4 horas', (new Date(tk2.sla_due_at) - new Date(tk2.created_at)) === 4 * 3600000)
+ok('no se asigna a alguien sin rol interno', /equipo/.test((await as(SOP, `update public.support_tickets set assignee_id = $1 where id = $2`, [PEND5, tk.id])).error ?? ''))
+ok('se asigna a un desarrollador', !(await as(SOP, `update public.support_tickets set assignee_id = $1 where id = $2`, [DEV2, tk.id])).error)
+ok('el proyecto debe ser del cliente', /no es de este cliente/.test((await as(SOP, `insert into public.support_tickets (client_id, project_id, subject) values ($1, $2, 'Mezcla')`, [f3cli, f6pB])).error ?? ''))
+await as(SOP, `insert into public.support_messages (ticket_id, body, internal) values ($1, 'Nota interna: revisar el plugin', true)`, [tk.id])
+ok('una nota interna no cuenta como primera respuesta', (await db.query(`select first_response_at from public.support_tickets where id=$1`, [tk.id])).rows[0].first_response_at === null)
+await as(SOP, `insert into public.support_messages (ticket_id, body) values ($1, 'Ya lo estamos revisando')`, [tk.id])
+ok('la respuesta al cliente marca la primera respuesta', !!(await db.query(`select first_response_at from public.support_tickets where id=$1`, [tk.id])).rows[0].first_response_at)
+ok('el equipo no escribe «como cliente»', !!(await as(SOP, `insert into public.support_messages (ticket_id, body, from_client) values ($1, 'falso', true)`, [tk.id])).error)
+ok('…ni en nombre de otro', !!(await as(SOP, `insert into public.support_messages (ticket_id, body, author_id) values ($1, 'falso', $2)`, [tk.id, U.owner])).error)
+ok('los mensajes no se editan ni borran', ((await as(U.owner, `delete from public.support_messages where ticket_id = $1 returning id`, [tk.id])).rows?.length ?? 0) === 0
+  && (await db.query(`select count(*)::int n from public.support_messages where ticket_id=$1`, [tk.id])).rows[0].n === 2)
+ok('el comercial no ve tickets; el desarrollador sí', (await as(COM, `select * from public.support_tickets`)).rows?.length === 0 && (await as(DEV, `select * from public.support_tickets`)).rows?.length >= 1)
+await as(SOP, `update public.support_tickets set status = 'resuelto' where id = $1`, [tk.id])
+ok('resuelto: fecha de resolución', !!(await db.query(`select resolved_at from public.support_tickets where id=$1`, [tk.id])).rows[0].resolved_at)
+
+// Tickets desde el portal
+await as(U.owner, `select public.link_client_user($1, $2)`, [CLB, f6cliB])
+const pt = (await as(CLB, `select public.portal_create_ticket('El sitio da error 500', 'Desde esta mañana la página de contacto da error.', 'error', $1) id`, [f6pB])).rows?.[0]?.id
+const ptr = pt && (await db.query(`select * from public.support_tickets where id=$1`, [pt])).rows[0]
+ok('el cliente abre una solicitud: canal portal, prioridad alta (error), con su contrato', ptr?.channel === 'portal' && ptr.priority === 'alta' && ptr.contract_id === f7c && ptr.client_id === f6cliB)
+ok('…y su descripción es el primer mensaje del cliente', (await db.query(`select from_client from public.support_messages where ticket_id=$1`, [pt])).rows[0]?.from_client === true)
+ok('validaciones del portal (asunto y texto)', !!(await as(CLB, `select public.portal_create_ticket('x', 'ok ok ok')`)).error && !!(await as(CLB, `select public.portal_create_ticket('Asunto', 'no')`)).error)
+ok('no se asocia a un proyecto ajeno', !!(await as(CLB, `select public.portal_create_ticket('Asunto', 'Texto largo', 'consulta', $1)`, [f4proj])).error)
+await as(SOP, `insert into public.support_messages (ticket_id, body, internal) values ($1, 'NOTA INTERNA: el cliente rompió el plugin', true)`, [pt])
+await as(SOP, `insert into public.support_messages (ticket_id, body) values ($1, '¿Nos envías una captura?')`, [pt])
+await as(SOP, `update public.support_tickets set status = 'esperando_cliente' where id = $1`, [pt])
+const ptv = (await as(CLB, `select public.portal_ticket($1) t`, [pt])).rows[0].t
+ok('el cliente ve la conversación sin notas internas', ptv.messages.length === 2 && !JSON.stringify(ptv).includes('NOTA INTERNA') && ptv.messages[0].author === 'Tú')
+await as(CLB, `select public.portal_reply_ticket($1, 'Adjunto la captura por WhatsApp')`, [pt])
+ok('si el cliente responde, el ticket se reabre', (await db.query(`select status from public.support_tickets where id=$1`, [pt])).rows[0].status === 'abierto')
+const otherTk = (await as(SOP, `insert into public.support_tickets (client_id, subject) values ($1, 'Ticket de otro cliente') returning id`, [f3cli])).rows[0].id
+ok('no ve ni responde tickets de otro cliente', !!(await as(CLB, `select public.portal_ticket($1)`, [otherTk])).error && !!(await as(CLB, `select public.portal_reply_ticket($1, 'hola')`, [otherTk])).error)
+await as(SOP, `update public.support_tickets set status = 'cerrado' where id = $1`, [pt])
+ok('en un ticket cerrado ya no responde', /cerrada/.test((await as(CLB, `select public.portal_reply_ticket($1, 'otra cosa')`, [pt])).error ?? ''))
+ok('el cliente no lee las tablas de soporte', (await as(CLB, `select * from public.support_tickets`)).rows?.length === 0 && (await as(CLB, `select * from public.support_messages`)).rows?.length === 0)
+const f7ov = (await as(CLB, `select public.portal_overview() o`)).rows[0].o
+ok('el resumen del portal trae solo sus solicitudes', f7ov.tickets.length >= 1 && f7ov.tickets.every((t) => t.subject !== 'Ticket de otro cliente'))
+for (let i = 0; i < 10; i++) await as(CLB, `select public.portal_create_ticket($1, 'Texto de prueba suficiente')`, [`Solicitud ${i}`])
+ok('máximo 10 solicitudes abiertas a la vez', /10 solicitudes/.test((await as(CLB, `select public.portal_create_ticket('Una más', 'Texto de prueba suficiente')`)).error ?? ''))
+const f7d = (await as(SOP, `select public.dashboard_summary(current_date - 30, current_date) s`)).rows[0].s
+ok('dashboard de soporte: tickets abiertos y con plazo vencido', f7d.tickets_open >= 10 && typeof f7d.tickets_sla_breached === 'number' && Number(f7d.income) === 0)
+
 console.log(fails ? `\n${fails} fallos` : '\nTodo correcto')
 process.exit(fails ? 1 : 0)

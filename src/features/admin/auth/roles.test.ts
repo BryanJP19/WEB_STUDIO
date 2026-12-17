@@ -2,15 +2,16 @@ import { describe, expect, it } from 'vitest'
 import { canChangeRole, canEnterPanel, canSeeMoney, canUse, hasPermission, isPendingRole } from './roles'
 
 describe('canEnterPanel', () => {
-  it('admite superadmin, admin, comercial, finanzas y desarrollador (sus módulos ya están abiertos)', () => {
+  it('admite al equipo interno (todos sus módulos ya están abiertos)', () => {
     expect(canEnterPanel('desarrollador')).toBe(true)
+    expect(canEnterPanel('soporte')).toBe(true)
     expect(canEnterPanel('superadmin')).toBe(true)
     expect(canEnterPanel('admin')).toBe(true)
     expect(canEnterPanel('comercial')).toBe(true)
     expect(canEnterPanel('finanzas')).toBe(true)
   })
   it('rechaza el resto de roles y la ausencia de perfil', () => {
-    for (const r of ['soporte', 'cliente', 'staff', 'viewer', '', null, undefined]) {
+    for (const r of ['cliente', 'staff', 'viewer', '', null, undefined]) {
       expect(canEnterPanel(r)).toBe(false)
     }
   })

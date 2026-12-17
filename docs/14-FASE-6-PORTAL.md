@@ -49,6 +49,17 @@ Solo se vinculan cuentas **pendientes o de cliente**. Nunca se convierte por err
 
 ## Despliegue
 
+**Estado: aplicada en `web-studio` el 16 dic 2026** (versión `20261217005458`), igual al archivo del repo; el PR #13 ya estaba mergeado.
+
+Prueba en producción dentro de una transacción revertida, con dos clientes y dos cuentas temporales:
+- No se convierte en cliente a un administrador.
+- Cada cuenta queda vinculada y aparece en el listado de su cliente.
+- El cliente B lee 0 filas de `clients`, `projects` e `invoices` y no puede cambiarse de empresa.
+- Su resumen trae solo su proyecto y su saldo (1 180), sin la nota interna ni el monto acordado.
+- El cliente A no ve nada de B y no puede abrir su proyecto ni su factura; un usuario anónimo tampoco entra.
+
+Avisos de Supabase: solo los esperados (funciones SECURITY DEFINER que validan permiso dentro; protección de contraseñas filtradas pendiente).
+
 1. Aplicar `20261222000000_fase6_portal.sql` y mergear. La migración es aditiva: el código actual sigue funcionando con ella.
 2. En Supabase → Authentication → URL Configuration, añadir `https://web-studio-pied-six.vercel.app/portal` a **Redirect URLs**. Sin esto, el correo de confirmación de un cliente no vuelve al portal.
 

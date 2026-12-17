@@ -13,6 +13,7 @@ import { canEnterPanel } from '@/features/admin/auth/roles'
 import { PortalHome } from './PortalHome'
 import { PortalProjectPage } from './PortalProjectPage'
 import { PortalInvoicePage } from './PortalInvoicePage'
+import { PortalNewTicketPage, PortalTicketPage } from './PortalTicketPage'
 import '@/features/admin/admin.css'
 import './portal.css'
 
@@ -91,6 +92,8 @@ function Gate() {
         <Route index element={<PortalHome />} />
         <Route path="proyectos/:id" element={<PortalProjectPage />} />
         <Route path="facturas/:id" element={<PortalInvoicePage />} />
+        <Route path="soporte/nuevo" element={<PortalNewTicketPage />} />
+        <Route path="soporte/:id" element={<PortalTicketPage />} />
         <Route path="*" element={<PortalHome />} />
       </Routes>
     </PortalLayout>
