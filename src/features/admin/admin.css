@@ -312,6 +312,24 @@
   .adm-chat__meta { font-size: 0.8rem; color: var(--color-text-subtle); margin-bottom: 4px; }
   .adm-chat__meta svg { display: inline-block; vertical-align: -1px; }
   .adm-ticket { align-items: start; }
+
+  /* Fase 8 · WhatsApp */
+  .adm-notice { display: flex; gap: var(--space-2); align-items: flex-start; padding: var(--space-3) var(--space-4); border-radius: var(--radius); background: rgb(14 165 233 / 0.08); border: 1px solid rgb(14 165 233 / 0.3); color: var(--color-text-muted, var(--color-text)); margin: 0; }
+  .adm-notice svg { flex: none; margin-top: 3px; color: var(--color-accent); }
+  .adm-walist { list-style: none; padding: 0; display: grid; gap: var(--space-2); }
+  .adm-walist a { display: grid; gap: 4px; padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); color: var(--color-text); text-decoration: none; min-width: 0; }
+  .adm-walist a:hover, .adm-walist a:focus-visible { border-color: var(--color-accent); }
+  .adm-walist li.is-unread a { border-left: 3px solid var(--color-accent); }
+  .adm-walist li.is-unread strong { color: var(--color-accent); }
+  .adm-walist__top { display: flex; justify-content: space-between; gap: var(--space-2); align-items: baseline; }
+  .adm-walist__top strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .adm-walist__preview { color: var(--color-text-subtle); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .adm-walist__tags { gap: var(--space-2); }
+  .adm-chat--wa { max-height: 60vh; overflow-y: auto; padding-right: 4px; }
+  .adm-chat__end { padding: 0 !important; border: 0 !important; background: none !important; }
+  .adm-wastatus { display: inline-flex; align-items: center; gap: 3px; }
+  .adm-wastatus.is-leido svg { color: var(--color-accent); }
+  .adm-wastatus.is-fallido { color: #fca5a5; }
 }
 
 @media print {

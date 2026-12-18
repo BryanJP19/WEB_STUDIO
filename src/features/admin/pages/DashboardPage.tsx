@@ -20,7 +20,7 @@ interface Summary {
   new_clients: number; new_leads: number; leads_pending: number
   receivable: number; active_projects: number; late_projects: number
   invoiced?: number; invoices_open?: number; invoices_overdue?: number; invoices_overdue_amount?: number
-  tickets_open?: number; tickets_sla_breached?: number; my_tickets_open?: number; maintenance_to_bill?: number
+  tickets_open?: number; tickets_sla_breached?: number; my_tickets_open?: number; maintenance_to_bill?: number; whatsapp_unread?: number; whatsapp_unanswered?: number
   tasks_open?: number; tasks_overdue?: number; my_tasks_open?: number; my_tasks_overdue?: number
   active_subscriptions: number; mrr: number
   pipeline_open: number; pipeline_weighted: number; pipeline_count: number; opps_won: number; opps_lost: number
@@ -97,6 +97,7 @@ export function DashboardPage() {
     showCrm && n(s.followups_overdue) > 0 && { to: '/admin/seguimientos', text: `${s.followups_overdue} ${n(s.followups_overdue) === 1 ? 'seguimiento vencido' : 'seguimientos vencidos'}` },
     showCrm && n(s.followups_today) > 0 && { to: '/admin/seguimientos', text: `${s.followups_today} ${n(s.followups_today) === 1 ? 'seguimiento para hoy' : 'seguimientos para hoy'}` },
     showInvoices && n(s.invoices_overdue) > 0 && { to: '/admin/facturas?estado=vencida', text: `${s.invoices_overdue} ${n(s.invoices_overdue) === 1 ? 'factura vencida' : 'facturas vencidas'} por ${formatDOP(n(s.invoices_overdue_amount))}` },
+    can('whatsapp.ver') && n(s.whatsapp_unanswered) > 0 && { to: '/admin/whatsapp?ver=sin_responder', text: `${s.whatsapp_unanswered} ${n(s.whatsapp_unanswered) === 1 ? 'conversación de WhatsApp sin responder' : 'conversaciones de WhatsApp sin responder'}` },
     can('soporte.ver') && n(s.tickets_sla_breached) > 0 && { to: '/admin/soporte', text: `${s.tickets_sla_breached} ${n(s.tickets_sla_breached) === 1 ? 'ticket de soporte con el plazo vencido' : 'tickets de soporte con el plazo vencido'}` },
     can('facturacion.crear') && n(s.maintenance_to_bill) > 0 && { to: '/admin/mantenimiento', text: `${s.maintenance_to_bill} ${n(s.maintenance_to_bill) === 1 ? 'contrato de mantenimiento por facturar' : 'contratos de mantenimiento por facturar'} este mes` },
     showTasks && n(s.my_tasks_overdue) > 0 && { to: '/admin/tareas?de=yo', text: `${s.my_tasks_overdue} ${n(s.my_tasks_overdue) === 1 ? 'tarea tuya vencida' : 'tareas tuyas vencidas'}` },

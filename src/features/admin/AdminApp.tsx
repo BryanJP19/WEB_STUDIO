@@ -16,6 +16,8 @@ import { ClientsPage, ServicesAdminPage, TemplatesAdminPage } from './pages/reso
 import { MaintenancePage } from './pages/MaintenancePage'
 import { SupportPage } from './pages/SupportPage'
 import { TicketPage } from './pages/TicketPage'
+import { WhatsAppPage } from './pages/WhatsAppPage'
+import { WhatsAppChatPage } from './pages/WhatsAppChatPage'
 import { ProjectsPage } from './pages/ProjectsPage'
 import { TasksPage } from './pages/TasksPage'
 import { ProjectDetailPage } from './pages/ProjectDetailPage'
@@ -99,6 +101,8 @@ function Gate() {
         <Route path="facturas" element={<P perm="facturacion.ver"><InvoicesPage /></P>} />
         <Route path="facturas/:id" element={<P perm="facturacion.ver"><InvoiceEditorPage /></P>} />
         <Route path="finanzas" element={<P perm="finanzas.ver"><FinancePage /></P>} />
+        <Route path="whatsapp" element={<P perm="whatsapp.ver"><WhatsAppPage /></P>} />
+        <Route path="whatsapp/:id" element={<P perm="whatsapp.ver"><WhatsAppChatPage /></P>} />
         <Route path="soporte" element={<P perm="soporte.ver"><SupportPage /></P>} />
         <Route path="soporte/:id" element={<P perm="soporte.ver"><TicketPage /></P>} />
         <Route path="mantenimiento" element={<P perm="suscripciones.ver"><MaintenancePage /></P>} />

@@ -13,7 +13,7 @@ const ok = (name, cond) => { console.log(`${cond ? 'OK  ' : 'FAIL'} ${name}`); i
 
 // --- Simulación mínima de Supabase: roles, esquema auth, auth.uid()
 await db.exec(`
-  create role anon nologin; create role authenticated nologin;
+  create role anon nologin; create role authenticated nologin; create role service_role nologin;
   create schema auth;
   create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb, last_sign_in_at timestamptz);
   create function auth.uid() returns uuid language sql stable as
@@ -586,6 +586,74 @@ for (let i = 0; i < 10; i++) await as(CLB, `select public.portal_create_ticket($
 ok('máximo 10 solicitudes abiertas a la vez', /10 solicitudes/.test((await as(CLB, `select public.portal_create_ticket('Una más', 'Texto de prueba suficiente')`)).error ?? ''))
 const f7d = (await as(SOP, `select public.dashboard_summary(current_date - 30, current_date) s`)).rows[0].s
 ok('dashboard de soporte: tickets abiertos y con plazo vencido', f7d.tickets_open >= 10 && typeof f7d.tickets_sla_breached === 'number' && Number(f7d.income) === 0)
+
+// --- Fase 8: WhatsApp Cloud API
+async function asService(sql, params = []) {
+  await db.exec(`begin; set local role service_role; select set_config('request.jwt.claim.sub', '', true);`)
+  try { const r = await db.query(sql, params); await db.exec('commit'); return { rows: r.rows } }
+  catch (e) { await db.exec('rollback'); return { error: e.message } }
+}
+const waNow = Math.floor(Date.now() / 1000)
+const waMsg = (from, id, body, extra = {}) => ({ from, id, timestamp: String(waNow), type: 'text', text: { body }, ...extra })
+const waHook = (value, field = 'messages') => JSON.stringify({ object: 'whatsapp_business_account', entry: [{ id: 'WABA', changes: [{ field, value: { messaging_product: 'whatsapp', metadata: { phone_number_id: 'PNID' }, ...value } }] }] })
+const f8cli = (await as(U.owner, `insert into public.clients (name, phone) values ('Cliente con WhatsApp', '(849) 777-0001') returning id`)).rows[0].id
+const f8in1 = waHook({ contacts: [{ profile: { name: 'Ana Pérez' }, wa_id: '18497770001' }], messages: [waMsg('18497770001', 'wamid.A1', 'Hola, quiero una web')] })
+ok('el equipo no puede inyectar mensajes (wa_ingest solo service_role)', !!(await as(U.owner, `select public.wa_ingest($1::jsonb)`, [f8in1])).error && !!(await asAnon(`select public.wa_ingest('{}'::jsonb)`)).error)
+const f8r1 = (await asService(`select public.wa_ingest($1::jsonb) r`, [f8in1])).rows?.[0]?.r
+ok('entra un mensaje de un cliente conocido', f8r1?.received === 1)
+const f8c1 = (await db.query(`select * from public.wa_conversations where wa_id = '18497770001'`)).rows[0]
+ok('…se enlaza a su cliente por el teléfono, sin crear solicitud', f8c1?.client_id === f8cli && f8c1.lead_id === null && f8c1.unread === 1 && f8c1.profile_name === 'Ana Pérez')
+ok('el reintento del webhook no duplica', (await asService(`select public.wa_ingest($1::jsonb) r`, [f8in1])).rows[0].r.received === 0
+  && (await db.query(`select count(*)::int n from public.wa_messages where conversation_id=$1`, [f8c1.id])).rows[0].n === 1)
+const f8leadsBefore = (await db.query(`select count(*)::int n from public.leads`)).rows[0].n
+await asService(`select public.wa_ingest($1::jsonb)`, [waHook({ contacts: [{ profile: { name: 'Pedro' }, wa_id: '18497770002' }], messages: [waMsg('18497770002', 'wamid.B1', '¿Cuánto cuesta una tienda?'), { from: '18497770002', id: 'wamid.B2', timestamp: String(waNow), type: 'image', image: { caption: 'Así la quiero' } }] })])
+const f8c2 = (await db.query(`select * from public.wa_conversations where wa_id = '18497770002'`)).rows[0]
+const f8lead = f8c2 && (await db.query(`select * from public.leads where id=$1`, [f8c2.lead_id])).rows[0]
+ok('un número desconocido crea una solicitud de WhatsApp', f8lead?.source === 'whatsapp' && f8lead.name === 'Pedro' && f8lead.phone === '+18497770002' && /tienda/.test(f8lead.message)
+  && (await db.query(`select count(*)::int n from public.leads`)).rows[0].n === f8leadsBefore + 1)
+ok('…con dos mensajes (texto e imagen con su pie)', f8c2.unread === 2 && (await db.query(`select kind, body from public.wa_messages where conversation_id=$1 order by kind desc`, [f8c2.id])).rows.map((r) => r.kind + ':' + r.body).join('|') === 'texto:¿Cuánto cuesta una tienda?|imagen:Así la quiero')
+await asService(`select public.wa_ingest($1::jsonb)`, [waHook({ messages: [waMsg('18497770002', 'wamid.B3', 'Sigo esperando')] })])
+ok('mensajes siguientes no crean más solicitudes', (await db.query(`select count(*)::int n from public.leads where source='whatsapp'`)).rows[0].n === 1)
+ok('el público no crea solicitudes «de WhatsApp»', !!(await asAnon(`insert into public.leads (request_id, source, name, phone) values ('fake-wa-123', 'whatsapp', 'Falso', '8095550000')`)).error)
+ok('un evento que no es de WhatsApp se rechaza', !!(await asService(`select public.wa_ingest('{"object":"page"}'::jsonb)`)).error)
+
+// Quién ve y responde
+ok('comercial y soporte ven las conversaciones; finanzas y desarrollador no', (await as(COM, `select * from public.wa_conversations`)).rows?.length === 2
+  && (await as(SOP, `select * from public.wa_messages`)).rows?.length >= 4
+  && (await as(FIN, `select * from public.wa_conversations`)).rows?.length === 0 && (await as(DEV, `select * from public.wa_messages`)).rows?.length === 0)
+ok('el cliente del portal no ve WhatsApp', (await as(CLB, `select * from public.wa_conversations`)).rows?.length === 0)
+ok('nadie escribe mensajes directamente en la tabla', !!(await as(U.owner, `insert into public.wa_messages (conversation_id, direction, body, status) values ($1, 'saliente', 'x', 'enviado')`, [f8c1.id])).error)
+const f8q1 = (await as(COM, `select public.wa_queue_reply($1, '  Claro, te escribo ahora  ') r`, [f8c1.id])).rows?.[0]?.r
+ok('responder deja el mensaje pendiente con destino y texto limpio', f8q1?.to === '18497770001' && f8q1.body === 'Claro, te escribo ahora')
+const f8c1b = (await db.query(`select * from public.wa_conversations where id=$1`, [f8c1.id])).rows[0]
+ok('…marca leída y asigna a quien responde', f8c1b.unread === 0 && f8c1b.assignee_id === COM && !!f8c1b.last_outbound_at)
+ok('finanzas no responde', !!(await as(FIN, `select public.wa_queue_reply($1, 'hola')`, [f8c1.id])).error)
+ok('mensaje vacío no', !!(await as(COM, `select public.wa_queue_reply($1, '   ')`, [f8c1.id])).error)
+await db.exec(`update public.wa_conversations set last_inbound_at = now() - interval '25 hours' where id = '${f8c2.id}'`)
+ok('fuera de la ventana de 24 h no se responde texto libre', /24 horas/.test((await as(COM, `select public.wa_queue_reply($1, 'hola')`, [f8c2.id])).error ?? ''))
+ok('el resultado del envío solo lo marca la Edge Function', !!(await as(U.owner, `select public.wa_mark_result($1, 'wamid.X', null)`, [f8q1.id])).error)
+await asService(`select public.wa_mark_result($1, 'wamid.OUT1', null)`, [f8q1.id])
+await asService(`select public.wa_ingest($1::jsonb)`, [waHook({ statuses: [{ id: 'wamid.OUT1', status: 'read', timestamp: String(waNow) }] })])
+await asService(`select public.wa_ingest($1::jsonb)`, [waHook({ statuses: [{ id: 'wamid.OUT1', status: 'delivered', timestamp: String(waNow) }] })])
+ok('estados de entrega: «leído» no retrocede a «entregado»', (await db.query(`select status from public.wa_messages where id=$1`, [f8q1.id])).rows[0].status === 'leido')
+const f8q2 = (await as(SOP, `select public.wa_queue_reply($1, 'Otro') r`, [f8c1.id])).rows[0].r
+await asService(`select public.wa_mark_result($1, null, 'Número no válido')`, [f8q2.id])
+ok('un envío fallido guarda el motivo', (await db.query(`select status, error from public.wa_messages where id=$1`, [f8q2.id])).rows[0].error === 'Número no válido')
+await asService(`select public.wa_ingest($1::jsonb)`, [waHook({ message_echoes: [{ from: '18094050662', to: '18497770001', id: 'wamid.ECHO1', timestamp: String(waNow), type: 'text', text: { body: 'Respondido desde el teléfono' } }] }, 'smb_message_echoes')])
+ok('lo escrito desde la app del teléfono también aparece (coexistencia)', (await db.query(`select direction, author_id, status from public.wa_messages where wa_message_id='wamid.ECHO1'`)).rows[0]?.direction === 'saliente')
+
+// Cambios permitidos al equipo
+ok('asignar a alguien de soporte', !(await as(COM, `update public.wa_conversations set assignee_id=$1 where id=$2`, [SOP, f8c2.id])).error)
+ok('no a finanzas (sin acceso a WhatsApp)', !!(await as(COM, `update public.wa_conversations set assignee_id=$1 where id=$2`, [FIN, f8c2.id])).error)
+ok('cerrar y marcar leída', !(await as(SOP, `update public.wa_conversations set status='cerrada', unread=0 where id=$1`, [f8c2.id])).error)
+ok('no se altera el número ni el contador hacia arriba', !!(await as(U.owner, `update public.wa_conversations set wa_id='18090000000' where id=$1`, [f8c2.id])).error
+  && !!(await as(U.owner, `update public.wa_conversations set unread=5 where id=$1`, [f8c2.id])).error)
+ok('finanzas no cambia conversaciones', ((await as(FIN, `update public.wa_conversations set status='abierta' where id=$1 returning id`, [f8c2.id])).rows?.length ?? 0) === 0)
+await asService(`select public.wa_ingest($1::jsonb)`, [waHook({ messages: [waMsg('18497770002', 'wamid.B4', 'Hola de nuevo')] })])
+ok('un mensaje nuevo reabre la conversación cerrada', (await db.query(`select status, unread from public.wa_conversations where id=$1`, [f8c2.id])).rows[0].status === 'abierta')
+const f8d = (await as(COM, `select public.dashboard_summary(current_date - 30, current_date) s`)).rows[0].s
+ok('dashboard: conversaciones sin leer', f8d.whatsapp_unread >= 1 && typeof f8d.whatsapp_unanswered === 'number')
+ok('dashboard de finanzas: 0 de WhatsApp', (await as(FIN, `select public.dashboard_summary(current_date - 30, current_date) s`)).rows[0].s.whatsapp_unread === 0)
 
 console.log(fails ? `\n${fails} fallos` : '\nTodo correcto')
 process.exit(fails ? 1 : 0)

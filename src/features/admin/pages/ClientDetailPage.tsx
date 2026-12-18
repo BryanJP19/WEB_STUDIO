@@ -63,6 +63,7 @@ export function ClientDetailPage() {
   const invoices = useQuery<{ invoice_id: string; number: number; title: string; status: string; payment_status: string; total: number; balance: number }[]>(
     (sb) => (can('facturacion.ver') ? sb.from('invoice_summary').select('invoice_id, number, title, status, payment_status, total, balance').eq('client_id', id).order('number', { ascending: false }) : none), [id])
 
+  const waConv = useQuery<{ id: string; unread: number }[]>((sb) => (can('whatsapp.ver') ? sb.from('wa_conversations').select('id, unread').eq('client_id', id).limit(1) : none), [id])
   const tickets = useQuery<{ id: string; number: number; subject: string; status: string; created_at: string }[]>(
     (sb) => (can('soporte.ver') ? sb.from('support_tickets').select('id, number, subject, status, created_at').eq('client_id', id).order('updated_at', { ascending: false }).limit(20) : none), [id])
 
@@ -159,6 +160,7 @@ export function ClientDetailPage() {
       title={c.name}
       description={[c.business_name, c.kind && clientKinds[c.kind]].filter(Boolean).join(' · ')}
       actions={<>
+        {waConv.data?.[0] && <Button variant="outline" size="sm" to={`/admin/whatsapp/${waConv.data[0].id}`} iconLeft={<MessageCircle size={16} />}>Conversación{waConv.data[0].unread > 0 ? ` (${waConv.data[0].unread})` : ''}</Button>}
         {c.phone && <Button variant="whatsapp" size="sm" href={waLink(`Hola ${c.name.split(" ")[0]},`, toWa(c.phone))} external iconLeft={<MessageCircle size={16} />}>WhatsApp</Button>}
         {canEdit && <Button variant="outline" size="sm" onClick={() => setEditingClient(true)} iconLeft={<Pencil size={16} />}>Editar</Button>}
       </>}
