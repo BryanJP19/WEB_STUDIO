@@ -94,7 +94,7 @@ El número **+1 (809) 405-0662** funciona hoy en la app WhatsApp Business. Segú
 
 ## Estado: migración aplicada en producción (18 dic 2026)
 
-La migración `fase8_whatsapp` (versión `20261218123357`) está aplicada en Supabase `web-studio` y coincide con el archivo del repo. Las Edge Functions **aún no están desplegadas** y los secretos de Meta no están configurados: la bandeja muestra el aviso de «no conectado».
+La migración `fase8_whatsapp` (versión `20261218123357`) está aplicada en Supabase `web-studio` y coincide con el archivo del repo. Las Edge Functions están desplegadas (18 dic 2026, versión 1): `whatsapp-webhook` sin JWT, que responde 403 a un token de verificación incorrecto, y `whatsapp-send` con JWT, que rechaza llamadas sin sesión. **Faltan los secretos de Meta**: la bandeja muestra el aviso «faltan los datos de Meta».
 
 Prueba en producción dentro de una transacción revertida (no quedó ningún dato):
 
