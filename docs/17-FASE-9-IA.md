@@ -97,6 +97,27 @@ El Centro de IA lo recuerda en cada asistente. La política de privacidad del si
 2. Desplegar la Edge Function `ai-chat`.
 3. Configurar la clave y el modelo, y encender Ventas en el Centro de IA.
 
+## Estado: migración aplicada en producción (24 dic 2026)
+
+La migración `fase9_ia` (versión `20261224073946`) está aplicada en Supabase `web-studio` y coincide con el archivo del repo. Los tres asistentes quedaron **apagados**. La Edge Function `ai-chat` aún no está desplegada y faltan `GEMINI_API_KEY` y `AI_MODEL`.
+
+Prueba en producción dentro de una transacción revertida (no quedó ningún dato):
+
+| Comprobación | Resultado |
+|---|---|
+| Estado inicial / estado público para visitantes | Todo apagado / solo encendido-apagado, sin leer la tabla |
+| Abrir conversación con el asistente apagado | Bloqueado |
+| Comercial enciende un asistente / administrador | 0 filas / 3 encendidos |
+| El equipo llama a `ai_begin` o escribe mensajes directamente | Bloqueado |
+| Conversación de ventas: historial, otro visitante | 3 mensajes en orden / bloqueado |
+| Solicitud desde el chat / repetirla | `chat_ia` con RD$4,500 del motor / la misma, sin duplicar |
+| Consumo del día | 2 mensajes, 100 tokens de entrada |
+| Enlazar el ticket de otro cliente / otro cliente continúa la conversación | No se enlaza / bloqueado |
+| Comercial ve sus conversaciones, sin consumo; finanzas; administrador | 1, 0 / 0 / las 3 |
+| Visitante crea solicitud «chat_ia» / formulario público normal | Bloqueado / funciona |
+
+Avisos de Supabase: solo `ai_public_status`, que es público a propósito y únicamente dice qué asistente está encendido.
+
 ## Pendiente para fases siguientes
 
 - Ventas por WhatsApp, cuando la Cloud API esté conectada: el mismo asistente sobre `wa_conversations`, con traspaso a una persona.
