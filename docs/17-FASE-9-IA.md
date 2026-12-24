@@ -99,7 +99,7 @@ El Centro de IA lo recuerda en cada asistente. La política de privacidad del si
 
 ## Estado: migración aplicada en producción (24 dic 2026)
 
-La migración `fase9_ia` (versión `20261224073946`) está aplicada en Supabase `web-studio` y coincide con el archivo del repo. Los tres asistentes quedaron **apagados**. La Edge Function `ai-chat` aún no está desplegada y faltan `GEMINI_API_KEY` y `AI_MODEL`.
+La migración `fase9_ia` (versión `20261224073946`) está aplicada en Supabase `web-studio` y coincide con el archivo del repo. Los tres asistentes quedaron **apagados**. La Edge Function `ai-chat` está desplegada (24 dic 2026, versión 1, con verificación de JWT). Faltan los secretos `GEMINI_API_KEY` y `AI_MODEL`, que el propietario guarda en Supabase.
 
 Prueba en producción dentro de una transacción revertida (no quedó ningún dato):
 
