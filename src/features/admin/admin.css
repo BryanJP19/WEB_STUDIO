@@ -330,6 +330,14 @@
   .adm-wastatus { display: inline-flex; align-items: center; gap: 3px; }
   .adm-wastatus.is-leido svg { color: var(--color-accent); }
   .adm-wastatus.is-fallido { color: #fca5a5; }
+
+  /* Fase 9 · IA */
+  .adm-grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--space-4); align-items: start; }
+  .adm-list li.adm-list__block { flex-wrap: wrap; }
+  .adm-linklike { flex: 1; min-width: 0; text-align: left; background: none; border: 0; padding: 0; color: var(--color-text); font: inherit; cursor: pointer; }
+  .adm-linklike:hover strong, .adm-linklike:focus-visible strong { color: var(--color-accent); }
+  .adm-list__detail { flex-basis: 100%; padding: var(--space-3) 0; }
+  .adm-list__detail details summary { cursor: pointer; color: var(--color-text-muted); }
 }
 
 @media print {

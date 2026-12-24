@@ -14,6 +14,7 @@ import { PortalHome } from './PortalHome'
 import { PortalProjectPage } from './PortalProjectPage'
 import { PortalInvoicePage } from './PortalInvoicePage'
 import { PortalNewTicketPage, PortalTicketPage } from './PortalTicketPage'
+import { PortalAssistantPage } from './PortalAssistantPage'
 import '@/features/admin/admin.css'
 import './portal.css'
 
@@ -94,6 +95,7 @@ function Gate() {
         <Route path="facturas/:id" element={<PortalInvoicePage />} />
         <Route path="soporte/nuevo" element={<PortalNewTicketPage />} />
         <Route path="soporte/:id" element={<PortalTicketPage />} />
+        <Route path="asistente" element={<PortalAssistantPage />} />
         <Route path="*" element={<PortalHome />} />
       </Routes>
     </PortalLayout>

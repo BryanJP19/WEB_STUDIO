@@ -1,3 +1,4 @@
+import { lazy } from 'react'
 import { Link, Outlet } from 'react-router'
 import { Mail, MessageCircle } from 'lucide-react'
 import { Footer, Logo, Navbar, PageLayout, ScrollManager } from '@/components/layout'
@@ -7,10 +8,13 @@ import { navigation } from '@/data/content'
 import { services } from '@/data/services'
 import { projects } from '@/data/projects'
 import { waLink } from '@/services/whatsapp'
+import { ClientOnly } from '@/components/ClientOnly'
+
+const AiChatLauncher = lazy(() => import('@/features/ai/AiChatLauncher').then((m) => ({ default: m.AiChatLauncher })))
 
 const brand = { name: 'Bryan Jiménez', accent: '| Web Studio' }
 
-/** Layout público: navegación, pie y botón flotante de WhatsApp */
+/** Layout público: navegación, pie, botón flotante de WhatsApp y asistente de IA (si está encendido) */
 export function SiteLayout() {
   return (
     <PageLayout
@@ -56,7 +60,10 @@ export function SiteLayout() {
           }
         />
       }
-      floating={<WhatsAppButton phone={site.whatsapp} message="Hola Bryan, quiero información sobre una página web." />}
+      floating={<>
+        <WhatsAppButton phone={site.whatsapp} message="Hola Bryan, quiero información sobre una página web." />
+        <ClientOnly fallback={null}><AiChatLauncher /></ClientOnly>
+      </>}
     >
       <ScrollManager />
       <Outlet />

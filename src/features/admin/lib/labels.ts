@@ -96,7 +96,7 @@ export const invoiceKinds: Record<string, string> = { manual: 'Manual', total: '
 /** Sugerencias (la categoría es texto libre) */
 export const expenseCategories = ['hosting', 'dominios', 'herramientas', 'publicidad', 'subcontratación', 'equipo', 'transporte', 'impuestos', 'otros']
 export const incomeCategories = ['proyecto', 'mantenimiento', 'hosting', 'otros']
-export const leadSources: Record<string, string> = { contacto: 'Formulario de contacto', cotizador: 'Cotizador', plantilla: 'Plantilla', whatsapp: 'WhatsApp' }
+export const leadSources: Record<string, string> = { contacto: 'Formulario de contacto', cotizador: 'Cotizador', plantilla: 'Plantilla', whatsapp: 'WhatsApp', chat_ia: 'Asistente IA (web)' }
 
 export const toOptions = (map: LabelMap | Record<string, string>) =>
   Object.entries(map).map(([value, v]) => ({ value, label: typeof v === 'string' ? v : v.label }))

@@ -92,6 +92,26 @@ El número **+1 (809) 405-0662** funciona hoy en la app WhatsApp Business. Segú
 1. Aplicar `20261224000000_fase8_whatsapp.sql` y mergear. Es aditiva: sin las funciones, el panel muestra la bandeja vacía con el aviso de conexión.
 2. Desplegar las funciones y configurar Meta (sección anterior). Se puede hacer más tarde sin tocar el código.
 
+## Estado: migración aplicada en producción (18 dic 2026)
+
+La migración `fase8_whatsapp` (versión `20261218123357`) está aplicada en Supabase `web-studio` y coincide con el archivo del repo. Las Edge Functions están desplegadas (18 dic 2026, versión 1): `whatsapp-webhook` sin JWT, que responde 403 a un token de verificación incorrecto, y `whatsapp-send` con JWT, que rechaza llamadas sin sesión. **Faltan los secretos de Meta**: la bandeja muestra el aviso «faltan los datos de Meta».
+
+Prueba en producción dentro de una transacción revertida (no quedó ningún dato):
+
+| Comprobación | Resultado |
+|---|---|
+| El equipo intenta inyectar eventos (`wa_ingest`) | Bloqueado |
+| Webhook con 2 mensajes / reintento | 2 recibidos / 0 (no duplica) |
+| Número de un cliente | Enlazado a su ficha, sin solicitud |
+| Número nuevo | Solicitud «whatsapp» con nombre y teléfono |
+| Comercial responde | Mensaje pendiente con texto limpio |
+| El equipo marca el envío, inserta mensajes, sube el contador o asigna a finanzas | Bloqueado |
+| Estado «leído» desde Meta | Aplicado |
+| Responder fuera de 24 h | Bloqueado |
+| Dashboard de comercial | 1 conversación sin leer |
+| Finanzas: ver conversaciones o mensajes, responder | 0 / 0 / bloqueado |
+| Visitante sin sesión; solicitud falsa «de WhatsApp» | Sin acceso / bloqueada |
+
 ## Pendiente para fases siguientes
 
 - Plantillas aprobadas por Meta, para escribir fuera de las 24 h y enviar avisos (cotización enviada, factura emitida, ticket respondido).
