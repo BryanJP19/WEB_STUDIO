@@ -18,6 +18,8 @@ import { SupportPage } from './pages/SupportPage'
 import { TicketPage } from './pages/TicketPage'
 import { WhatsAppPage } from './pages/WhatsAppPage'
 import { WhatsAppChatPage } from './pages/WhatsAppChatPage'
+import { AssistantPage } from './pages/AssistantPage'
+import { AiControlPage } from './pages/AiControlPage'
 import { ProjectsPage } from './pages/ProjectsPage'
 import { TasksPage } from './pages/TasksPage'
 import { ProjectDetailPage } from './pages/ProjectDetailPage'
@@ -101,6 +103,8 @@ function Gate() {
         <Route path="facturas" element={<P perm="facturacion.ver"><InvoicesPage /></P>} />
         <Route path="facturas/:id" element={<P perm="facturacion.ver"><InvoiceEditorPage /></P>} />
         <Route path="finanzas" element={<P perm="finanzas.ver"><FinancePage /></P>} />
+        <Route path="asistente" element={<P perm="ia.ver"><AssistantPage /></P>} />
+        <Route path="ia" element={<P perm="ia.administrar"><AiControlPage /></P>} />
         <Route path="whatsapp" element={<P perm="whatsapp.ver"><WhatsAppPage /></P>} />
         <Route path="whatsapp/:id" element={<P perm="whatsapp.ver"><WhatsAppChatPage /></P>} />
         <Route path="soporte" element={<P perm="soporte.ver"><SupportPage /></P>} />

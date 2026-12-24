@@ -655,5 +655,71 @@ const f8d = (await as(COM, `select public.dashboard_summary(current_date - 30, c
 ok('dashboard: conversaciones sin leer', f8d.whatsapp_unread >= 1 && typeof f8d.whatsapp_unanswered === 'number')
 ok('dashboard de finanzas: 0 de WhatsApp', (await as(FIN, `select public.dashboard_summary(current_date - 30, current_date) s`)).rows[0].s.whatsapp_unread === 0)
 
+// --- Fase 9: asistentes de IA
+const f9h = (c) => c.repeat(64)
+const f9begin = (agent, conv, user, client, visitor, ip, msg) =>
+  asService(`select public.ai_begin($1, $2, $3, $4, $5, $6, $7) r`, [agent, conv, user, client, visitor, ip, msg])
+ok('los asistentes empiezan apagados', (await db.query(`select bool_or(enabled) b, count(*)::int n from public.ai_agents`)).rows[0].b === false)
+ok('apagado: la Edge Function no puede abrir conversaciones', /AI_DISABLED/.test((await f9begin('ventas', null, null, null, f9h('a'), f9h('1'), 'Hola')).error ?? ''))
+ok('estado público visible para visitantes, sin más datos', (await asAnon(`select public.ai_public_status() s`)).rows?.[0]?.s?.ventas === false
+  && (await asAnon(`select * from public.ai_agents`)).error !== undefined)
+ok('comercial no enciende asistentes (sin ia.administrar)', ((await as(COM, `update public.ai_agents set enabled = true where code = 'ventas' returning code`)).rows?.length ?? 0) === 0)
+ok('el administrador enciende ventas y panel', (await as(U.owner, `update public.ai_agents set enabled = true where code in ('ventas', 'panel', 'soporte') returning code`)).rows?.length === 3)
+ok('…y la bitácora lo registra', (await db.query(`select count(*)::int n from public.activity_logs where entity = 'ai_agents'`)).rows[0].n >= 3)
+ok('nadie del equipo abre conversaciones a mano', !!(await as(U.owner, `select public.ai_begin('panel', null, $1, null, null, null, 'hola')`, [U.owner])).error
+  && !!(await as(U.owner, `insert into public.ai_messages (conversation_id, role, content) select id, 'user', 'x' from public.ai_conversations limit 1`)).error)
+const f9v1 = (await f9begin('ventas', null, null, null, f9h('a'), f9h('1'), '  ¿Cuánto cuesta una web?  ')).rows?.[0]?.r
+ok('visitante abre conversación de ventas con su mensaje limpio', !!f9v1?.conversation_id && f9v1.history.length === 1 && f9v1.history[0].content === '¿Cuánto cuesta una web?')
+await asService(`select public.ai_finish($1, 'Depende del tipo de proyecto.', array['estimar_precio'], 120, 30, $2::jsonb)`, [f9v1.conversation_id, JSON.stringify([{ tool: 'estimar_precio', args: { tipo: 'landing' }, ok: true, ms: 3 }])])
+const f9v2 = (await f9begin('ventas', f9v1.conversation_id, null, null, f9h('a'), f9h('1'), 'Una landing')).rows?.[0]?.r
+ok('continúa con el historial en orden', f9v2?.history.map((m) => m.role).join(',') === 'user,assistant,user')
+ok('otro visitante no puede continuar esa conversación', /no encontrada/.test((await f9begin('ventas', f9v1.conversation_id, null, null, f9h('b'), f9h('1'), 'x')).error ?? ''))
+ok('ni otro asistente', !!(await f9begin('panel', f9v1.conversation_id, U.owner, null, null, null, 'x')).error)
+ok('mensaje vacío o muy largo no', !!(await f9begin('ventas', null, null, null, f9h('a'), f9h('1'), '   ')).error && !!(await f9begin('ventas', null, null, null, f9h('a'), f9h('1'), 'x'.repeat(2001))).error)
+const f9use = (await db.query(`select requests, tokens_in, tokens_out from public.ai_usage where agent = 'ventas'`)).rows[0]
+ok('consumo diario: peticiones y tokens', f9use?.requests === 2 && Number(f9use.tokens_in) === 120 && Number(f9use.tokens_out) === 30)
+ok('herramientas registradas', (await db.query(`select tool, ok from public.ai_tool_logs where conversation_id = $1`, [f9v1.conversation_id])).rows[0]?.tool === 'estimar_precio')
+
+// Solicitud desde el chat (estimación calculada por el servidor)
+const f9lead = (await asService(`select public.ai_create_lead($1, 'Marta Díaz', '809-555-7777', 'marta@x.com', 'Quiere una landing', 'Restaurante', 4500, 5500, '{"tipo":"landing"}'::jsonb) id`, [f9v1.conversation_id])).rows?.[0]?.id
+const f9l = f9lead && (await db.query(`select source, name, estimate_min, estimate_max, request_id from public.leads where id = $1`, [f9lead])).rows[0]
+ok('crea la solicitud «chat_ia» con la estimación del motor', f9l?.source === 'chat_ia' && Number(f9l.estimate_min) === 4500 && f9l.request_id === 'ia-' + f9v1.conversation_id)
+ok('repetir no duplica', (await asService(`select public.ai_create_lead($1, 'Marta', '8095557777', null, null, null, null, null, null) id`, [f9v1.conversation_id])).rows[0].id === f9lead)
+ok('sin teléfono no se crea', !!(await asService(`select public.ai_create_lead($1, 'Pepe', '12', null, null, null, null, null, null)`, [(await f9begin('ventas', null, null, null, f9h('c'), f9h('2'), 'Hola')).rows[0].r.conversation_id])).error)
+ok('el público no crea solicitudes «chat_ia»', !!(await asAnon(`insert into public.leads (request_id, source, name, phone) values ('fake-ia-0001', 'chat_ia', 'Falso', '8095550000')`)).error)
+ok('el formulario público sigue funcionando', !(await asAnon(`insert into public.leads (request_id, source, name, phone) values ('form-ia-0001', 'contacto', 'Real', '8095550000')`)).error)
+
+// Límites
+await as(U.owner, `update public.ai_agents set daily_limit = 3 where code = 'ventas'`)
+ok('límite diario del asistente', /AI_DAILY_LIMIT/.test((await f9begin('ventas', null, null, null, f9h('d'), f9h('3'), 'Hola')).error ?? ''))
+await as(U.owner, `update public.ai_agents set daily_limit = 1000 where code = 'ventas'`)
+await db.exec(`update public.ai_conversations set message_count = 80 where id = '${f9v1.conversation_id}'`)
+ok('límite por conexión (40 preguntas en 24 h)', /AI_VISITOR_LIMIT/.test((await f9begin('ventas', null, null, null, f9h('e'), f9h('1'), 'Hola')).error ?? ''))
+await db.exec(`update public.ai_conversations set message_count = 60, ip_hash = null where id = '${f9v1.conversation_id}'`)
+ok('límite por conversación', /AI_CONVERSATION_LIMIT/.test((await f9begin('ventas', f9v1.conversation_id, null, null, f9h('a'), null, 'Hola')).error ?? ''))
+
+// Panel y portal
+const f9p = (await f9begin('panel', null, COM, null, null, null, '¿Cuánto me deben?')).rows?.[0]?.r
+ok('asistente del panel: conversación de la persona', !!f9p?.conversation_id)
+ok('cada quien ve solo sus conversaciones del panel', (await as(COM, `select id from public.ai_conversations`)).rows?.length === 1
+  && (await as(FIN, `select id from public.ai_conversations`)).rows?.length === 0
+  && (await as(COM, `select content from public.ai_messages`)).rows?.length === 1)
+ok('otra persona no continúa la conversación ajena', !!(await f9begin('panel', f9p.conversation_id, FIN, null, null, null, 'x')).error)
+ok('el administrador ve todas, con herramientas y consumo', (await as(U.owner, `select id from public.ai_conversations`)).rows?.length >= 3
+  && (await as(U.owner, `select * from public.ai_tool_logs`)).rows?.length >= 1 && (await as(U.owner, `select * from public.ai_usage`)).rows?.length >= 1)
+ok('comercial no ve consumo ni herramientas', (await as(COM, `select * from public.ai_usage`)).rows?.length === 0 && (await as(COM, `select * from public.ai_tool_logs`)).rows?.length === 0)
+const f9s = (await f9begin('soporte', null, CLA, f3cli, null, null, '¿Cómo va mi web?')).rows?.[0]?.r
+ok('asistente del portal: conversación del cliente', !!f9s?.conversation_id)
+ok('otro cliente no la continúa', !!(await f9begin('soporte', f9s.conversation_id, CLB, f6cliB, null, null, 'x')).error)
+ok('el cliente no lee las tablas de la IA', (await as(CLA, `select * from public.ai_conversations`)).rows?.length === 0 && (await as(CLA, `select * from public.ai_messages`)).rows?.length === 0)
+const f9tkB = (await db.query(`insert into public.support_tickets (client_id, subject) values ($1, 'Ajeno') returning id`, [f6cliB])).rows[0].id
+await asService(`select public.ai_link_ticket($1, $2)`, [f9s.conversation_id, f9tkB])
+ok('no se enlaza un ticket de otro cliente', (await db.query(`select ticket_id from public.ai_conversations where id = $1`, [f9s.conversation_id])).rows[0].ticket_id === null)
+const f9tkA = (await db.query(`insert into public.support_tickets (client_id, subject) values ($1, 'Mío') returning id`, [f3cli])).rows[0].id
+await asService(`select public.ai_link_ticket($1, $2)`, [f9s.conversation_id, f9tkA])
+ok('derivado a una persona con su ticket', (await db.query(`select status, ticket_id from public.ai_conversations where id = $1`, [f9s.conversation_id])).rows[0].status === 'derivada')
+ok('notas del negocio solo de ia.administrar', ((await as(COM, `update public.ai_agents set instructions = 'x' where code = 'ventas' returning code`)).rows?.length ?? 0) === 0
+  && (await as(U.owner, `update public.ai_agents set instructions = 'Horario: L-V 9 a 6' where code = 'ventas' returning updated_by`)).rows?.[0]?.updated_by === U.owner)
+
 console.log(fails ? `\n${fails} fallos` : '\nTodo correcto')
 process.exit(fails ? 1 : 0)

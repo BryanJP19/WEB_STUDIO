@@ -23,6 +23,7 @@ En **SQL Editor**, ejecuta en este orden:
 10. `supabase/migrations/20261222000000_fase6_portal.sql` — portal del cliente: vínculo cuenta → cliente (`profiles.client_id`), solo administradores lo cambian; funciones `portal_*` que devuelven al cliente únicamente lo suyo, sin acceso a tablas.
 11. `supabase/migrations/20261223000000_fase7_soporte.sql` — contratos de mantenimiento con permisos por rol y facturación mensual sin duplicados; tickets de soporte con plazo de respuesta, notas internas y solicitudes desde el portal.
 12. `supabase/migrations/20261224000000_fase8_whatsapp.sql` — bandeja de WhatsApp: conversaciones y mensajes, entrada del webhook de Meta (solo service_role), respuestas validadas por la base (permiso y ventana de 24 h), solicitudes nuevas desde WhatsApp. Necesita las Edge Functions `whatsapp-webhook` y `whatsapp-send` (ver `docs/16-FASE-8-WHATSAPP.md`).
+13. `supabase/migrations/20261225000000_fase9_ia.sql` — asistentes de IA (ventas, soporte, panel) apagados por defecto, historial, herramientas, consumo y límites; solicitudes `chat_ia`. Necesita la Edge Function `ai-chat` y los secretos `GEMINI_API_KEY` y `AI_MODEL` (ver `docs/17-FASE-9-IA.md`).
 12. `supabase/seed.sql` — configuración inicial, catálogo de servicios y plantillas (precios iniciales = `src/config/pricing.ts`).
 
 Con la CLI (`supabase link` + `supabase db push`) el resultado es el mismo.

@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
-import { ExternalLink, FileText, FolderKanban, LifeBuoy, Plus, Receipt, ShieldCheck } from 'lucide-react'
+import { ExternalLink, FileText, FolderKanban, LifeBuoy, Plus, Receipt, ShieldCheck, Sparkles } from 'lucide-react'
+import { useAiStatus } from '@/features/ai/useAiStatus'
 import { Button, EmptyState, ErrorState, Skeleton } from '@/components/ui'
 import { formatDOP, formatDate } from '@/utils/format'
 import { StatCard, StatusBadge } from '@/features/admin/components/AdminPage'
@@ -15,6 +16,7 @@ const answerable = ['enviada', 'vista']
 
 export function PortalHome() {
   const ov = useQuery<PortalOverview>((sb) => sb.rpc('portal_overview'), [])
+  const ai = useAiStatus()
   if (ov.error) return <ErrorState message={ov.error} onRetry={ov.reload} />
   if (!ov.data) return <Skeleton height={80} lines={4} />
   const d = ov.data
@@ -110,7 +112,10 @@ export function PortalHome() {
             ))}
           </ul>
         )}
-        <Button to="/portal/soporte/nuevo" iconLeft={<Plus size={16} />}>Nueva solicitud</Button>
+        <div className="cluster">
+          <Button to="/portal/soporte/nuevo" iconLeft={<Plus size={16} />}>Nueva solicitud</Button>
+          {ai?.configured && ai.agents.soporte && <Button to="/portal/asistente" variant="outline" iconLeft={<Sparkles size={16} />}>Preguntar al asistente</Button>}
+        </div>
       </section>
 
       {d.subscriptions.length > 0 && (
