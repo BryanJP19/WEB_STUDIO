@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { NavLink, useLocation } from 'react-router'
 import { ChevronDown, Menu, X } from 'lucide-react'
 import type { NavItem } from '@/types'
@@ -11,12 +11,16 @@ interface NavbarProps {
   brand: { name: string; accent?: string }
   items: NavItem[]
   cta?: { label: string; to: string }
+  /** Controles extra junto al botón principal (p. ej. idioma) */
+  tools?: ReactNode
 }
 
 function Dropdown({ item }: { item: NavItem }) {
   const [open, setOpen] = useState(false)
   const id = useId()
   const wrap = useRef<HTMLLIElement>(null)
+  // Con ratón ya se abre al pasar por encima: el clic no debe volver a cerrarlo
+  const byMouse = useRef(false)
   const { pathname } = useLocation()
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { setOpen(false) }, [pathname])
@@ -29,8 +33,8 @@ function Dropdown({ item }: { item: NavItem }) {
     return () => { document.removeEventListener('mousedown', onDoc); document.removeEventListener('keydown', onKey) }
   }, [open])
   return (
-    <li ref={wrap} className="nav__dropdown" onMouseLeave={() => setOpen(false)}>
-      <button type="button" className={cn('nav__link', pathname.startsWith(item.to) && 'is-active')} aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)} onMouseEnter={() => setOpen(true)}>
+    <li ref={wrap} className="nav__dropdown" onPointerLeave={(e) => { if (e.pointerType === 'mouse') setOpen(false) }}>
+      <button type="button" className={cn('nav__link', pathname.startsWith(item.to) && 'is-active')} aria-expanded={open} aria-controls={id} onClick={(e) => setOpen((o) => (byMouse.current && e.detail > 0) || !o)} onPointerEnter={(e) => { byMouse.current = e.pointerType === 'mouse'; if (byMouse.current) setOpen(true) }}>
         {item.label} <ChevronDown size={16} aria-hidden="true" />
       </button>
       <div id={id} className="nav__panel" hidden={!open}>
@@ -50,7 +54,7 @@ function Dropdown({ item }: { item: NavItem }) {
   )
 }
 
-export function Navbar({ brand, items, cta }: NavbarProps) {
+export function Navbar({ brand, items, cta, tools }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const { pathname } = useLocation()
@@ -81,6 +85,7 @@ export function Navbar({ brand, items, cta }: NavbarProps) {
           </ul>
         </nav>
         <div className="navbar__actions">
+          {tools}
           {cta && <NavLink to={cta.to} className="btn btn--primary btn--sm navbar__cta">{cta.label}</NavLink>}
           <button type="button" className="icon-btn navbar__burger" aria-expanded={menuOpen} aria-controls={menuId} aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'} onClick={() => setMenuOpen((o) => !o)}>
             {menuOpen ? <X size={24} /> : <Menu size={24} />}

@@ -1,0 +1,13 @@
+@layer components {
+  .sector-grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); }
+  .sector-card { position: relative; display: grid; gap: var(--space-3); align-content: start; padding: var(--space-6); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); transition: border-color var(--duration), transform var(--duration) var(--ease); }
+  .sector-card:hover, .sector-card:focus-within { border-color: var(--color-accent); }
+  @media (hover: hover) and (pointer: fine) { .sector-card:hover { transform: translateY(-2px); } }
+  .sector-card__icon { color: var(--color-accent); }
+  .sector-card h3 { font-size: var(--text-md); }
+  .sector-card p { color: var(--color-text-muted); font-size: var(--text-sm); }
+  .sector-card ul { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .sector-card li { font-size: var(--text-xs); padding: 0.1rem 0.55rem; border-radius: var(--radius-full); background: var(--color-surface-3); color: var(--color-text-muted); }
+  .sector-card__links { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); font-size: var(--text-sm); }
+  .sector-card__links a { min-height: 44px; }
+}

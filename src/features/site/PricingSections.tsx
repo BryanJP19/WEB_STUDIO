@@ -26,13 +26,17 @@ export function PackagesSection({ id = 'precios', only, tone = 'alt' }: { id?: s
         id: p.id,
         name: p.name,
         summary: p.summary,
-        pricePrefix: p.priceMax ? `Entre ${format(p.price)} y` : undefined,
-        price: p.priceMax ? format(p.priceMax) : format(p.price),
+        pricePrefix: p.priceMax ? 'Desde' : undefined,
+        price: format(p.price),
         badge: p.popular ? 'Más elegido' : undefined,
         highlight: p.popular,
         features: p.features,
         limitations: p.limitations,
-        meta: [{ label: 'Ideal para', value: p.idealFor }, { label: 'Entrega estimada', value: p.delivery }],
+        meta: [
+          { label: 'Ideal para', value: p.idealFor },
+          { label: 'Entrega estimada', value: p.delivery },
+          ...(p.priceMax ? [{ label: 'Rango habitual', value: `${format(p.price)} – ${format(p.priceMax)}` }] : []),
+        ],
         actions: (
           <>
             <Button href={waLink(`Hola Bryan, me interesa el paquete ${p.name} para mi negocio.`)} data-origen={`paquete-${p.id}`} variant={p.popular ? 'primary' : 'secondary'} block>Pedir por WhatsApp</Button>

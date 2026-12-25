@@ -67,7 +67,7 @@ export function ChatPanel({ agent, greeting, suggestions = [], note, visitorId, 
             {suggestions.map((s) => <button key={s} type="button" className="ai-chip" onClick={() => void send(s)} disabled={busy}>{s}</button>)}
           </div>
         )}
-        {messages.map((m, i) => <p key={i} className={`ai-msg ${m.role === 'user' ? 'is-user' : 'is-assistant'}`}>{m.content}</p>)}
+        {messages.map((m, i) => <p key={i} data-i18n-skip="" className={`ai-msg ${m.role === 'user' ? 'is-user' : 'is-assistant'}`}>{m.content}</p>)}
         {busy && <p className="ai-msg is-assistant ai-msg--typing"><Loader2 size={14} className="ai-spin" aria-hidden="true" /> Pensando…</p>}
         <div ref={endRef} />
       </div>

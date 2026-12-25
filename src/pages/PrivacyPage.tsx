@@ -15,7 +15,7 @@ export default function PrivacyPage() {
         <li><strong>Mensajes de WhatsApp:</strong> cuando decides escribirnos, la conversación queda sujeta también a la política de privacidad de WhatsApp.</li>
         <li><strong>Asistente con inteligencia artificial (si está activo):</strong> los mensajes que escribes en el chat se guardan con la conversación y se envían a Google (Gemini) para generar la respuesta. Según las condiciones del proveedor, en su nivel gratuito Google puede usar ese contenido para mejorar sus productos, por lo que no debes escribir contraseñas, datos bancarios ni información sensible. Si nos dejas tu nombre y teléfono en el chat, los registramos como una solicitud.</li>
         <li><strong>Datos de uso anónimos:</strong> usamos Vercel Analytics para contar visitas y clics, sin cookies y sin identificarte personalmente.</li>
-        <li><strong>Preferencias en tu navegador:</strong> la moneda elegida y las tasas de cambio se guardan en el almacenamiento local de tu propio dispositivo.</li>
+        <li><strong>Preferencias en tu navegador:</strong> el idioma y la moneda elegidos, y las tasas de cambio, se guardan en el almacenamiento local de tu propio dispositivo.</li>
       </ul>
       <h2>Para qué los usamos</h2>
       <ul>

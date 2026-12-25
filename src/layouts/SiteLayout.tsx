@@ -9,6 +9,8 @@ import { services } from '@/data/services'
 import { projects } from '@/data/projects'
 import { waLink } from '@/services/whatsapp'
 import { ClientOnly } from '@/components/ClientOnly'
+import { LanguageProvider } from '@/i18n/LanguageProvider'
+import { LanguageSelect } from '@/i18n/LanguageSelect'
 
 const AiChatLauncher = lazy(() => import('@/features/ai/AiChatLauncher').then((m) => ({ default: m.AiChatLauncher })))
 
@@ -17,8 +19,9 @@ const brand = { name: 'Bryan Jiménez', accent: '| Web Studio' }
 /** Layout público: navegación, pie, botón flotante de WhatsApp y asistente de IA (si está encendido) */
 export function SiteLayout() {
   return (
+    <LanguageProvider>
     <PageLayout
-      header={<Navbar brand={brand} items={navigation} cta={{ label: 'Solicitar cotización', to: '/solicitar-cotizacion' }} />}
+      header={<Navbar brand={brand} items={navigation} cta={{ label: 'Solicitar cotización', to: '/solicitar-cotizacion' }} tools={<LanguageSelect />} />}
       footer={
         <Footer
           brand={<Logo name={brand.name} accent={brand.accent} />}
@@ -68,5 +71,6 @@ export function SiteLayout() {
       <ScrollManager />
       <Outlet />
     </PageLayout>
+    </LanguageProvider>
   )
 }

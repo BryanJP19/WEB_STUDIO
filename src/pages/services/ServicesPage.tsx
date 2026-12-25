@@ -3,7 +3,8 @@ import { breadcrumbSchema } from '@/seo/schema'
 import { PageHeader } from '@/components/layout'
 import { Services } from '@/components/sections'
 import { Button } from '@/components/ui'
-import { PackagesSection } from '@/features/site/PricingSections'
+import { PackagesSection, MaintenanceSection } from '@/features/site/PricingSections'
+import { SectorsSection } from '@/features/site/SectorsSection'
 import { SiteCTA } from '@/features/site/SiteCTA'
 import { services } from '@/data/services'
 
@@ -29,7 +30,9 @@ export default function ServicesPage() {
         title="Elige el servicio que necesitas"
         items={services.map((s) => ({ icon: s.icon, title: s.name, text: s.summary, to: `/servicios/${s.slug}`, tags: s.idealFor.slice(0, 2) }))}
       />
+      <SectorsSection />
       <PackagesSection />
+      <MaintenanceSection />
       <SiteCTA />
     </>
   )
