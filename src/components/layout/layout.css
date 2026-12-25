@@ -76,8 +76,9 @@
   .nav__panel {
     position: absolute; top: calc(100% + 6px); left: -12px; width: 340px; padding: var(--space-2);
     background: var(--navy-900); border: 1px solid var(--color-border-strong); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);
-    animation: pop-in var(--duration-fast) var(--ease);
+    transform-origin: 60px top; animation: panel-in var(--duration-fast) var(--ease);
   }
+  @keyframes panel-in { from { opacity: 0; transform: translateY(-4px) scale(0.97); } }
   .nav__panel::before { content: ''; position: absolute; inset: -10px 0 auto; height: 10px; }
   .nav__panel-link { display: grid; gap: 2px; padding: var(--space-3); border-radius: var(--radius); }
   .nav__panel-link strong { font-size: var(--text-sm); }
@@ -86,7 +87,8 @@
   .nav__panel-all { display: block; padding: var(--space-3); font-size: var(--text-sm); font-weight: var(--weight-bold); color: var(--color-accent); border-top: 1px solid var(--color-border); margin-top: var(--space-1); }
   @media (min-width: 560px) { .navbar__cta { display: inline-flex; } }
   /* Móviles de 320 px: el logo completo y el botón de menú deben caber sin recortarse */
-  @media (max-width: 359px) { .navbar__inner { gap: var(--space-3); } .navbar .logo { gap: var(--space-2); font-size: var(--text-sm); } }
+  @media (max-width: 420px) { .navbar__inner { gap: var(--space-2); } .navbar__actions { gap: 0; } .navbar .logo { gap: var(--space-2); font-size: var(--text-sm); } }
+  @media (max-width: 359px) { .navbar .logo__accent { display: none; } }
   @media (min-width: 1080px) {
     .nav { display: block; }
     .navbar__burger { display: none; }
@@ -113,7 +115,8 @@
   .footer__brand { grid-column: 1 / -1; display: grid; gap: var(--space-4); align-content: start; max-width: 360px; }
   .footer__brand .logo { color: var(--color-text); }
   .footer__title { font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.12em; color: var(--color-text); margin-bottom: var(--space-4); }
-  .footer__col ul { display: grid; gap: var(--space-3); }
+  .footer__col ul { display: grid; gap: var(--space-1); }
+  .footer__col a { display: inline-block; padding-block: 5px; }
   .footer a:hover { color: var(--color-text); }
   /* deja libre la esquina del botón flotante de WhatsApp */
   .footer__bottom { padding-right: 76px; }

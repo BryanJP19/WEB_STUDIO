@@ -9,11 +9,11 @@
     border: 1px solid var(--btn-border); border-radius: var(--radius);
     background: var(--btn-bg); color: var(--btn-fg);
     font-weight: var(--weight-bold); font-size: var(--text-base); line-height: 1.2; text-align: center;
-    transition: background var(--duration-fast) var(--ease), border-color var(--duration-fast), transform var(--duration-fast), box-shadow var(--duration);
+    transition: background var(--duration-fast) var(--ease), border-color var(--duration-fast), transform var(--duration-fast) var(--ease), box-shadow var(--duration);
     -webkit-tap-highlight-color: transparent;
   }
-  .btn:hover { transform: translateY(-1px); }
-  .btn:active { transform: translateY(0); }
+  @media (hover: hover) and (pointer: fine) { .btn:hover { transform: translateY(-1px); } }
+  .btn:active { transform: scale(0.97); }
   .btn:disabled, .btn[aria-disabled='true'] { opacity: 0.55; transform: none; box-shadow: none; }
   .btn svg { flex-shrink: 0; }
   .btn--primary { --btn-bg: var(--gradient-accent); --btn-fg: var(--color-on-accent); }
@@ -96,7 +96,7 @@
   .control--textarea { resize: vertical; min-height: 110px; }
   .control--select {
     appearance: none; padding-right: 2.5rem;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23a8a29e' stroke-width='2'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
     background-repeat: no-repeat; background-position: right 0.85rem center;
   }
   .check { display: grid; grid-template-columns: auto 1fr; gap: var(--space-3); align-items: start; }

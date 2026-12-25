@@ -10,12 +10,15 @@
     padding: var(--space-6); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg);
     transition: transform var(--duration) var(--ease), border-color var(--duration), box-shadow var(--duration);
   }
-  .service-card:hover, .service-card:focus-within { transform: translateY(-3px); border-color: var(--color-accent); box-shadow: var(--shadow); }
+  .service-card:hover, .service-card:focus-within { border-color: var(--color-accent); box-shadow: var(--shadow); }
   .service-card__icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--radius); background: var(--color-accent-soft); color: var(--color-accent); }
   .service-card__title { font-size: var(--text-lg); }
   .service-card p { color: var(--color-text-muted); flex: 1; }
   .service-card__more { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-accent); font-weight: var(--weight-bold); font-size: var(--text-sm); }
-  .service-card:hover .service-card__more svg { transform: translateX(3px); }
+  @media (hover: hover) and (pointer: fine) {
+    .service-card:hover { transform: translateY(-3px); }
+    .service-card:hover .service-card__more svg { transform: translateX(3px); }
+  }
   .service-card__more svg { transition: transform var(--duration-fast); }
 
   /* ── ProjectCard ──────────────────────── */
@@ -23,7 +26,7 @@
   .project-card:hover { border-color: var(--color-border-strong); box-shadow: var(--shadow); }
   .project-card__media { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--navy-800); }
   .project-card__media img { width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform var(--duration-slow) var(--ease); }
-  .project-card:hover .project-card__media img { transform: scale(1.03); }
+  @media (hover: hover) and (pointer: fine) { .project-card:hover .project-card__media img { transform: scale(1.03); } }
   .browser-bar { position: absolute; inset: 0 0 auto; z-index: 1; display: flex; align-items: center; gap: 6px; padding: 0.5rem 0.8rem; background: rgb(11 17 32 / 0.8); backdrop-filter: blur(6px); }
   .browser-bar i { width: 9px; height: 9px; border-radius: 50%; background: rgb(255 255 255 / 0.25); }
   .browser-bar i:first-child { background: var(--sky-500); }
@@ -55,7 +58,10 @@
   .price-card__list li { display: grid; grid-template-columns: auto 1fr; gap: var(--space-2); font-size: var(--text-sm); }
   .price-card__list svg { color: var(--color-accent); margin-top: 2px; }
   .price-card__limits { font-size: var(--text-sm); color: var(--color-text-muted); }
-  .price-card__limits summary { cursor: pointer; font-weight: var(--weight-bold); color: var(--color-text); min-height: 32px; display: flex; align-items: center; }
+  .price-card__limits summary { cursor: pointer; font-weight: var(--weight-bold); color: var(--color-text); min-height: 44px; display: flex; align-items: center; justify-content: space-between; list-style: none; }
+  .price-card__limits summary::-webkit-details-marker { display: none; }
+  .price-card__limits summary::after { content: '+'; color: var(--color-accent); font-size: var(--text-lg); line-height: 1; }
+  .price-card__limits[open] summary::after { content: '−'; }
   .price-card__limits ul { display: grid; gap: var(--space-2); margin-top: var(--space-2); }
   .price-card__limits li { display: grid; grid-template-columns: auto 1fr; gap: var(--space-2); }
   .price-card__actions { display: grid; gap: var(--space-2); }
@@ -105,7 +111,10 @@
     background: var(--whatsapp); color: #fff; box-shadow: 0 8px 24px rgb(0 0 0 / 0.45);
     transition: transform var(--duration-fast) var(--ease);
   }
-  .wa-float:hover { transform: scale(1.07); }
+  @media (hover: hover) and (pointer: fine) { .wa-float:hover { transform: scale(1.07); } }
+  .wa-float:active { transform: scale(0.95); }
+  /* en celular, al escribir en un formulario los botones flotantes tapaban los campos */
+  @media (max-width: 640px) { body:has(form :is(input, textarea, select):focus) :is(.wa-float, .ai-launcher) { display: none; } }
   /* con el menú móvil abierto el botón tapaba la llamada a la acción del menú */
   .menu-open .wa-float { display: none; }
 

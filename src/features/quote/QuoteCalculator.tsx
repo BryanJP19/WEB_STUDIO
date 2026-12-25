@@ -23,9 +23,12 @@ function QuoteSummary({ result }: { result: QuoteResult | null }) {
   return (
     <div className="quote-summary__inner">
       <p className="quote-summary__label">Estimado preliminar</p>
-      <p className="quote-summary__total" aria-live="polite">
-        {result.baseIsMinimum && <small>desde </small>}{formatDOP(result.min)}<span> – {formatDOP(result.max)}</span>
-      </p>
+      {/* key: si un traductor del navegador altera el texto, React igual redibuja el total correcto */}
+      <div aria-live="polite">
+        <p key={`${result.min}-${result.max}-${result.baseIsMinimum}`} className="quote-summary__total">
+          {result.baseIsMinimum && <small>desde </small>}{formatDOP(result.min)}<span> – {formatDOP(result.max)}</span>
+        </p>
+      </div>
       <ul role="list" className="quote-lines">
         {result.lines.map((l) => (
           <li key={l.label}>

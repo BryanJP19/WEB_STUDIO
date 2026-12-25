@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "check": "npm run typecheck && npm run lint && npm run test && npm run test:sql && npm run build",
+    "i18n": "node scripts/i18n-faltan.mjs",
     "test:sql": "node supabase/tests/rls.test.mjs"
   },
   "dependencies": {

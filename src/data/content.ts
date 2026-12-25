@@ -58,7 +58,7 @@ export const technologies = [
 
 export const differentiators = [
   { icon: MessageCircle, title: 'Conectado a WhatsApp', text: 'Cada página lleva al cliente a escribirte con un mensaje ya preparado.' },
-  { icon: Gauge, title: 'Rápido de verdad', text: 'HTML prerenderizado, imágenes optimizadas y código ligero para cargar rápido en datos móviles.' },
+  { icon: Gauge, title: 'Rápido de verdad', text: 'Tus clientes no esperan: las páginas abren rápido incluso con datos móviles.' },
   { icon: Search, title: 'Preparado para Google', text: 'Títulos, descripciones, sitemap y datos estructurados en cada página.' },
   { icon: Smartphone, title: 'Diseñado para el celular', text: 'Pensamos primero en la pantalla donde está la mayoría de tus clientes.' },
   { icon: Code2, title: 'Código propio, sin plantillas pesadas', text: 'Desarrollo a medida con tecnologías modernas; el código queda documentado.' },

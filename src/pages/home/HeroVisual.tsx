@@ -20,7 +20,7 @@ export function HeroVisual() {
         <img src={main.image.replace('.webp', '-640.webp')} srcSet={`${main.image.replace('.webp', '-640.webp')} 640w, ${main.image} 1200w`} sizes="(min-width: 1024px) 520px, 90vw" width={640} height={304} alt="" {...highPriority} decoding="async" />
       </div>
       <div className="hero-chip hero-chip--1"><MessageCircle size={16} /> Contacto directo por WhatsApp</div>
-      <div className="hero-chip hero-chip--2"><Zap size={16} /> HTML prerenderizado y ligero</div>
+      <div className="hero-chip hero-chip--2"><Zap size={16} /> Carga rápido con datos móviles</div>
       <div className="hero-chip hero-chip--3"><Smartphone size={16} /> Diseño para celular</div>
     </div>
   )
